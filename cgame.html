@@ -24,7 +24,7 @@
   document.head.appendChild(st);
   document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='ks-bar';b.innerHTML='<a href="'+back+'">← 回主題</a><b>'+esc(K.title||'')+'</b>';document.body.insertBefore(b,document.body.firstChild)});
 }catch(e){}})();</script>
-<script src="stu-shell.js?v=1826"></script>
+<script src="stu-shell.js?v=1891"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>練習遊戲｜美娟華語工作室 QNA CHINESE</title>
 <!-- CGAME_V1792 Quinn：「大富翁、賓果、打地鼠、翻牌的試用版」→「12345」
@@ -505,9 +505,10 @@ function kbubPlay(){clearT();const qs=kPick(0,5),N=qs.length;let i=0,ok=0,miss=[
   const q=()=>{clearT();const x=qs[i];let tried=false,fin=false,n=0;const dur=[12,9,6][KSPD];
     G.innerHTML='<div class="panel kpanel">'+kHead('🫧 戳泡泡',i,N)+'<div class="kspd">速度：'+['慢','中','快'].map((t,k)=>'<button data-s="'+k+'" class="'+(k===KSPD?'on':'')+'">'+t+'</button>').join('')+'</div>'+kPrompt(x)+'<p class="ktip" id="tp">戳破寫著這個詞的泡泡</p><div class="ksky" id="sk" style="background-image:url('+KI('bg_sky')+')"></div></div>';
     document.querySelectorAll('.kspd button').forEach(b=>b.onclick=()=>{KSPD=+b.dataset.s;q();});
-    const sk=$('#sk');const others=kOthers(x,4);
-    const spawn=()=>{if(fin||!document.body.contains(sk))return;const o=(n%3===0)?x:pick(others.length?others:[x]);n++;const b=document.createElement('button');b.className='kbub';const sz=Math.min(110,sk.clientWidth*.3);b.style.width=b.style.height=sz+'px';
-      b.innerHTML='<img src="'+KI('bubble')+'" alt=""><span class="zhk">'+esc(o.w)+'</span>';{const cw=sk.clientWidth/3,col=n%3;b.style.left=(col*cw+Math.max(2,(cw-sz)/2))+'px';}/* 泡泡分三排往上飄，不會疊在一起 */b.style.animationDuration=dur+'s';
+    const sk=$('#sk');const others=kOthers(x,4);let grp=[],cols=[];
+    /* BUBFIX_V1891 Quinn：「戳泡泡遊戲，好像答案都是第一個？」——以前答案固定是每三個的第一個、又固定在中間那排；改成每三個裡隨機一個是答案，三排的順序也每輪打亂 */
+    const spawn=()=>{if(fin||!document.body.contains(sk))return;if(!grp.length){grp=shuffle([x,pick(others.length?others:[x]),pick(others.length?others:[x])]);cols=shuffle([0,1,2]);}const o=grp.shift(),col0=cols.shift();n++;const b=document.createElement('button');b.className='kbub';const sz=Math.min(110,sk.clientWidth*.3);b.style.width=b.style.height=sz+'px';
+      b.innerHTML='<img src="'+KI('bubble')+'" alt=""><span class="zhk">'+esc(o.w)+'</span>';{const cw=sk.clientWidth/3,col=col0;b.style.left=(col*cw+Math.max(2,(cw-sz)/2))+'px';}/* 泡泡分三排往上飄，不會疊在一起 */b.style.animationDuration=dur+'s';
       b.onclick=()=>{if(fin)return;if(o===x){fin=true;if(!tried)ok++;b.classList.add('pop');$('#tp').className='ktip ok';$('#tp').textContent=pick(KCHEER);later(()=>{i++;if(i<N)q();else kWin('🫧 戳泡泡',ok,N,miss,kbubPlay,'bubble');},900);}
         else{if(!tried){tried=true;miss.push(x.w);}b.classList.add('pop');$('#tp').className='ktip no';$('#tp').textContent='這是「'+o.w+'」，'+pick(KTRY);}};
       b.addEventListener('animationend',()=>b.remove());sk.appendChild(b);later(spawn,dur*1000/4.5);};

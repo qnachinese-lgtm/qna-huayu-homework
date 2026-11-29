@@ -218,11 +218,11 @@
       + (miss.length ? '<p class="sub" style="margin-top:8px">這幾個詞再練習一下：</p><div class="qsh-wl">' + miss.slice(0, 20).map(function(w){ return '<div class="qsh-w"><b>' + esc(w) + '</b><span>' + esc(Q.words[w] || '') + '</span>' + (Q.has(w) ? '<button type="button" data-say="' + esc(w) + '">🔈 聽老師念</button>' : '') + '</div>'; }).join('') + '</div>'
         : '<div class="qsh-good">' + (Array.isArray(r.miss) && (!hasN || r.ok === r.n) ? '全部都對了，很棒！' : '做完了！') + '</div>')
       + '<p class="sub" style="margin:12px 0 0;font-size:13px">老師看得到這一次的紀錄。</p>'
-      + '<div class="qsh-btns"><button type="button" id="qsh-look">看剛剛的畫面</button><button type="button" id="qsh-again">再玩一次</button><a class="pri" href="room.html?c=' + encodeURIComponent(CODE) + '">回班級</a></div></div>';
+      + '<div class="qsh-btns"><button type="button" id="qsh-again">再玩一次</button><a class="pri" href="room.html?c=' + encodeURIComponent(CODE) + '">回班級</a></div></div>';
     document.body.appendChild(m);
     m.querySelectorAll('[data-say]').forEach(function(b){ b.onclick = function(){ Q.play(b.dataset.say); }; });
     $('#qsh-again').onclick = function(){ location.reload(); };
-    $('#qsh-look').onclick = function(){ m.remove(); var b = document.createElement('button'); b.type = 'button'; b.className = 'qsh-reopen'; b.textContent = '看結果'; b.onclick = function(){ b.remove(); Q.result(lastR); }; document.body.appendChild(b); };
+    /* NOLOOK_V1891 Quinn：「看剛剛的畫面來幹嘛？拿掉啦」 */
   };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
