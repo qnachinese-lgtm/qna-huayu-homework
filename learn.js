@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='2026.12.01';
+var VER='2026.12.02';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -941,6 +941,36 @@ async function finish(){var r=S.run,mode=r.mode,dur=Math.round((Date.now()-r.t0)
   if($('rs-wr'))$('rs-wr').onclick=function(){var m2=(mode==='pic'||mode==='listen')&&wrong.length<4?'choose':mode;startRun(m2,null,wrong.map(function(q){return {h:q.it.h,p:q.it.p}}))};
   $('again').onclick=function(){if(r.topic)startRun(mode,null,null,r.topic);else if(r.wrongMode)startRun('choose',null,wrongList().slice(0,10));else startRun(mode,r.lv)};$('hm').onclick=home}
 
+/* RUBY_V1873 Quinn：「老師可以選擇這個班級是否會顯示注音或是拼音給學生在字旁邊。因爲有些學生讀題目的時候會有點困難」
+   班級設定 tclasses.ruby：''＝不標、'py'＝拼音、'zy'＝注音。學生在任何一個班打開了，題目說明、按鈕、標題的中文字就標讀音（只在介面語言是中文時）。
+   要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
+function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
+  var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(c&&(c.ruby==='py'||c.ruby==='zy'))return c.ruby}return ''}
+var RB_SEL='.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.td-t b,.td-t small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
+var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
+var rbLoading=0;
+function rbSyl(p){var m=/^([a-zü]+)([1-5])$/.exec(p||'');return m?{base:m[1],tone:+m[2]}:null}
+function rbRun(r){var D=window.RBD,out=[],i=0;while(i<r.length){var hit=null;for(var L=Math.min(16,r.length-i);L>1;L--){var k=r.substr(i,L);if(D.p[k]){hit=k;break}}
+    if(hit){D.p[hit].split(' ').forEach(function(p,j){out.push([hit.charAt(j),p])});i+=hit.length}else{out.push([r.charAt(i),D.c[r.charAt(i)]||'']);i++}}return out}
+function rbChar(c,p,md){var s=rbSyl(p);if(!s)return esc(c);
+  if(md==='py')return '<ruby class="rb">'+esc(c)+'<rt>'+esc(markSyl(s.base,s.tone))+'</rt></ruby>';
+  if(!window.ZY)return esc(c);var z=ZY.syl(s.base,s.tone),neu=z.charAt(0)==='˙';if(neu)z=z.slice(1);var t='';if(/[ˊˇˋ]$/.test(z)){t=z.slice(-1);z=z.slice(0,-1)}var zs=Array.from(z);
+  return '<rb-c class="rbz">'+esc(c)+'<rb-z class="rbz-z">'+(neu?'<rb-i class="n">˙</rb-i>':'')+zs.map(function(x){return '<rb-i>'+x+'</rb-i>'}).join('')+(t?'<rb-i class="t" style="grid-row:'+(zs.length+(neu?1:0))+'">'+t+'</rb-i>':'')+'</rb-z></rb-c>'}
+function rbNode(n,md){var t=n.nodeValue;if(!/[㐀-鿿]/.test(t))return;var h=t.split(/([㐀-鿿]+)/).map(function(x,i){return i%2?rbRun(x).map(function(a){return rbChar(a[0],a[1],md)}).join(''):esc(x)}).join('');
+  var sp=document.createElement('rb-w');sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
+function rbApply(){var md=rbMode();document.body.classList.toggle('rb-on',!!md);document.body.classList.toggle('rb-zy',md==='zy');if(!md)return;
+  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1873';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
+  document.querySelectorAll(RB_SEL).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;
+    while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest('rb-w')||p.closest(RB_NO))continue;ns.push(n)}ns.forEach(function(x){rbNode(x,md)})})}
+var rbT=0;function rbSched(){if(rbT)return;rbT=requestAnimationFrame(function(){rbT=0;try{rbApply()}catch(e){}})}
+try{new MutationObserver(rbSched).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+(function(){var st=document.createElement('style');st.textContent=
+ 'ruby.rb{ruby-position:over;ruby-align:center;margin:0 .12em}ruby.rb rt{font-size:max(9px,.5em);color:inherit;opacity:.7;font-weight:400;font-style:normal;letter-spacing:0;line-height:1.1;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif}'
+ +'.rbz{display:inline-flex;align-items:center;vertical-align:middle;margin-right:1px}.rbz-z{display:inline-grid;grid-template-columns:auto auto;align-items:center;margin-left:1px;font-size:max(9px,.46em);line-height:1.02;color:inherit;opacity:.75;font-weight:400;font-family:"ZYKai","LXGW WenKai TC","BiauKai","DFKai-SB",serif}.rbz-z rb-i{display:block;font-style:normal;grid-column:1;text-align:center}.rbz-z rb-i.t{grid-column:2;align-self:end;margin-left:1px}.rbz-z rb-i.n{line-height:.6}'
+ /* 標了讀音，字會變高：原本「一行、超出就省略」的地方放開 */
+ +'body.rb-on .hm-pk b,body.rb-on .hm-pk small,body.rb-on .qt b,body.rb-on .qt small,body.rb-on .gm b,body.rb-on .gm small,body.rb-on .hm-tp b{overflow:visible!important;text-overflow:clip!important;line-height:1.9}body.rb-on .hm-pk b,body.rb-on .hm-pk small,body.rb-on .hm-tp b,body.rb-on .rs-btns .btn{white-space:normal!important}body.rb-on .hm-pk>button{min-width:0}body.rb-on .tq-m b,body.rb-on .tq-m small,body.rb-on .nav button{white-space:nowrap!important;word-break:keep-all}body.rb-on .tq-modes .tq-m.tq-m:nth-child(n):nth-child(n){grid-column:auto!important}body.rb-on .tq-m>span{min-width:max-content}body.rb-on .tq-modes{grid-template-columns:repeat(3,1fr)!important}@media(max-width:760px){body.rb-on .tq-modes{grid-template-columns:repeat(2,1fr)!important}}'
+ +'body.rb-on p.sub,body.rb-on .hm-q,body.rb-on .tq-lab,body.rb-on .hm-ph small,body.rb-on .rs-msg,body.rb-on .td-t small{line-height:2}body.rb-zy p.sub,body.rb-zy .hm-q{line-height:1.6}';
+ document.head.appendChild(st)})();
 /* ====== 版本 ====== */
 $('vnum').textContent=VER;
 async function chkVer(manual){try{var t=await (await fetch('learn.js?check='+Date.now(),{cache:'no-store'})).text();var m=/var VER='([^']+)'/.exec(t);
