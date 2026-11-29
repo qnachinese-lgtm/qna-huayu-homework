@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='2026.12.04';
+var VER='2026.12.05';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -691,12 +691,15 @@ function rdRe(){if(S.run&&S.run.mode==='pic')quiz()}
    Edge 的 HsiaoChen/HsiaoYu/YunJhe Online (Natural)、Chrome 的 Google 國語（臺灣）、蘋果的美佳（增強版／高品質）；老師錄過的詞還是先播老師的錄音 */
 function vScore(x){var n=(x.name||'')+' '+(x.voiceURI||''),l=String(x.lang||'').replace('_','-'),sc=0;
   if(/^zh-TW|cmn-Hant-TW/i.test(l))sc+=100;else if(/^zh-(HK|Hant)/i.test(l)||/^yue/i.test(l))return 5;else if(/^(zh|cmn)/i.test(l))return 10;else return -999;/* 大陸口音只在沒有臺灣口音時才用 */
-  if(/Natural|Neural/i.test(n))sc+=60;if(/Online/i.test(n))sc+=20;if(/Google/i.test(n))sc+=45;if(/Premium|Enhanced|高品質|增強|優化/i.test(n))sc+=40;
-  if(/HsiaoChen|HsiaoYu|YunJhe/i.test(n))sc+=15;if(/Mei-?Jia|美佳/i.test(n))sc+=10;if(/Hanhan|Yating|Zhiwei|compact|eSpeak/i.test(n))sc-=20;return sc}
+  /* V1876 Quinn 在自己電腦試聽：「B（微軟 Yating）比較好一點」——Google 國語念單字（貓、鳥）和輕聲（弟弟）很怪，排到後面 */
+  if(/Natural|Neural/i.test(n))sc+=100;if(/Yating/i.test(n))sc+=80;if(/Premium|Enhanced|高品質|增強|優化/i.test(n))sc+=70;if(/Mei-?Jia|美佳/i.test(n))sc+=60;
+  if(/Hanhan|Zhiwei/i.test(n))sc+=40;if(/Google/i.test(n))sc+=20;if(/compact|eSpeak/i.test(n))sc-=30;return sc}
 var VBEST=null;function bestVoice(vs){if(VBEST&&vs.indexOf(VBEST)>=0)return VBEST;var b=null,bs=-1;(vs||[]).forEach(function(x){var sc=vScore(x);if(sc>bs){bs=sc;b=x}});if(b&&bs>-999)VBEST=b;return VBEST}
 try{if(window.speechSynthesis){speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',function(){VBEST=null;bestVoice(speechSynthesis.getVoices())}):0}}catch(e){}
+/* SAYFIX_V1876 Quinn：「姐姐的聲音很怪，因爲後面的姐是輕聲」——「姊」字電腦常念錯（念成 zǐ 或兩個都念第三聲），念的時候換成電腦念得對的寫法；畫面上的字不變 */
+var SAYFIX={'姊姊':'姐姐','姊':'姐'};
 function speak(h){h=String(h||'');if(!h)return;if(VCACHE[h]){vplay(h);return}
-  try{var ss=window.speechSynthesis;if(!ss)throw 0;var u=new SpeechSynthesisUtterance(h);u.lang='zh-TW';u.rate=.8;var vs=ss.getVoices()||[];
+  try{var ss=window.speechSynthesis;if(!ss)throw 0;var u=new SpeechSynthesisUtterance(SAYFIX[h]||h);u.lang='zh-TW';u.rate=.8;var vs=ss.getVoices()||[];
     var v=bestVoice(vs);if(v)u.voice=v;ss.cancel();ss.speak(u)}
   catch(e){toast('這台裝置不能播放讀音')}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-say]');if(!t)return;speak(t.getAttribute('data-say'));t.classList.remove('saying');void t.offsetWidth;t.classList.add('saying')});
