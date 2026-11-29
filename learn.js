@@ -116,12 +116,12 @@ async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p|
       created_at:new Date().toISOString(),last_at:new Date().toISOString(),email_verified:!!ver,total:0,ok:0,days:{},wrong:{},classes:[],ua:String(navigator.userAgent||'').slice(0,160)})}
   try{var cr=await auth.createUserWithEmailAndPassword(em,pw);
     await mkP(cr.user.uid,false);
-    setMailLang();try{await cr.user.sendEmailVerification({url:location.origin+'/learn.html'})}catch(e){setMailLang();try{await cr.user.sendEmailVerification()}catch(e2){}}
+    setMailLang();try{await cr.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e){setMailLang();try{await cr.user.sendEmailVerification()}catch(e2){}}
     S.registering=false;await afterAuth(cr.user)}
   catch(e){var code=String(e&&e.code||'');
     if(/email-already/.test(code)){var si=null;try{si=await auth.signInWithEmailAndPassword(em,pw)}catch(e2){}
       if(si){try{var ex=await db.collection('pstudents').doc(si.user.uid).get();if(!ex.exists)await mkP(si.user.uid,si.user.emailVerified);
-          if(!si.user.emailVerified){setMailLang();try{await si.user.sendEmailVerification({url:location.origin+'/learn.html'})}catch(e3){}}
+          if(!si.user.emailVerified){setMailLang();try{await si.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e3){}}
           S.registering=false;await afterAuth(si.user);return}
         catch(e4){try{await auth.signOut()}catch(e5){}}}
       S.registering=false;$('go').disabled=false;
@@ -166,7 +166,7 @@ function verify(){var u=S.user;clearInterval(vt);
   function vtick(){var b=$('vr');if(!b)return;var w=Math.ceil((60000-(Date.now()-lastSend))/1000);if(w>0){b.disabled=true;b.textContent=w+' 秒後可以重寄';setTimeout(vtick,1000)}else{b.disabled=false;b.textContent='重寄驗證信'}}
   vtick();
   $('vr').onclick=async function(){var w=Math.ceil((60000-(Date.now()-lastSend))/1000);if(w>0)return vtick();
-    var ok=false,err=null;setMailLang();try{await u.sendEmailVerification({url:location.origin+'/learn.html'});ok=true}catch(e){err=e;if(!/too-many/.test(String(e&&e.code))){try{await u.sendEmailVerification();ok=true}catch(e2){err=e2}}}
+    var ok=false,err=null;setMailLang();try{await u.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'});ok=true}catch(e){err=e;if(!/too-many/.test(String(e&&e.code))){try{await u.sendEmailVerification();ok=true}catch(e2){err=e2}}}
     lastSend=Date.now();vtick();
     if(ok)say('已重寄到 '+u.email+'，請等幾分鐘再看信箱',1);
     else say(/too-many/.test(String(err&&err.code))?'剛剛已經寄過了，信可能還在路上。請先去信箱找（包含垃圾郵件），10 分鐘後還沒收到再按一次':'寄不出去，請稍後再試，或請老師直接幫你開通')};
