@@ -481,7 +481,7 @@ var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 �
  ['👂','身體','頭 眼睛 耳朵 鼻 嘴巴 臉 頭髮 手 腳 肚子 牙齒'],['👕','衣服','衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡'],['🎒','學校和文具','書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦'],['🚌','交通','汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車']];
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
-var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors','交通':'transport',
+var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors','交通':'transport','學校和文具':'school','衣服':'clothes','身體':'body',
   '12生肖':['zodiac_01','animals_05','animals_11','animals_10','zodiac_05','zodiac_06','animals_06','animals_08','zodiac_09','animals_09','animals_01','animals_07']};/* ZODIAC_V1845 Quinn 給了老鼠、龍、蛇、猴子的圖，12 張都有了 */
 var TLIST='__t';/* TWORDS_V1817 老師給這位學生的詞表（pstudents.words） */
 function topicTitle(t){return t===TLIST?'老師給你的詞':'主題・'+t}
