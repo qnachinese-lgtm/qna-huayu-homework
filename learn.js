@@ -55,7 +55,22 @@ var auth=null,db=null;
 try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();}catch(e){}
 var FV=firebase.firestore&&firebase.firestore.FieldValue;
 var S={mode:(location.hash==='#reg'?'reg':location.hash==='#login'?'acc':'code'),rd:{},user:null,prof:null,set:{free_to:FREE_DEFAULT},lv:0,run:null,cls:{}};
-function pref(){return db.collection('pstudents').doc(S.user.uid)}
+/* PREVIEW_V1842 Quinn：「老師那邊也可以進去看到學生的畫面」——learn.html?preview=1 老師預覽：不用學生帳號、不存任何紀錄
+   &sid=學生 uid：照這位學生的設定（拼音/注音、首頁顯示、老師給的詞）；&pc=班級代碼：照這個班的首頁設定；&scr=zy 看注音 */
+var PV=(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')!=='1')return null;return {sid:q.get('sid')||'',pc:String(q.get('pc')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),scr:q.get('scr')||''}}catch(e){return null}})();
+var PVREF={get:function(){return Promise.resolve({exists:false,data:function(){return null}})},update:function(){return Promise.resolve()},set:function(){return Promise.resolve()},delete:function(){return Promise.resolve()},collection:function(){return {add:function(){return Promise.resolve()}}}};
+async function pvStart(u){S.preview=true;S.user={uid:'__preview__',email:'',emailVerified:true};var prof=null;
+  if(PV.sid&&u){try{var d=await db.collection('pstudents').doc(PV.sid).get();if(d.exists)prof=JSON.parse(JSON.stringify(d.data()))}catch(e){}}
+  if(!prof)prof={name:'學生',scr:'py',classes:PV.pc?[PV.pc]:[],total:0,ok:0,days:{},wrong:{},lessons:{}};
+  if(PV.scr==='zy'||PV.scr==='py')prof.scr=PV.scr;prof.req=null;S.prof=prof;S.pvName=PV.sid?(prof.name||'這位學生'):'';
+  try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
+  S.lv=Math.min(S.lv,maxOpen());home()}
+function pvBind(){if(!S.preview)return;var o=$('out');if(o){o.textContent='結束預覽';o.onclick=function(){try{if(window.opener){window.close();return}}catch(e){}if(history.length>1)history.back();else location.href='class.html'}}
+  var b=document.createElement('div');b.className='pv-bar';var zy=isZY();
+  b.innerHTML='<span class="pv-t">👀 老師預覽'+(S.pvName?'：'+esc(S.pvName)+' 看到的畫面':'：學生看到的畫面')+'</span><small>練習不會存紀錄</small><span class="pv-seg"><button type="button" data-pvz="py" class="'+(zy?'':'on')+'">拼音</button><button type="button" data-pvz="zy" class="'+(zy?'on':'')+'">注音</button></span>';
+  var st=$('stage');if(st&&st.firstChild)st.insertBefore(b,st.firstChild);
+  b.querySelectorAll('[data-pvz]').forEach(function(x){x.onclick=function(){S.prof.scr=x.dataset.pvz;home()}})}
+function pref(){if(S.preview)return PVREF;return db.collection('pstudents').doc(S.user.uid)}
 
 
 /* ====== ① 入口：班級代碼／登入／註冊 ====== */
@@ -143,7 +158,7 @@ async function afterAuth(u){S.user=u;var d=null;
   /* ACCT_V1795 從「這個班要登入」過來的：登入後加入班級、回到班級頁 */
   try{var rc=String(new URLSearchParams(location.search).get('cls')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(rc){var cs0=(S.prof.classes||[]).slice();if(cs0.indexOf(rc)<0){cs0.push(rc);try{await pref().update({classes:cs0})}catch(e){}}location.replace('room.html?c='+encodeURIComponent(rc));return}}catch(e){}
   home()}
-if(auth)auth.onAuthStateChanged(function(u){if(S.registering)return;if(!u){S.user=null;S.prof=null;var pm=S.pendMsg;S.pendMsg=null;entry(pm);return}afterAuth(u)});
+if(auth)auth.onAuthStateChanged(function(u){if(PV){if(!S.preview)pvStart(u);return}if(S.registering)return;if(!u){S.user=null;S.prof=null;var pm=S.pendMsg;S.pendMsg=null;entry(pm);return}afterAuth(u)});
 else $('stage').innerHTML='<div class="card narrow"><h2>連不上</h2><p class="sub">請重新整理再試一次。</p></div>';
 
 /* ====== Email 驗證 ====== */
@@ -308,6 +323,7 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.tn-o svg{width:40px;height:24px;fill:none;stroke:var(--tc);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.tn-o svg circle{fill:var(--tc);stroke:none}.tn-o b{font-size:clamp(16px,4.6vw,24px);font-weight:400;line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;color:var(--ink)}.tn-o small{font-size:12.5px;color:var(--mut)}'
 +'.opts.tn-row button.tn-o:hover{border-color:var(--tc)!important;background:var(--tb)!important}.opts.tn-row button.tn-o.sel{border-color:var(--tc)!important;background:var(--tc)!important;box-shadow:0 6px 16px rgba(30,60,110,.15)}.tn-o.sel svg{stroke:#fff}.tn-o.sel svg circle{fill:#fff}.tn-o.sel b,.tn-o.sel small{color:#fff!important}'
 +'@media(max-width:520px){.opts.tn-row{gap:6px!important}.opts.tn-row button.tn-o{padding:10px 1px 8px!important;border-radius:14px!important}.tn-o svg{width:32px;height:20px}.tn-o small{font-size:11.5px}.tn-zy .tn-o b{font-size:clamp(12px,3.5vw,20px);letter-spacing:-1px}}'
++'.pv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF3CF;border:1px solid #F2D68A;color:#7A5200;border-radius:14px;padding:8px 14px;margin:0 0 14px;font-size:14px}.pv-bar .pv-t{font-weight:700}.pv-bar small{color:#9A7A33}.pv-seg{margin-left:auto;display:inline-flex;background:#fff;border-radius:999px;padding:3px}.pv-seg button{border:0;background:none;border-radius:999px;padding:5px 14px;font-family:inherit;font-size:13.5px;color:#7A5200;cursor:pointer}.pv-seg button.on{background:#7A5200;color:#fff}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -572,7 +588,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
      :tab==='self'?hmSelf(zy,mo,r,wl):tab==='pyref'?hmPyref():hmClass(cs))
    +'</section>'+hmFoot();
   $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
-  $('out').onclick=function(){auth.signOut()};
+  $('out').onclick=function(){auth.signOut()};pvBind();
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
   if(tab==='course')courseBind();
