@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='2026.12.03';
+var VER='2026.12.04';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -687,9 +687,17 @@ function rdBtn(){return '';var z=isZY();return '<div class="rd-row"><button type
 function rdRe(){if(S.run&&S.run.mode==='pic')quiz()}
 /* ZYSIDE_V1830 Quinn：「注音的話，能不能放在旁邊？」——注音學生：注音直排在每個字的右邊（跟課本一樣），聲調在注音右邊，輕聲點在上面 */
 /* SAY_V1840 Quinn：按詞卡就念出來——有老師的錄音就放老師的，沒有就用裝置內建的中文聲音 */
+/* VOICEPICK_V1875 Quinn：「這邊都是AI在閱讀，我希望聲音不要那麼AI」——不再挑第一個中文聲音，改挑裝置上最自然的臺灣口音：
+   Edge 的 HsiaoChen/HsiaoYu/YunJhe Online (Natural)、Chrome 的 Google 國語（臺灣）、蘋果的美佳（增強版／高品質）；老師錄過的詞還是先播老師的錄音 */
+function vScore(x){var n=(x.name||'')+' '+(x.voiceURI||''),l=String(x.lang||'').replace('_','-'),sc=0;
+  if(/^zh-TW|cmn-Hant-TW/i.test(l))sc+=100;else if(/^zh-(HK|Hant)/i.test(l)||/^yue/i.test(l))return 5;else if(/^(zh|cmn)/i.test(l))return 10;else return -999;/* 大陸口音只在沒有臺灣口音時才用 */
+  if(/Natural|Neural/i.test(n))sc+=60;if(/Online/i.test(n))sc+=20;if(/Google/i.test(n))sc+=45;if(/Premium|Enhanced|高品質|增強|優化/i.test(n))sc+=40;
+  if(/HsiaoChen|HsiaoYu|YunJhe/i.test(n))sc+=15;if(/Mei-?Jia|美佳/i.test(n))sc+=10;if(/Hanhan|Yating|Zhiwei|compact|eSpeak/i.test(n))sc-=20;return sc}
+var VBEST=null;function bestVoice(vs){if(VBEST&&vs.indexOf(VBEST)>=0)return VBEST;var b=null,bs=-1;(vs||[]).forEach(function(x){var sc=vScore(x);if(sc>bs){bs=sc;b=x}});if(b&&bs>-999)VBEST=b;return VBEST}
+try{if(window.speechSynthesis){speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',function(){VBEST=null;bestVoice(speechSynthesis.getVoices())}):0}}catch(e){}
 function speak(h){h=String(h||'');if(!h)return;if(VCACHE[h]){vplay(h);return}
   try{var ss=window.speechSynthesis;if(!ss)throw 0;var u=new SpeechSynthesisUtterance(h);u.lang='zh-TW';u.rate=.8;var vs=ss.getVoices()||[];
-    var v=vs.filter(function(x){return /zh[-_]TW/i.test(x.lang)})[0]||vs.filter(function(x){return /zh[-_](HK|Hant)/i.test(x.lang)})[0]||vs.filter(function(x){return /^zh/i.test(x.lang)})[0];if(v)u.voice=v;ss.cancel();ss.speak(u)}
+    var v=bestVoice(vs);if(v)u.voice=v;ss.cancel();ss.speak(u)}
   catch(e){toast('這台裝置不能播放讀音')}}
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-say]');if(!t)return;speak(t.getAttribute('data-say'));t.classList.remove('saying');void t.offsetWidth;t.classList.add('saying')});
 try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
