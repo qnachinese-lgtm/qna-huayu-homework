@@ -208,34 +208,57 @@ function lvOpen(j){return j<=maxOpen()}
 +'.ao-ch{display:flex;flex-wrap:wrap;gap:6px}.ao-ch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}.ao-ch button.on{background:var(--ps);border-color:var(--p);color:var(--p);font-weight:700}'
 +'.ao textarea.t{min-height:70px}.ao .btn{margin-top:18px;width:100%}';document.head.appendChild(st)})();
 function askOpen(j){var r=S.prof.req;if(r&&r.status==='pending')return toast('已經送出申請了，請等老師開通');
-  var mo=maxOpen(),its=levelItems(j),nL=lsnCount(j),ex=shuffle(its.filter(function(x){return x.h.length<=2})).slice(0,6).map(function(x){return x.h});
+  /* ASK4_V1849 Quinn：「這些資料我覺得太敷衍了」——開通申請改成四個步驟：認識你、學習目標、你的程度、上課和聯絡 */
+  var mo=maxOpen(),its=levelItems(j),nL=lsnCount(j);
   var prog=[];for(var i=0;i<=mo&&i<LVS.length;i++){var n=lsnCount(i),d=0;for(var k=0;k<n;k++)if(lsnDone(i,k))d++;prog.push({lv:LVS[i],d:d,n:n})}
   var acc=S.prof.total?Math.round((S.prof.ok||0)/S.prof.total*100):null;
   var progTxt=prog.map(function(x){return x.lv+' '+x.d+'/'+x.n+' 課'}).join('、')+(acc!=null?'；答對率 '+acc+'%（'+S.prof.total+' 題）':'');
-  var CH=function(id,arr,multi){return '<div class="ao-ch" id="'+id+'" data-multi="'+(multi?1:0)+'">'+arr.map(function(x){return '<button type="button">'+x+'</button>'}).join('')+'</div>'};
-  var m=document.createElement('div');m.className='mdl';
-  m.innerHTML='<div class="mbox ao"><button class="mx" type="button">×</button><div style="font-size:34px;text-align:center">🔒</div><h2>「'+LVS[j]+'」要老師開通</h2>'
-   +'<p class="lead">前面的等級可以免費練習。想繼續往上學，填一下下面的問題，美娟老師看過後會幫你打開。</p>'
-   +'<div class="ao-info"><div>「'+LVS[j]+'」有 <b>'+its.length+'</b> 個詞，分成 <b>'+nL+'</b> 課，例如：</div><div class="ex">'+esc(ex.join('、'))+'…</div></div>'
-   +'<div class="ao-info"><div style="margin-bottom:4px">你目前的進度'+(acc!=null?'・答對率 <b>'+acc+'%</b>':'')+'</div><div class="ao-pr">'+prog.map(function(x){return '<div><span>'+x.lv+'</span><i><u style="width:'+(x.n?Math.round(x.d/x.n*100):0)+'%"></u></i><em>'+x.d+' / '+x.n+' 課</em></div>'}).join('')+'</div></div>'
-   +'<div class="ao-info">開通以後，「免費課程」和「自己練習」都能選「'+LVS[j]+'」。不用重新註冊，回到這頁就看得到。</div>'
-   +'<label class="l">學華語多久了？</label>'+CH('ao-y',['剛開始','不到半年','半年到一年','一到三年','三年以上'])
-   +'<label class="l">為什麼學華語？ <span>可以選好幾個</span></label>'+CH('ao-w',['工作','考 TOCFL','在臺灣生活','上學','興趣','其他'],1)
-   +'<label class="l">接下來想加強什麼？ <span>可以選好幾個，也可以自己寫</span></label>'+CH('ao-s',['聲調','生詞','聽力','會話','漢字','閱讀'],1)
-   +'<textarea class="t" id="fb2" maxlength="500" placeholder="還想加強的，寫在這裡（選填）" style="margin-top:8px"></textarea>'
-   +'<label class="l">目前練習下來，覺得怎麼樣？</label><textarea class="t" id="fb1" maxlength="500" placeholder="例如哪裡好用、哪裡不好用、太難還是太簡單"></textarea>'
-   +'<label class="l">想跟美娟老師上課嗎？</label>'+CH('ao-c',['想了解上課','先自己練習就好'])
-   +'<label class="l">怎麼聯絡你比較方便？ <span>選填</span></label><input class="t" id="fb3" maxlength="100" placeholder="寫 LINE、Zalo、電話都可以">'
-   +'<button class="btn" id="fbgo" type="button">送出申請</button><div class="msg" id="fbm"></div></div>';
-  document.body.appendChild(m);function close(){m.remove()}
-  m.querySelector('.mx').onclick=close;m.onclick=function(e){if(e.target===m)close()};
-  m.querySelectorAll('.ao-ch').forEach(function(g){var multi=g.dataset.multi==='1';g.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(!multi)g.querySelectorAll('button').forEach(function(x){if(x!==b)x.classList.remove('on')});b.classList.toggle('on')}})});
+  var CH=function(id,arr,multi){return '<div class="a4-ch" id="'+id+'" data-multi="'+(multi?1:0)+'">'+arr.map(function(x){return '<button type="button">'+x+'</button>'}).join('')+'</div>'};
+  var Q=function(t,need,sub,body){return '<div class="a4-q"><b>'+t+(need?'<em>*</em>':'')+(sub?'<small>'+sub+'</small>':'')+'</b>'+body+'</div>'};
+  var SK=['聽','說','讀','寫'];
+  var m=document.createElement('div');m.className='mdl a4-m';
+  m.innerHTML='<div class="a4"><div class="a4-hd"><button class="a4-x" type="button" aria-label="關閉">×</button><h2>🔒 申請開通「'+LVS[j]+'」</h2><p>回答幾個問題，美娟老師會依你的情況幫你開通，也會給你學習建議。大約 2 分鐘。</p>'
+   +'<div class="a4-stp"><div>1. 認識你</div><div>2. 學習目標</div><div>3. 你的程度</div><div>4. 上課和聯絡</div></div></div><div class="a4-bd">'
+   +'<section data-s="0"><div class="a4-info">「'+LVS[j]+'」有 <b>'+its.length+'</b> 個詞，分成 <b>'+nL+'</b> 課。<br>你目前的進度'+(acc!=null?'・答對率 <b>'+acc+'%</b>（'+S.prof.total+' 題）':'')
+     +'<div class="a4-pr">'+prog.map(function(x){return '<div><span>'+x.lv+'</span><i><u style="width:'+(x.n?Math.round(x.d/x.n*100):0)+'%"></u></i><em>'+x.d+' / '+x.n+' 課</em></div>'}).join('')+'</div></div>'
+     +Q('你的母語是？',1,'',CH('a-lang',['越南語','印尼語','泰語','菲律賓語','英語','日語','韓語','其他']))
+     +Q('學華語多久了？',1,'',CH('a-yrs',['剛開始','不到半年','半年到一年','一到三年','三年以上']))
+     +Q('之前怎麼學的？',0,'可以選好幾個',CH('a-how',['自己學','學校／大學','補習班','家教','線上課程','在臺灣生活學的'],1))
+     +Q('考過 TOCFL 嗎？',0,'',CH('a-test',['還沒考過','準備級','入門級 A1','基礎級 A2','進階級 B1','高階級以上']))
+     +Q('看得懂哪一種漢字？',0,'',CH('a-scr',['繁體','簡體','兩種都可以','還不太會看']))+'</section>'
+   +'<section data-s="1">'+Q('為什麼學華語？',1,'可以選好幾個',CH('a-why',['工作需要','考 TOCFL','在臺灣生活','來臺灣讀書','跟家人、朋友溝通','陪孩子學中文','興趣','其他'],1))
+     +Q('想考哪一級 TOCFL？',0,'',CH('a-tgt',['不考試','入門級 A1','基礎級 A2','進階級 B1','高階級 B2','還不確定']))
+     +Q('希望多久達到目標？',0,'',CH('a-when',['3 個月內','半年內','一年內','慢慢來']))
+     +Q('每週可以練幾天？',0,'',CH('a-days',['1～2 天','3～4 天','5～6 天','每天']))
+     +Q('每次大概練多久？',0,'',CH('a-mins',['10 分鐘','20 分鐘','30 分鐘','1 小時以上']))+'</section>'
+   +'<section data-s="2">'+Q('你覺得自己的聽、說、讀、寫怎麼樣？',1,'',
+       '<div class="a4-sk"><span></span>'+['很難','有點難','還可以','不錯','很好'].map(function(x){return '<span class="h">'+x+'</span>'}).join('')+SK.map(function(x){return '<span>'+x+'</span>'+[1,2,3,4,5].map(function(v){return '<button type="button" data-k="'+x+'" data-v="'+v+'">'+v+'</button>'}).join('')}).join('')+'</div>')
+     +Q('最困難的是什麼？',1,'可以選好幾個',CH('a-hard',['聲調','發音','生詞記不住','聽不懂別人說','不敢開口','看不懂漢字','寫漢字','文法、句子'],1))
+     +Q('這個網站練下來，覺得怎麼樣？',1,'','<textarea id="a-fb" maxlength="500" placeholder="例如：哪個練習最有用、哪裡太難或太簡單、還想要什麼練習"></textarea>')+'</section>'
+   +'<section data-s="3">'+Q('想跟美娟老師上課嗎？',1,'',CH('a-cls',['想上一對一','想上小班','想先了解','先自己練習就好']))
+     +Q('上課方式',0,'',CH('a-mode',['線上','實體（臺灣）'],1))
+     +Q('方便上課的時間',0,'可以選好幾個',CH('a-time',['平日白天','平日晚上','週末白天','週末晚上'],1))
+     +Q('怎麼聯絡你比較方便？',0,'選填','<div class="a4-row2"><select id="a-ct"><option>LINE</option><option>Zalo</option><option>WhatsApp</option><option>電話</option><option>Email</option></select><input id="a-cv" maxlength="100" placeholder="你的 ID 或號碼"></div>')
+     +Q('還有什麼想跟老師說的？',0,'選填','<textarea id="a-note" maxlength="500" placeholder="寫在這裡"></textarea>')+'</section>'
+   +'</div><div class="a4-msg" id="a-msg"></div><div class="a4-ft"><button type="button" class="a4-pv" id="a-pv"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>上一步</button><span class="a4-cnt" id="a-cnt"></span><button type="button" class="a4-nx" id="a-nx"></button></div></div>';
+  document.body.appendChild(m);var st=0,N=4,sk={};function close(){m.remove()}
+  m.querySelector('.a4-x').onclick=close;m.onclick=function(e){if(e.target===m)close()};
+  m.querySelectorAll('.a4-ch').forEach(function(g){var multi=g.dataset.multi==='1';g.querySelectorAll('button').forEach(function(b){b.onclick=function(){if(!multi)g.querySelectorAll('button').forEach(function(x){if(x!==b)x.classList.remove('on')});b.classList.toggle('on')}})});
+  m.querySelectorAll('.a4-sk button').forEach(function(b){b.onclick=function(){var k=b.dataset.k;sk[k]=+b.dataset.v;m.querySelectorAll('.a4-sk button[data-k="'+k+'"]').forEach(function(x){x.classList.toggle('on',x===b)})}});
   var pick=function(id){return [].map.call(m.querySelectorAll('#'+id+' button.on'),function(b){return b.textContent})};
-  m.querySelector('#fbgo').onclick=async function(){var y=pick('ao-y')[0]||'',w=pick('ao-w'),sk=pick('ao-s'),t2=$('fb2').value.trim(),a1=$('fb1').value.trim(),c=pick('ao-c')[0]||'';
-    var miss=!y?'學華語多久了':!w.length?'為什麼學華語':(!sk.length&&!t2)?'想加強什麼':!a1?'練習下來覺得怎麼樣':'';
-    if(miss){$('fbm').textContent='請填「'+miss+'」';return}
-    var req={lv:j,lv_name:LVS[j],a1:a1,a2:sk.join('、')+(t2?(sk.length?'；':'')+t2:''),a3:$('fb3').value.trim(),yrs:y,why:w.join('、'),cls:c,prog:progTxt,at:new Date().toISOString(),status:'pending'};
-    this.disabled=true;try{await pref().update({req:req});S.prof.req=req;close();toast('已送出，老師開通後就能練了');home()}catch(e){this.disabled=false;$('fbm').textContent='送不出去，請稍後再試'}}}
+  var NEED=[function(){return !pick('a-lang').length?'你的母語':!pick('a-yrs').length?'學華語多久了':''},function(){return !pick('a-why').length?'為什麼學華語':''},
+    function(){return SK.some(function(x){return !sk[x]})?'聽、說、讀、寫的程度':!pick('a-hard').length?'最困難的是什麼':!$('a-fb').value.trim()?'練下來覺得怎麼樣':''},function(){return !pick('a-cls').length?'想跟美娟老師上課嗎':''}];
+  function go(){m.querySelectorAll('.a4-bd section').forEach(function(s){s.classList.toggle('show',+s.dataset.s===st)});m.querySelectorAll('.a4-stp div').forEach(function(d,i){d.className=i<st?'dn':i===st?'on':''});
+    $('a-pv').style.visibility=st?'visible':'hidden';var nx=$('a-nx');nx.classList.toggle('go',st===N-1);nx.innerHTML=st===N-1?'送出申請<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'下一步<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+    $('a-cnt').textContent='第 '+(st+1)+' 步，共 '+N+' 步';$('a-msg').textContent='';m.querySelector('.a4-bd').scrollTop=0}
+  $('a-pv').onclick=function(){if(st){st--;go()}};
+  $('a-nx').onclick=async function(){var miss=NEED[st]();if(miss){$('a-msg').textContent='請填「'+miss+'」';return}if(st<N-1){st++;go();return}
+    var cv=$('a-cv').value.trim(),fb=$('a-fb').value.trim(),hard=pick('a-hard');
+    var req={lv:j,lv_name:LVS[j],a1:fb,a2:hard.join('、'),a3:cv?$('a-ct').value+'：'+cv:'',yrs:pick('a-yrs')[0]||'',why:pick('a-why').join('、'),cls:pick('a-cls')[0]||'',prog:progTxt,
+      lang:pick('a-lang')[0]||'',how:pick('a-how').join('、'),test:pick('a-test')[0]||'',script:pick('a-scr')[0]||'',tgt:pick('a-tgt')[0]||'',when:pick('a-when')[0]||'',days:pick('a-days')[0]||'',mins:pick('a-mins')[0]||'',
+      sk:SK.map(function(x){return x+' '+sk[x]}).join('、'),mode:pick('a-mode').join('、'),time:pick('a-time').join('、'),note:$('a-note').value.trim(),v:2,at:new Date().toISOString(),status:'pending'};
+    this.disabled=true;try{await pref().update({req:req});S.prof.req=req;close();toast('已送出，老師開通後就能練了');home()}catch(e){this.disabled=false;$('a-msg').textContent='送不出去，請稍後再試'}};
+  go()}
 
 /* ====== ③④ 首頁 ====== */
 function stats(){var p=S.prof,days=p.days||{},week=0,streak=0;for(var i=0;i<7;i++)week+=+days[dayStr(i)]||0;
@@ -334,6 +357,19 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'/* MODES2_V1847 Quinn：「這裡重新設計，我覺得廢話太多了」——練習卡片拿掉說明小字，只留圖示和名稱，排成一行 */.tq-modes .tq-m{flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:12px 10px!important;min-height:0!important;text-align:left!important}.tq-modes .tq-m small{display:none!important}.tq-modes .tq-m span{width:auto!important;align-items:flex-start!important}.tq-modes .tq-m i{width:38px!important;height:38px!important;font-size:18px!important;flex:none}.tq-modes .tq-m b{font-size:15.5px!important;white-space:nowrap!important}@media(max-width:760px){.tq-modes .tq-m{flex-direction:column!important;gap:5px!important;padding:10px 4px!important;text-align:center!important}.tq-modes .tq-m span{align-items:center!important}.tq-modes .tq-m i{width:34px!important;height:34px!important;font-size:16px!important}.tq-modes .tq-m b{font-size:13.5px!important;white-space:normal!important}}'
 +'/* FGQ_V1847 翻牌背面的問號大小一致 */.fg button:not(.up):not(.dn){background:linear-gradient(135deg,#EAF1FB,#F4F0FB)!important;border-color:#DCE4EF!important}.fg .fg-q{font-style:normal;font-family:"Noto Serif",serif!important;font-size:24px!important;color:#9DB0CC;font-weight:700}.lsn-st{margin-top:4px}'
 +'@media(max-width:600px){.hm-pk.pk3{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.hm-pk.pk3 button{grid-template-columns:1fr!important;justify-items:center;text-align:center;row-gap:4px;padding:10px 4px!important}.hm-pk.pk3 b{align-self:center;font-size:14px!important}.hm-pk.pk3 small{display:none}.hm-pk.pk3 i{grid-row:auto!important}.hm-pk.pk3 em{top:4px;right:4px}}'
++'/* ASK4_V1849 開通申請（四個步驟） */.a4-m{display:grid;place-items:center;padding:16px}.a4{background:#fff;border-radius:24px;width:100%;max-width:620px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);display:flex;flex-direction:column;height:min(820px,calc(100dvh - 32px));text-align:left}'
++'.a4-hd{padding:18px 22px 12px;background:linear-gradient(120deg,#FFF4DD,#FDE9E6);position:relative}.a4-x{position:absolute;right:12px;top:10px;border:0;background:rgba(255,255,255,.85);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--ink)}.a4-hd h2{margin:0;font-size:20px;padding-right:30px}.a4-hd p{margin:4px 0 0;font-size:13.5px;color:#7A5A3A;line-height:1.6}'
++'.a4-stp{display:flex;gap:6px;margin-top:12px}.a4-stp div{flex:1;font-size:12px;color:#9A8466;text-align:center;white-space:nowrap}.a4-stp div:before{content:"";display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.85);margin-bottom:5px}.a4-stp .on{color:#7A4A00;font-weight:700}.a4-stp .on:before{background:#E0A33A}.a4-stp .dn:before{background:#F0CF8E}'
++'.a4-bd{flex:1;overflow:auto;padding:16px 22px;-webkit-overflow-scrolling:touch}.a4-bd section{display:none}.a4-bd section.show{display:block}.a4-q{margin-bottom:16px}.a4-q>b{display:block;font-size:15px;margin-bottom:8px}.a4-q>b small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:6px}.a4-q>b em{font-style:normal;color:#C0392B;margin-left:2px}'
++'.a4-ch{display:flex;flex-wrap:wrap;gap:7px}.a4-ch button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-family:inherit;font-size:14px;cursor:pointer;color:var(--ink)}.a4-ch button.on{background:var(--p);border-color:var(--p);color:#fff}'
++'.a4-sk{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:center}.a4-sk span{font-size:14px;font-weight:700}.a4-sk .h{font-size:11.5px;color:var(--mut);text-align:center;font-weight:400}.a4-sk button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 2px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.a4-sk button.on{background:var(--p);border-color:var(--p);color:#fff}'
++'.a4 textarea,.a4 input,.a4 select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff}.a4 textarea{min-height:76px;resize:vertical}.a4-row2{display:grid;grid-template-columns:120px 1fr;gap:8px}'
++'.a4-info{background:#F7FAFE;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.7;margin-bottom:16px}.a4-info b{color:var(--p)}.a4-pr{display:flex;flex-direction:column;gap:6px;margin-top:6px}.a4-pr div{display:grid;grid-template-columns:70px 1fr 70px;gap:8px;align-items:center;font-size:13px}.a4-pr i{height:8px;border-radius:9px;background:#E6ECF4;overflow:hidden}.a4-pr u{display:block;height:100%;background:#2E8B57}.a4-pr em{font-style:normal;color:var(--mut)}'
++'.a4-msg{color:#B23B2E;font-size:13.5px;text-align:center;min-height:0;padding:0 22px}.a4-msg:not(:empty){padding:8px 22px 0}'
++'.a4-ft,.nav2{display:flex;align-items:center;gap:12px;padding:12px 22px;border-top:1px solid #EEF2F7;background:#fff}.a4-ft button{height:46px;border:0;border-radius:999px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;outline:none;-webkit-tap-highlight-color:transparent;transition:.15s}.a4-ft button:focus-visible{box-shadow:0 0 0 3px rgba(30,76,134,.25)}'
++'.a4-pv{padding:0 18px 0 14px;background:#F1F4F9;color:#4A5B75}.a4-pv:hover{background:#E6ECF4;color:var(--p)}.a4-cnt{flex:1;text-align:center;font-size:13px;color:var(--mut)}.a4-nx{min-width:170px;padding:0 22px 0 26px;background:var(--p);color:#fff;box-shadow:0 6px 16px rgba(30,76,134,.22)}.a4-nx:hover{background:#173E6E}.a4-nx.go{background:#2E8B57;box-shadow:0 6px 16px rgba(46,139,87,.25)}.a4-nx:disabled{opacity:.6}.a4-ft svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
++'@media(max-width:520px){.a4-m{padding:8px}.a4{height:calc(100dvh - 16px);border-radius:20px}.a4-bd{padding:14px 16px}.a4-hd{padding:16px 16px 10px}.a4-ft{padding:10px 16px}.a4-cnt{display:none}.a4-nx{flex:1;min-width:0}.a4-sk{grid-template-columns:34px repeat(5,1fr);gap:4px}.a4-sk button{font-size:12px;padding:7px 0}.a4-row2{grid-template-columns:1fr}.a4-stp div{font-size:10.5px}}'
++'/* NAVBTN_V1849 做題的「上一題／下一題」換成新的按鈕樣式 */.nav .pv,.nav .nx{height:46px;border-radius:999px!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;outline:none}.nav .pv{background:#F1F4F9!important;border:0!important;color:#4A5B75!important;padding:0 18px!important}.nav .pv:disabled{visibility:hidden}.nav .nx{background:var(--p)!important;border:0!important;color:#fff!important;box-shadow:0 6px 16px rgba(30,76,134,.22);padding:0 24px!important}.nav .nx#sb{background:#2E8B57!important;box-shadow:0 6px 16px rgba(46,139,87,.25)}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -397,7 +433,7 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.hm-pk{grid-template-columns:1fr 1fr!important;gap:8px}.hm-pk button{padding:10px 11px;grid-template-columns:34px 1fr;column-gap:9px}.hm-pk i{width:34px;height:34px;font-size:17px}.hm-pk b{font-size:15px}.hm-pk small{font-size:11.5px}.hm-tp{grid-template-columns:repeat(3,1fr);gap:8px}.cls-empty{flex-direction:column;text-align:center;gap:14px}.ce-ic{width:90px;height:90px;font-size:44px}.ce-join{margin:0 auto}.ce-st{justify-content:center;gap:10px}.hm-pn{padding:18px 16px}.hm-nx{flex-wrap:wrap}.hm-nx .hm-go{width:100%}.hm-pn .lsn{grid-template-columns:repeat(5,1fr)}.cl-grid{grid-template-columns:1fr 1fr;gap:8px}.cl-w{font-size:16px}}';document.head.appendChild(st)})();
 /* TOPICPY_V1814 Quinn：「主題生詞那邊，是否也可以變成拼音練習？」——詞都從華語八千詞挑，拼音照八千詞；圖片遊戲等圖片做好再開 */
 var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 妹妹 爺爺 奶奶 寶寶 家人'],['🍜','食物','飯 麵 麵包 餃子 包子 蛋 蛋糕 漢堡 湯 冰淇淋'],['🍎','水果','蘋果 香蕉 西瓜 葡萄 橘子 芒果 梨 桃子 櫻桃'],
- ['🧋','飲料','水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿'],['🐼','動物','狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓'],['🐲','12生肖','老鼠 牛 老虎 兔子 龍 蛇 馬 羊 猴子 雞 狗 豬'],['🎨','顏色','紅色 藍色 黃色 綠色 白色 黑色 灰色'],
+ ['🧋','飲料','水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿'],['🐼','動物','狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓'],['🐲','12生肖','老鼠 牛 老虎 兔子 龍 蛇 馬 羊 猴子 雞 狗 豬'],/* TOPICS6_V1849 Quinn：「6個主題，我都要」——詞都從華語八千詞挑 */['🌦️','天氣和季節','晴天 下雨 下雪 颱風 太陽 雲 風 傘 春天 夏天 秋天 冬天'],['🔢','數字','零 一 二 三 四 五 六 七 八 九 十 百'],['⏰','時間','早上 中午 下午 晚上 昨天 今天 明天 現在 年 星期 小時 分鐘'],['🏫','地方','學校 醫院 餐廳 圖書館 銀行 郵局 公園 商店 飯店 車站 飛機場 超級市場'],['🏃','動作','吃 看 聽 說 寫 喝 跑 睡覺 洗澡 唱歌 游泳 跳'],['😊','心情','高興 累 舒服 緊張 難過 生氣 擔心 無聊 害怕 驚訝'],['🎨','顏色','紅色 藍色 黃色 綠色 白色 黑色 灰色'],
  ['👂','身體','頭 眼睛 耳朵 鼻 嘴巴 臉 頭髮 手 腳 肚子 牙齒'],['👕','衣服','衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡'],['🎒','學校和文具','書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦'],['🚌','交通','汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車']];
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
