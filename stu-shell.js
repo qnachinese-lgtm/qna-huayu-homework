@@ -80,6 +80,14 @@
       /* ROOMBACK_V1825 Quinn：「也沒有返回的地方」——班級頁也有返回：從練習帳號來的回學生首頁，其他回練習入口 */
       + (IS_ROOM ? '<a class="qsh-back" href="' + (function(){ var r = ''; try { r = document.referrer || ''; } catch(e){} var acc = /learn\.html/.test(r) || ls('qna_from_learn') === '1'; return acc ? 'learn.html' : 'play.html'; })() + '">← 回首頁</a>' : '<a class="qsh-back" href="room.html?c=' + encodeURIComponent(CODE) + '">← 回班級</a>') + '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
+    /* ROOMBACK2_V1826 Quinn：「回首頁按鈕太偏僻了」——班級頁在白框左上方再放一顆明顯的「← 回首頁」 */
+    if (IS_ROOM){ var hb = bar.querySelector('.qsh-back'); var app = document.getElementById('app');
+      if (hb && app && !document.getElementById('qsh-rb')){ hb.style.display = 'none';
+        var rb = document.createElement('div'); rb.id = 'qsh-rb'; rb.innerHTML = '<a href="' + hb.getAttribute('href') + '">← 回首頁</a>';
+        var cs = document.createElement('style'); cs.textContent = '#qsh-rb{margin:0 auto 12px;text-align:left;font-family:' + F + '}#qsh-rb a{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #DCE4EF;color:#1E4C86;border-radius:999px;padding:8px 18px;font-size:15px;text-decoration:none;box-shadow:0 2px 8px rgba(30,60,110,.06)}#qsh-rb a:hover{background:#F3F6FB}';
+        document.head.appendChild(cs); app.parentNode.insertBefore(rb, app);
+        var fit = function(){ var w = app.getBoundingClientRect().width; if (w) rb.style.maxWidth = Math.round(w) + 'px'; };
+        fit(); setTimeout(fit, 300); setTimeout(fit, 1200); window.addEventListener('resize', fit); } }
     var ft = document.createElement('footer'); ft.className = 'qsh-foot';
     var IM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
     var IR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>';
