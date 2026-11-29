@@ -70,7 +70,7 @@
   ['今天的目標',"Today's goal",'Mục tiêu hôm nay'],['今天還沒練習，來做幾題吧！','Not yet today — try a few!','Hôm nay chưa luyện!'],['今天的目標達成了！🎉','Goal reached! 🎉','Đạt mục tiêu! 🎉'],['今日一詞','Word of the day','Từ hôm nay'],
   ['線是聲音的高低：上面高、下面低','Line = pitch (high to low)','Đường = cao độ'],['唸唸看：','Say it:','Đọc thử:'],['綠色是對的寫法，紅色是常見的錯','Green = right, red = common mistake','Xanh = đúng, đỏ = lỗi thường gặp'],
   ['一共 21 個聲母，照發音的位置分成六組','21 initials in 6 groups','21 phụ âm, 6 nhóm'],
-  ['圖片翻牌','Picture match','Lật hình'],['圖片和詞配成一對','Match picture & word','Ghép hình và từ'],['翻兩張牌，圖片和詞配成一對','Flip two cards to match','Lật 2 thẻ để ghép'],
+  ['圖片翻牌','Picture match','Lật hình'],['🧒 國小遊戲','🧒 Kids games','🧒 Trò chơi thiếu nhi'],['用這個主題的詞玩','With this topic','Với chủ đề này'],['釣魚','Fishing','Câu cá'],['戳泡泡','Bubbles','Bong bóng'],['餵小動物','Feed pets','Cho thú ăn'],['青蛙過河','Frog jump','Ếch qua sông'],['圖片配對','Picture pairs','Ghép hình'],['圖片和詞配成一對','Match picture & word','Ghép hình và từ'],['翻兩張牌，圖片和詞配成一對','Flip two cards to match','Lật 2 thẻ để ghép'],
   ['簡單','Easy','Dễ'],['普通','Normal','Vừa'],['挑戰','Hard','Khó'],['回主題','Topics','Chủ đề'],['太厲害了！','Amazing!','Tuyệt vời!'],['做得很好！','Well done!','Giỏi lắm!'],['完成了！','Finished!','Hoàn thành!'],['已儲存','Saved','Đã lưu'],
   ['加入新班級','Join a class','Vào lớp mới'],['輸入老師給的代碼',"Enter your teacher's code",'Nhập mã của GV'],['進入班級 →','Open class →','Vào lớp →'],['老師還沒出作業','No homework yet','Chưa có bài tập'],['作業都做完了 🎉','All done 🎉','Xong hết 🎉'],['這個班級已經關閉','Class closed','Lớp đã đóng'],['按「進入班級」寫作業','Tap Open class','Bấm Vào lớp'],
   ['這個主題的詞：','Words in this topic:','Từ trong chủ đề:'],['主題','Topics','Chủ đề'],

@@ -1,5 +1,30 @@
 <!doctype html>
-<html lang="zh-Hant-TW"><head><script src="stu-shell.js?v=1826"></script>
+<html lang="zh-Hant-TW"><head><script>/* KSELF_V1877 Quinn：「國小生的遊戲……在老師那邊設定可以開放」——學生在練習網站的主題裡直接玩國小遊戲（不是作業）：
+   learn.js 把這個主題的詞、拼音、意思、圖片、老師錄音放在 localStorage qna_kself，開 cgame.html?self=1。
+   這裡先做一個簡單的 QSH（念詞：有老師錄音就播錄音，沒有就用裝置上最自然的臺灣口音；結果頁；回主題），stu-shell 看到 QSH 已經有了就不會接手。不存成績。 */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get('self')!=='1')return;var K=JSON.parse(localStorage.getItem('qna_kself')||'null');if(!K||!K.g||!K.items)return;window.KSELF=K;
+  var VS=K.voices||{},A=null,VB=null,FIX={'姊姊':'姐姐','姊':'姐'};
+  function sc(x){var n=(x.name||''),l=String(x.lang||'').replace('_','-'),s=0;if(/^zh-TW/i.test(l))s=100;else if(/^(zh|cmn)/i.test(l)&&!/HK|yue/i.test(l))return 10;else return -999;
+    if(/Natural|Neural/i.test(n))s+=100;if(/Yating/i.test(n))s+=80;if(/Premium|Enhanced|增強|高品質/i.test(n))s+=70;if(/Mei-?Jia|美佳/i.test(n))s+=60;if(/Hanhan|Zhiwei/i.test(n))s+=40;if(/Google/i.test(n))s+=20;return s}
+  function bv(){if(VB)return VB;var b=null,bs=-1;try{speechSynthesis.getVoices().forEach(function(x){var s=sc(x);if(s>bs){bs=s;b=x}})}catch(e){}if(bs>-999)VB=b;return VB}
+  try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',function(){VB=null;bv()})}catch(e){}
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  var back='learn.html';
+  window.QSH={code:'',task:'',voices:VS,owner:'',words:{},ready:Promise.resolve(),norm:function(t){return String(t||'')},has:function(){return true},
+    play:function(t){t=String(t||'');var u=VS[t];if(u){try{if(A)A.pause()}catch(e){}A=new Audio(u);var p=A.play();if(p&&p.catch)p.catch(function(){});return true}
+      try{var ss=window.speechSynthesis;var x=new SpeechSynthesisUtterance(FIX[t]||t);x.lang='zh-TW';x.rate=.8;var v=bv();if(v)x.voice=v;ss.cancel();ss.speak(x)}catch(e){}return true},
+    result:function(r){r=r||{};var miss=[];(r.miss||[]).forEach(function(x){var w=typeof x==='string'?x:(x&&(x.h||x.w))||'';if(w&&miss.indexOf(w)<0)miss.push(w)});
+      var m=document.createElement('div');m.className='ks-m';m.innerHTML='<div class="ks-box"><h3>'+esc(r.title||'結果')+'</h3>'+(r.n?'<div class="ks-sc"><b>'+(r.ok||0)+' / '+r.n+'</b><span>題答對</span></div>':'')
+        +(miss.length?'<p class="ks-sub">這幾個詞再練習一下：</p><div class="ks-wl">'+miss.slice(0,20).map(function(w){return '<button type="button" data-ksay="'+esc(w)+'">🔈 '+esc(w)+'</button>'}).join('')+'</div>':'<div class="ks-good">全部都對了，很棒！</div>')
+        +'<div class="ks-btns"><button type="button" id="ks-again">再玩一次</button><a class="pri" href="'+back+'">回主題</a></div></div>';
+      document.body.appendChild(m);m.querySelectorAll('[data-ksay]').forEach(function(b){b.onclick=function(){window.QSH.play(b.dataset.ksay)}});
+      document.getElementById('ks-again').onclick=function(){location.reload()}}};
+  var st=document.createElement('style');st.textContent='.ks-bar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #DCE4EF;display:flex;align-items:center;gap:10px;padding:10px 16px;font-family:"Noto Serif","Noto Serif TC",serif}.ks-bar a{text-decoration:none;color:#1E4C86;border:1px solid #DCE4EF;border-radius:999px;padding:7px 14px;font-size:14.5px}.ks-bar b{font-size:16px;color:#16202E}'
+   +'.ks-m{position:fixed;inset:0;background:rgba(22,32,46,.45);display:grid;place-items:center;z-index:100;padding:16px}.ks-box{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:22px;text-align:center;font-family:"Noto Serif","Noto Serif TC",serif}.ks-box h3{margin:0 0 8px;font-size:20px}.ks-sc b{font-size:40px;color:#1E4C86}.ks-sc span{color:#7A8BA3;margin-left:6px}.ks-sub{color:#7A8BA3;margin:10px 0 6px}.ks-wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.ks-wl button{border:1px solid #DCE4EF;background:#F7FAFE;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:17px;cursor:pointer}.ks-good{margin:12px 0;color:#2E8B57;font-size:17px}.ks-btns{display:flex;gap:8px;margin-top:16px}.ks-btns>*{flex:1;height:44px;border-radius:999px;border:1px solid #DCE4EF;background:#fff;font-family:inherit;font-size:15px;display:grid;place-items:center;text-decoration:none;color:#16202E;cursor:pointer}.ks-btns .pri{background:#1E4C86;border-color:#1E4C86;color:#fff}';
+  document.head.appendChild(st);
+  document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('div');b.className='ks-bar';b.innerHTML='<a href="'+back+'">← 回主題</a><b>'+esc(K.title||'')+'</b>';document.body.insertBefore(b,document.body.firstChild)});
+}catch(e){}})();</script>
+<script src="stu-shell.js?v=1826"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>練習遊戲｜美娟華語工作室 QNA CHINESE</title>
 <!-- CGAME_V1792 Quinn：「大富翁、賓果、打地鼠、翻牌的試用版」→「12345」
@@ -152,12 +177,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};const lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const qs=new URLSearchParams(location.search);
-const code=String(qs.get('class')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const tid=String(qs.get('task')||'').trim();
+const KS=window.KSELF||null;const code=KS?'SELF':String(qs.get('class')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const tid=KS?'self_'+KS.g:String(qs.get('task')||'').trim();
 const NAME=lsg('qna_cls_name_'+code),DEV=lsg('qna_guest_dev');
 const G=$('#g');
-function bad(t){G.innerHTML='<div class="panel" style="text-align:center"><h2 style="margin-bottom:12px">'+esc(t)+'</h2><a class="btn pri" style="display:inline-block;text-decoration:none" href="room.html?c='+encodeURIComponent(code)+'">回班級</a></div>';}
+function bad(t){G.innerHTML='<div class="panel" style="text-align:center"><h2 style="margin-bottom:12px">'+esc(t)+'</h2><a class="btn pri" style="display:inline-block;text-decoration:none" href="'+(KS?'learn.html':'room.html?c='+encodeURIComponent(code))+'">'+(KS?'回主題':'回班級')+'</a></div>';}
 if(!code||!tid){bad('找不到這份題目');return}
-if(!NAME||!DEV){location.replace('room.html?c='+encodeURIComponent(code));return}
+if(!KS&&(!NAME||!DEV)){location.replace('room.html?c='+encodeURIComponent(code));return}
 if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
 const db=firebase.firestore();
 /* LOADFIX_V1801 Quinn：手機上「遊戲跑不出來」，一直停在讀取中。
@@ -192,7 +217,7 @@ const TNUM=p=>{const s=sylls(p);return s?s.map(x=>x.t):[]};
 const tw=w=>w.replace(/臺/g,'台');
 
 /* ---------- 紀錄 ---------- */
-async function save(ok,n,miss,extra){const t=new Date().toISOString();let prog={};try{prog=JSON.parse(lsg('qna_cls_prog_'+code)||'{}')||{}}catch(e){}
+async function save(ok,n,miss,extra){if(KS)return;/* KSELF_V1877 自己練習不存成績 */const t=new Date().toISOString();let prog={};try{prog=JSON.parse(lsg('qna_cls_prog_'+code)||'{}')||{}}catch(e){}
   const old=prog[tid]||{};const better=!old.n||ok/n>(old.ok||0)/(old.n||1);
   const cur=Object.assign({},old,{times:(old.times||0)+1,at:t,first:old.first||old.at||t,ok:better?ok:old.ok,n:better?n:old.n,game:T.game,
     hist:(Array.isArray(old.hist)?old.hist:[]).concat([Object.assign({at:t,ok,n,wr:[...new Set(miss||[])].slice(0,30)},extra&&extra.net?{net:extra.net}:{})]).slice(-20)});/* NETREC_V1798 連線大富翁：記第幾名、和誰一起玩 */
@@ -636,9 +661,10 @@ QSH.addTrx&&QSH.addTrx([[/^第 (\d+) \/ (\d+) 題$/,'Question $1 / $2','Câu $1 
  [/^這是「(.+)」，(.+)$/,'That is $1. Try again','Đây là $1. Thử lại nhé'],[/^牠不要「(.+)」，(.+)$/,'It doesn\'t want $1. Try again','Nó không muốn $1. Thử lại nhé'],[/^謝謝你！(.+)$/,'Thank you!','Cảm ơn bạn!'],[/^貼紙 (\d+) 張$/,'Stickers: $1','Nhãn dán: $1'],[/^選 (\d+) 塊積木，拼出上面的字$/,'Pick $1 blocks to build the character','Chọn $1 khối để ghép chữ'],
  [/^你$/,'You','Bạn'],[/^電腦$/,'Computer','Máy']]);
 async function boot(){
+  if(KS){T={game:KS.g,items:(KS.items||[]).join('\n'),imgs:KS.imgs||{},count:KS.count||0};C={};SCR=KS.scr==='zy'?'zy':'py';}else{
   try{const [a,b]=await withT(Promise.all([db.collection('ttasks').doc(tid).get(),db.collection('tclasses').doc(code).get()]),10000);T=a.exists?a.data():null;C=b.exists?b.data():null}catch(e){if(String(e&&e.message)==='timeout')return slowMsg();}
   if(!T||T.deleted_at||T.class_code!==code)return bad('找不到這份題目');if(!C||C.deleted_at)return bad('找不到這個班級');
-  const TS=((C.scripts||{})[code+'_'+DEV])||C.script_default||'';const MY=lsg('qna_cls_scr_'+code);SCR=(C.scr_free&&MY)?MY:(TS||'py');if(T.zy&&!TS)SCR='zy';
+  const TS=((C.scripts||{})[code+'_'+DEV])||C.script_default||'';const MY=lsg('qna_cls_scr_'+code);SCR=(C.scr_free&&MY)?MY:(TS||'py');if(T.zy&&!TS)SCR='zy';}
   const seen=new Set();String(T.items||'').split('\n').forEach(l=>{const m=/^([㐀-鿿豈-﫿]+)\s*([^=＝]*)(?:[=＝]\s*(.*))?$/.exec(l.trim());if(!m)return;const w=m[1],p=normPy(m[2]);if(!p||seen.has(w))return;seen.add(w);W.push({w,p,m:(m[3]||'').trim()});});/* MEAN_V1794 「＝」後面是意思 */
   try{await withT(QSH.ready,6000)}catch(e){}/* 老師的錄音等不到就先開始，不要卡住 */
   ({flip:flipHome,bingo:bingoHome,fw:fwHome,mole:moleToneHome,wmole:moleWordHome,quiz:quizHome,kq:kqHome,kfish:kfishHome,kbub:kbubHome,kfeed:kfeedHome,kflip:kflipHome,kfrog:kfrogHome,kblk:kblkHome,ktrain:ktrainHome}[T.game]||(()=>bad('找不到這份題目')))();}
