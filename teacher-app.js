@@ -27573,7 +27573,7 @@ function tdDetail(uid){const t=TD.t.find(x=>x.id===uid)||{};const cs=TD.c.filter
 /* GUEST_V1867 Quinn：「所有老師在我下面，我都可以從那邊管理」——合作老師的班級頁加「班級設定」；代碼學生自己練習的總數記在 tasks.__prac */
 function tdTk(t){return Object.keys(t||{}).filter(k=>k.indexOf('__')!==0).map(k=>t[k]);}
 function tdPrac(x){const p=x&&x.tasks&&x.tasks.__prac;return p&&p.total?(p.total+' 題・'+Math.round((p.ok||0)/p.total*100)+'%'):'—';}
-H.tdFull=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const on=!c.full_home;
+H.tdFull=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const on=c.full_home===false;
   try{await firebase.firestore().collection('tclasses').doc(code).update({full_home:on});c.full_home=on;toast(on?'已打開：輸入代碼的學生會看到完整練習首頁':'已關掉');tdRender();}catch(e){toast('存不起來：'+(e&&e.message||e));}};
 H.tdShow=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const v=[...document.querySelectorAll('.tds-'+CSS.escape(code))].filter(x=>x.checked).map(x=>x.value);
   try{await firebase.firestore().collection('tclasses').doc(code).update({learn_show:v});c.learn_show=v;toast('存好了');}catch(e){toast('存不起來：'+(e&&e.message||e));}};

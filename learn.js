@@ -174,7 +174,7 @@ async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0
   $('go').disabled=false;if(!ok)return say('找不到這個班級，請再確認代碼');
   try{localStorage.setItem('qna_guest_name',n)}catch(e){}
   /* GUEST_V1866 老師打開「代碼學生看完整首頁」的班：直接進練習首頁 */
-  if(cd&&cd.full_home){gSet('qna_gcls',c);gSet('qna_cls_name_'+c,n);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
+  if(cd&&cd.full_home!==false){/* ALLFULL_V1872 Quinn：「代碼學生還是註冊帳號學生都可以看到這些」——預設全部班級都打開，老師關掉（false）才只看作業 */gSet('qna_gcls',c);gSet('qna_cls_name_'+c,n);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
     try{await db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:cd.owner_uid,name:n,dev:gDev(),joined_at:new Date().toISOString(),last_at:new Date().toISOString()},{merge:true})}catch(e){}
     gStart();return}
   location.href='room.html?c='+encodeURIComponent(c)+'&join=1'}/* JOIN1_V1785 名字已經在這裡填過了，班級頁不要再問一次 */
