@@ -398,7 +398,7 @@ var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 �
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
 var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors',
-  '12生肖':[0,'animals_05','animals_11','animals_10',0,0,'animals_06','animals_08',0,'animals_09','animals_01','animals_07']};/* ZODIAC_V1835 老鼠、龍、蛇、猴子還沒有圖 */
+  '12生肖':['zodiac_01','animals_05','animals_11','animals_10','zodiac_05','zodiac_06','animals_06','animals_08','zodiac_09','animals_09','animals_01','animals_07']};/* ZODIAC_V1845 Quinn 給了老鼠、龍、蛇、猴子的圖，12 張都有了 */
 var TLIST='__t';/* TWORDS_V1817 老師給這位學生的詞表（pstudents.words） */
 function topicTitle(t){return t===TLIST?'老師給你的詞':'主題・'+t}
 function teacherItems(){var raw=String((S.prof&&S.prof.words)||'');return raw.split(/\n/).map(function(l){l=l.trim().replace(/[=＝].*$/,'').trim();if(!l)return null;var it=makeItem(l);return it&&it.ok?it:null}).filter(Boolean)}
