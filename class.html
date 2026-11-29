@@ -347,6 +347,8 @@ function ago(t){const d=Date.parse(t||'');if(!d)return '—';const m=Math.round(
 function bar(){const b=$('#barr');if(!S.user){b.innerHTML='<a class="pill" href="index.html">官網 →</a>';return}
   b.innerHTML='<span>'+esc((S.prof&&S.prof.name)||S.user.email)+'</span><button class="pill" id="lo">登出</button>';$('#lo').onclick=()=>{try{localStorage.removeItem('qna_tclass_rem');sessionStorage.removeItem('qna_tclass_ses');}catch(e){}auth.signOut();};}
 
+/* CTOAST_V1878 Quinn：「這裡廢話太多了」——存好設定不要再跳視窗，下面閃一下「✓ 存好了」就好 */
+function ctoast(t){const o=document.querySelector('.ctoast');if(o)o.remove();const d=document.createElement('div');d.className='ctoast';d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#16202E;color:#fff;border-radius:999px;padding:10px 20px;font-size:15px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .3s';document.body.appendChild(d);setTimeout(()=>{d.style.opacity='0';setTimeout(()=>d.remove(),300)},1600);}
 /* ---------- DLG_V1728 Quinn：瀏覽器內建的跳出視窗很醜——改成網頁自己的視窗 ---------- */
 function dlg(o){return new Promise(res=>{const w=document.createElement('div');w.className='dlg';
   w.innerHTML='<div class="dlg-b" role="dialog" aria-modal="true"><h3>'+esc(o.title||'')+(o.sub?' <small>'+esc(o.sub)+'</small>':'')+'</h3>'
@@ -537,7 +539,7 @@ async function classView(code){bar();
      +'<div class="dlg-a"><button type="button" class="btn" data-x>取消</button><button type="button" class="btn pri" data-ok>儲存</button></div></div>';
     document.body.appendChild(w);const cbs=[...w.querySelectorAll('input[type=checkbox]')];const close=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w)close();});w.querySelector('[data-x]').onclick=close;
     w.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>cbs.forEach(x=>x.checked=b.dataset.pre==='all'?x.value!=='pyref':(x.value==='self'||x.value==='pyref')));
-    w.querySelector('[data-ok]').onclick=async()=>{const v=cbs.filter(x=>x.checked).map(x=>x.value);try{await db.collection('tclasses').doc(code).update({learn_show:v});c.learn_show=v;close();dlg({title:'存好了',text:'學生重新整理首頁就會看到新的設定。',ok:'知道了',noCancel:1});}catch(e){dlg({title:'存不進去',text:String(e&&e.message||e),ok:'知道了',noCancel:1});}};};
+    w.querySelector('[data-ok]').onclick=async()=>{const v=cbs.filter(x=>x.checked).map(x=>x.value);try{await db.collection('tclasses').doc(code).update({learn_show:v});c.learn_show=v;close();ctoast('✓ 存好了');}catch(e){dlg({title:'存不進去',text:String(e&&e.message||e),ok:'知道了',noCancel:1});}};};
   $('#ren').onclick=async()=>{const o=await infoDlg('班級資料',Object.assign({name:c.name},S.info||{}),'儲存');if(!o)return;
     try{if(o.name!==c.name)await db.collection('tclasses').doc(code).update({name:o.name});S.info=await saveInfo(code,o);}catch(e){dlg({title:'存不進去',text:/permission|insufficient/i.test(String(e&&(e.code||e.message)))?'Firebase 規則還沒發布，請主管理員按「發布」。':String(e&&e.message||e),ok:'知道了',noCancel:1});}classView(code);};
   $('#rm').onclick=async()=>{if(!await dlg({title:'刪除「'+c.name+'」？',text:'刪除以後，學生就進不來這個班了。',ok:'刪除',danger:1}))return;await db.collection('tclasses').doc(code).update({deleted_at:now()});location.hash='';};
