@@ -87,7 +87,7 @@ var GREF={get:function(){return Promise.resolve({exists:true,data:function(){ret
   set:function(o){Object.assign(S.prof,o);gSet(GKEY,JSON.stringify(S.prof));return Promise.resolve()},delete:function(){return Promise.resolve()},
   collection:function(){return {add:function(){return Promise.resolve()}}}};
 function gReport(){var c=gGet('qna_gcls');if(!c||!S.prof)return;var p=S.prof,cl=S.cls&&S.cls[c];clearTimeout(gReport.t);gReport.t=setTimeout(function(){
-  try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString()}},{merge:true}).catch(function(){})}catch(e){}},800)}
+  try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),tasks:{__prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString()}}},{merge:true})/* GUEST_V1867 規則只准 tasks 這幾個欄位，所以記在 tasks.__prac */.catch(function(){})}catch(e){}},800)}
 async function gStart(){var c=gGet('qna_gcls');if(!c)return false;S.guest=true;S.gdev=gDev();
   FV=GFV;try{firebase.firestore.FieldPath=GFP}catch(e){}
   S.user={uid:'g_'+S.gdev,email:'',emailVerified:true};var p=null;try{p=JSON.parse(gGet(GKEY)||'null')}catch(e){}
