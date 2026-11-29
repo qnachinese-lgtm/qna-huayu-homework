@@ -309,6 +309,7 @@ p.gneed{font-size:12.5px;color:#9AA8BC;margin:6px 0 0}
 .pj-seg{display:inline-flex;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px;gap:2px}.pj-seg button{border:0!important;padding:6px 12px!important}
 .pz{display:inline-flex;align-items:center;gap:.08em}.pz-c{display:inline-flex;align-items:center}.pz-c>b{font-weight:400}.pz-z{display:inline-grid;grid-template-columns:auto auto;align-items:center;margin-left:.06em;font-family:"ZYKai","BiauKai","DFKai-SB","標楷體","LXGW WenKai TC",serif;color:var(--p)}.pz-z i{font-style:normal;grid-column:1;text-align:center;line-height:1.02}.pz-z i.t{grid-column:2;align-self:end;margin-left:.05em}.pz-z i.n{line-height:.5}
 .pj-card .pz{font-size:min(120px,14vh);line-height:1.15;color:var(--ink)}.pj-card .pz .pz-z{font-size:.3em}.pj-g .pz{font-size:36px;color:var(--ink)}.pj-g .pz .pz-z{font-size:.42em}
+.vmeter{display:flex;align-items:center;gap:10px;background:#F4F7FB;border-radius:12px;padding:8px 12px;margin:6px 0}.vmeter span{font-size:13px;color:#4A5B75;white-space:nowrap}.vmeter i{flex:1;height:8px;background:#E3E8F0;border-radius:9px;overflow:hidden}.vmeter u{display:block;height:100%;width:0;background:#2E8B57;transition:width .08s}.vmeter small{color:#B23B2E;font-size:12.5px;white-space:nowrap}
 /* HUB_V1879 */
 .hb-hi .grow,.hb-h .grow,.hb-gt .grow,.pj-bar .grow{flex:1}
 @media(max-width:700px){.ch-r{flex-wrap:wrap!important;width:100%!important}.ch-r>.btn,.ch-r #qrbig{flex:1 1 calc(50% - 8px)!important;padding:0 10px!important;font-size:13.5px!important}.ch-r .ch-more{flex:1 1 calc(50% - 8px)}.ch-r .ch-more summary{width:100%;justify-content:center;box-sizing:border-box}.cm2{left:auto!important;right:0!important;min-width:0!important;width:min(330px,calc(100vw - 40px))}}
@@ -721,9 +722,13 @@ let VREC=null;
    2. 錄音時量音量：整段都沒有聲音（麥克風沒收到），就不存，請老師檢查麥克風。
    3. 播不出來的時候會說原因，不會按了沒反應。 */
 function recMime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';return ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';}
+/* 錄音時在視窗上方顯示音量條，老師看得到麥克風有沒有收到聲音 */
+function vMeter(w,r){let m=w.querySelector('.vmeter');if(!m){m=document.createElement('div');m.className='vmeter';m.innerHTML='<span>🎙️ 麥克風音量</span><i><u></u></i><small></small>';const b=w.querySelector('.dlg-b')||w;b.insertBefore(m,b.children[1]||null);}
+  const u=m.querySelector('u'),sm=m.querySelector('small');let quiet=0;clearInterval(w.__mv);w.__mv=setInterval(()=>{if(!w.isConnected||!rmLive(r)){clearInterval(w.__mv);m.remove();return}const v=r.lvl();if(v<0){sm.textContent='';return}u.style.width=Math.min(100,Math.round(v*250))+'%';if(v<0.01)quiet++;else quiet=0;sm.textContent=quiet>25?'沒有收到聲音，請檢查麥克風':'';},80);}
+function rmLive(r){return !r.__done;}
 async function vRecStart(){const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];const mt=recMime();const r=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  let peak=0,ac=null,iv=null,live=false;try{ac=new (window.AudioContext||window.webkitAudioContext)();try{ac.resume()}catch(e){}const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);iv=setInterval(()=>{if(ac.state==='running')live=true;else return;an.getFloatTimeDomainData(buf);for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]);if(v>peak)peak=v;}},60);}catch(e){peak=1;}
-  const done=new Promise(res=>{r.onstop=()=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}try{st.getTracks().forEach(x=>x.stop())}catch(e){}const bl=new Blob(ch,{type:(r.mimeType||mt||'audio/webm').split(';')[0]});bl.peak=live?peak:null;res(bl);/* 量不到音量（瀏覽器不讓量）就不要擋 */};});r.start();return {stop:()=>{try{r.stop()}catch(e){}return done;}};}
+  let peak=0,ac=null,iv=null,live=false;try{ac=new (window.AudioContext||window.webkitAudioContext)();try{ac.resume()}catch(e){}const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);const buf=new Float32Array(an.fftSize);ac.__an=()=>{an.getFloatTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]);if(v>m)m=v;}return m;};iv=setInterval(()=>{if(ac.state==='running')live=true;else return;an.getFloatTimeDomainData(buf);for(let i=0;i<buf.length;i++){const v=Math.abs(buf[i]);if(v>peak)peak=v;}},60);}catch(e){peak=1;}
+  const done=new Promise(res=>{r.onstop=()=>{clearInterval(iv);try{ac&&ac.close()}catch(e){}try{st.getTracks().forEach(x=>x.stop())}catch(e){}const bl=new Blob(ch,{type:(r.mimeType||mt||'audio/webm').split(';')[0]});bl.peak=live?peak:null;res(bl);/* 量不到音量（瀏覽器不讓量）就不要擋 */};});r.start();const R={lvl:()=>{try{if(!ac||ac.state!=='running')return -1;const an2=ac.__an;return an2?an2():-1}catch(e){return -1}},stop:()=>{R.__done=1;try{r.stop()}catch(e){}return done;}};return R;}
 function vPlay(url,btn){const a=new Audio(url);const st=btn&&btn.parentNode&&btn.parentNode.querySelector('.vst');const old=st?st.innerHTML:'';
   const say=t=>{if(st)st.innerHTML=t;};
   a.onerror=()=>{say(old);dlg({title:'播不出來',text:'這台裝置播不了這個錄音（舊的錄音是 webm 格式，Safari 和部分 iPhone／iPad 播不了）。請按「↻ 重錄」再錄一次，新的錄音手機和電腦都播得出來。',ok:'知道了',noCancel:1});};
@@ -735,7 +740,7 @@ async function toWav(blob){const AC=window.AudioContext||window.webkitAudioConte
   const ab=await blob.arrayBuffer();const ac=new AC();let buf;try{buf=await new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej);});}finally{try{ac.close()}catch(e){}}
   const n=buf.length,ch=buf.numberOfChannels,mono=new Float32Array(n);for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)mono[i]+=d[i]/ch;}
   let pk=0;for(let i=0;i<n;i++){const v=Math.abs(mono[i]);if(v>pk)pk=v;}
-  if(pk<0.004){const e=new Error('沒有錄到聲音，這次沒有存起來。請檢查麥克風有沒有接好、有沒有選對（電腦的音效設定），再錄一次。');e.silent=1;throw e;}
+  if(pk<0.0015){const e=new Error('電腦沒有收到你的聲音，這次沒有存起來。請按網址列右邊的 🎤 圖示，確認選的是你正在用的麥克風（不是「立體聲混音」或沒插的耳機）；也可以到 Windows 設定 → 系統 → 音效 → 輸入，對著麥克風說話，看音量條有沒有在動。');e.silent=1;throw e;}
   const th=pk*0.06,pad=Math.round(buf.sampleRate*0.12);let a0=0,a1=n-1;while(a0<n&&Math.abs(mono[a0])<th)a0++;while(a1>a0&&Math.abs(mono[a1])<th)a1--;a0=Math.max(0,a0-pad);a1=Math.min(n-1,a1+pad);
   const g=Math.min(8,0.9/pk),len=a1-a0+1,SR=22050,outLen=Math.max(1,Math.round(len*SR/buf.sampleRate));
   const src=new AudioBuffer({length:len,numberOfChannels:1,sampleRate:buf.sampleRate});const sd=src.getChannelData(0);for(let i=0;i<len;i++)sd[i]=mono[a0+i]*g;
@@ -760,9 +765,9 @@ async function voiceDlg(title,texts,after){await vLoad();
         :'<button type="button" class="btn sm" data-rec="'+i+'">'+(v?'↻ 重錄':'● 錄音')+'</button><button type="button" class="btn sm" data-play="'+i+'"'+(v?'':' disabled')+'>▶</button><span class="vst'+(v?' ok':'')+'">'+(v?'✓ 錄好了':'還沒錄')+'</span>')+'</div>';}).join('')+'</div>'
      +'<div class="dlg-a"><button type="button" class="btn pri" id="v-ok">完成</button></div></div>';
     w.querySelector('.bank-x').onclick=close;$('#v-ok').onclick=close;
-    w.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(rec||busy>=0)return;const i=+b.dataset.rec;try{rec=await vRecStart();cur=i;paint();}catch(e){dlg({title:'沒辦法用麥克風',text:'請允許這個網頁使用麥克風，再試一次。',ok:'知道了',noCancel:1});}});
+    w.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(rec||busy>=0)return;const i=+b.dataset.rec;try{rec=await vRecStart();cur=i;paint();vMeter(w,rec);}catch(e){dlg({title:'沒辦法用麥克風',text:'請允許這個網頁使用麥克風，再試一次。',ok:'知道了',noCancel:1});}});
     w.querySelectorAll('[data-stop]').forEach(b=>b.onclick=async()=>{if(!rec)return;const i=+b.dataset.stop;const r=rec;rec=null;cur=-1;busy=i;paint();
-      try{const bl=await r.stop();if(bl.size<800)throw new Error('錄音太短，請再錄一次');if(bl.peak!=null&&bl.peak<0.003)throw new Error('沒有收到聲音，這次沒有存起來。請檢查麥克風有沒有接好、有沒有選對（電腦的音效設定），再錄一次。');await vSave(texts[i],bl);}catch(e){dlg({title:'存不進去',text:/permission|unauthorized/i.test(String(e&&(e.code||e.message)))?'Firebase 規則還沒發布，請主管理員按「發布」。':String(e&&e.message||e),ok:'知道了',noCancel:1});}
+      try{const bl=await r.stop();if(bl.size<800)throw new Error('錄音太短，請再錄一次');/* MICFIX_V1884 Quinn：「爲什麼沒辦法存進去？」——錄音時即時音量只當參考，不再因為它擋下來；真的沒聲音由錄好的檔案判斷 */await vSave(texts[i],bl);}catch(e){dlg({title:'存不進去',text:/permission|unauthorized/i.test(String(e&&(e.code||e.message)))?'Firebase 規則還沒發布，請主管理員按「發布」。':String(e&&e.message||e),ok:'知道了',noCancel:1});}
       busy=-1;paint();});
     w.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const v=VOICE[vnorm(texts[+b.dataset.play])];if(!v)return;try{au&&au.pause()}catch(e){}au=vPlay(v.url,b);});};
   paint();}

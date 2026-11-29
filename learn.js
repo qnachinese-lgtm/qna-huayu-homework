@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='2026.12.09';
+var VER='2026.12.10';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -110,7 +110,7 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
   var m=document.createElement('div');m.className='mdl a4-m';
   m.innerHTML='<div class="pf2"><button class="pf2-x" type="button" aria-label="關閉">×</button>'
    +'<aside class="pf2-l"><span class="pf2-av" id="pf-av">'+esc(String(p.name||'?').slice(0,1))+'</span><b class="pf2-nm" id="pf-nm2">'+esc(p.name||'')+'</b><small class="pf2-em">'+(S.guest?'代碼學生・紀錄存在這台裝置':esc((S.user&&S.user.email)||''))+'</small><div class="pf2-acc"><button type="button" id="pf-pw">🔑 改密碼</button><button type="button" id="pf-em">✉️ 要換 Email？</button></div>'
-   +'<div class="pf2-st"><div><i>📝</i><span>練習題數</span><b>'+(p.total||0)+'</b></div><div><i>🎯</i><span>答對率</span><b>'+(acc!=null?acc+'%':'—')+'</b></div><div><i>📅</i><span>練習天數</span><b>'+days+'</b></div><div><i>⭐</i><span>貼紙</span><b>'+stk+'</b></div></div></aside>'
+   +'<div class="pf2-st"><div><i>📝</i><span>練習題數</span><b>'+(p.total||0)+'</b></div><div><i>🎯</i><span>答對率</span><b>'+(acc!=null?acc+'%':'—')+'</b></div><div><i>📅</i><span>練習天數</span><b>'+days+'</b></div><div data-stkbook style="cursor:pointer"><i>⭐</i><span>貼紙簿 →</span><b>'+(stk+kidStk().length)+'</b></div></div></aside>'
    +'<section class="pf2-r"><h2>我的資料</h2>'
    +'<label class="pf2-f"><span>名字</span><input id="pf-nm" maxlength="40" value="'+esc(p.name||'')+'"></label>'
    +'<div class="pf2-2"><label class="pf2-f"><span>國家／地區</span><select id="pf-c">'+OPT(COUNTRIES,p.country,'請選擇')+'</select></label><label class="pf2-f"><span>母語</span><select id="pf-lg">'+OPT(LG,lg0,'請選擇')+'</select></label></div>'
@@ -594,7 +594,7 @@ function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   location.href='cgame.html?self=1&g='+encodeURIComponent(g)}
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
 function hmTopic(zy){try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
-  if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習・全部答對拿貼紙</small><span class="stk-n">★ 我的貼紙 '+TOPICS.filter(function(x){return stickers()[x[1]]}).length+' / '+TOPICS.length+'</span></div><div class="hm-tp">'
+  if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習・全部答對拿貼紙</small><button type="button" class="stk-n" data-stkbook>★ 我的貼紙 '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+' 張 →</button></div><div class="hm-tp">'
     +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+(topicPic(x[1])?'・有圖':'')+'</small></button>'}).join('')+'</div>';
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]),ims=its.filter(function(it){return it.img});
   var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來']];
@@ -723,6 +723,26 @@ try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
 var VLOADED={};function preVoices(its){var k=its.map(function(x){return x.h}).join('|');if(VLOADED[k])return;VLOADED[k]=1;try{lsnVoices(its)}catch(e){}}
 /* STICKER_V1840 Quinn：貼紙簿——主題全部答對就拿到這個主題的貼紙 */
 function stickers(){return (S.prof&&S.prof.stickers)||{}}
+/* STKBOOK_V1884 Quinn：「不是有做好 logo，那可以展現出來嗎？小朋友的話應該很喜歡這些」「貼紙簿 要」
+   貼紙簿：主題貼紙（主題全部答對）＋國小遊戲貼紙（七種遊戲過關，用 kids/ 的貼紙圖；七種都有拿到獎盃）。還沒拿到的是灰色。 */
+var KSTK2=[['kfish','sticker_fish','釣魚'],['kbub','sticker_bubble','戳泡泡'],['kfeed','sticker_feed','餵小動物'],['kflip','sticker_flip','圖片翻牌'],['kfrog','sticker_frog','青蛙過河'],['kblk','sticker_blocks','拼字積木'],['ktrain','sticker_train','詞語接龍火車']];
+function kidStk(){var g={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('qna_kid_stk_')===0){var a=JSON.parse(localStorage.getItem(k)||'[]');(a||[]).forEach(function(x){if(x&&x.g)g[x.g]=1})}}}catch(e){}return Object.keys(g)}
+function stkBook(){var st=stickers(),kg=kidStk(),nT=TOPICS.filter(function(x){return st[x[1]]}).length,all=KSTK2.every(function(x){return kg.indexOf(x[0])>=0});
+  var m=document.createElement('div');m.className='mdl sb-m';
+  m.innerHTML='<div class="sb"><button class="sb-x" type="button" aria-label="關閉">×</button><div class="sb-hd"><h2>⭐ 我的貼紙簿</h2><p>一共拿到 <b>'+(nT+kg.length+(all?1:0))+'</b> 張</p></div><div class="sb-bd">'
+    +'<div class="sb-lab"><b>主題貼紙</b><small>主題的練習全部答對就拿到・'+nT+' / '+TOPICS.length+'</small></div><div class="sb-g">'+TOPICS.map(function(x){var on=!!st[x[1]];return '<div class="sb-s'+(on?' on':'')+'" style="--sb:'+TQ_BG[TOPICS.indexOf(x)%TQ_BG.length]+'"><span class="sb-c">'+stkImg(x[1])+'</span><b>'+esc(x[1])+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')+'</div>'
+    +'<div class="sb-lab"><b>遊戲貼紙</b><small>國小遊戲過關就拿到・'+kg.length+' / 7</small></div><div class="sb-g">'+KSTK2.map(function(x){var on=kg.indexOf(x[0])>=0;return '<div class="sb-s k'+(on?' on':'')+'"><span class="sb-c"><img src="kids/'+x[1]+'.webp" alt=""></span><b>'+x[2]+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')
+    +'<div class="sb-s k tr'+(all?' on':'')+'"><span class="sb-c"><img src="kids/trophy.webp" alt=""></span><b>獎盃</b><small>'+(all?'七種都拿到了！':'七種遊戲貼紙都拿到')+'</small></div></div></div></div>';
+  document.body.appendChild(m);var close=function(){m.remove()};m.querySelector('.sb-x').onclick=close;m.onclick=function(e){if(e.target===m)close()}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-stkbook]');if(b){e.preventDefault();var pf=document.querySelector('.pf2');if(pf){var mm=pf.closest('.mdl');if(mm)mm.remove()}stkBook()}});
+(function(){var st=document.createElement('style');st.textContent='.stk-n{border:0;cursor:pointer;font-family:inherit}.stk-n:hover{background:#FFE9A8!important}'
+ +'.sb-m{align-items:center;justify-content:center;padding:16px}.sb{position:relative;background:#fff;border-radius:24px;width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:left}'
+ +'.sb-x{position:absolute;right:12px;top:12px;border:0;background:rgba(255,255,255,.8);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#4A5B75;z-index:2}.sb-hd{padding:20px 24px 14px;background:linear-gradient(120deg,#FFF4DD,#FDE3E8)}.sb-hd h2{margin:0;font-size:22px}.sb-hd p{margin:4px 0 0;color:#7A5A3A}.sb-hd b{font-size:20px;color:#C7781B}'
+ +'.sb-bd{overflow:auto;padding:6px 24px 20px;-webkit-overflow-scrolling:touch}.sb-lab{display:flex;align-items:baseline;gap:8px;margin:14px 0 10px}.sb-lab b{font-size:16px}.sb-lab small{color:var(--mut);font-size:12.5px}'
+ +'.sb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}.sb-s{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.sb-c{width:88px;height:88px;border-radius:50%;background:var(--sb,#F4F7FB);display:grid;place-items:center;box-shadow:0 0 0 4px #fff,0 0 0 6px #E6ECF4;overflow:hidden}.sb-c img{width:76%;height:76%;object-fit:contain}.sb-c i{font-style:normal;font-size:40px}'
+ +'.sb-s.k .sb-c{background:none;box-shadow:none}.sb-s.k .sb-c img{width:100%;height:100%}.sb-s b{font-size:14px;font-weight:700}.sb-s small{font-size:11.5px;color:var(--mut)}'
+ +'.sb-s:not(.on) .sb-c{filter:grayscale(1);opacity:.35}.sb-s.on .sb-c{box-shadow:0 0 0 4px #fff,0 0 0 7px #F2B33D,0 6px 16px rgba(242,179,61,.35)}.sb-s.k.on .sb-c{box-shadow:0 6px 16px rgba(242,179,61,.35);border-radius:50%}.sb-s.on{animation:sbp .5s both}@keyframes sbp{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}'
+ +'@media(max-width:520px){.sb-g{grid-template-columns:repeat(3,1fr);gap:10px}.sb-c{width:76px;height:76px}.sb-bd{padding:4px 16px 16px}.sb-hd{padding:16px 18px 12px}}';document.head.appendChild(st)})();
 function stkImg(topic){var t=TOPICS.filter(function(x){return x[1]===topic})[0];var f=topicPic(topic)&&topicItems(topic)[0];return f?'<img src="'+f.img+'" alt="">':'<i>'+(t?t[0]:'⭐')+'</i>'}
 function zySide(it,cls){if(!window.ZY||!it||!it.syls)return esc(it?it.h:'');var cs=Array.from(it.h);
   return '<span class="zs '+(cls||'')+'">'+cs.map(function(c,i){var sy=it.syls[i];if(!sy)return '<span class="zs-c"><b>'+esc(c)+'</b></span>';var z=ZY.syl(sy.base,sy.tone),neu=z.charAt(0)==='˙';if(neu)z=z.slice(1);
