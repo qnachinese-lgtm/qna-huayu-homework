@@ -225,7 +225,11 @@ function stats(){var p=S.prof,days=p.days||{},week=0,streak=0;for(var i=0;i<7;i+
   return {week:week,streak:streak,acc:p.total?Math.round((p.ok||0)/p.total*100):null}}
 function wrongList(){var w=S.prof.wrong||{};return Object.keys(w).map(function(h){return {h:h,p:w[h].p,n:w[h].n||1,r:w[h].r||0}}).sort(function(a,b){return b.n-a.n})}
 async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i++){var c=cs[i];if(S.cls[c])continue;
-  try{var d=await db.collection('tclasses').doc(c).get();S.cls[c]=d.exists?d.data():{name:'（找不到這個班級）',gone:1}}catch(e){S.cls[c]={name:c}}}}
+  try{var d=await db.collection('tclasses').doc(c).get();S.cls[c]=d.exists?d.data():{name:'（找不到這個班級）',gone:1}}catch(e){S.cls[c]={name:c}}
+  /* CLSUI_V1827 作業數、做了幾份 */
+  if(!S.cls[c].gone){try{var ts=await db.collection('ttasks').where('class_code','==',c).get();var tl=ts.docs.map(function(x){return Object.assign({id:x.id},x.data())}).filter(function(t){return !t.deleted_at});S.cls[c].tn=tl.length;
+    S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sd=await db.collection('tstudents').doc(c+'_u_'+S.user.uid).get();mine=(sd.exists&&sd.data().tasks)||{}}catch(e){}
+    S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;}catch(e){}}}}
 /* HOME_V1811 Quinn：「學生可以選擇他要學習什麼」「畫面有點醜，重新排版」——先選要學什麼（免費課程／主題生詞／自己練習／老師的班級），下面只顯示那一塊 */
 (function(){var st=document.createElement('style');st.textContent=
  '.hm-me{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}.hm-me .av{width:54px;height:54px;font-size:23px}.hm-me h2{margin:0;font-size:23px;line-height:1.3}.hm-me small{color:var(--mut);font-size:13.5px}.hm-me .grow{flex:1}'
@@ -299,6 +303,13 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 /* FIXPANEL_V1824 Quinn：「下面的白框請固定，切換時一直動」——白框固定高度，內容多就在框裡捲 */
 +'.hm-pn{height:clamp(520px,calc(100dvh - 300px),720px);overflow-y:auto;-webkit-overflow-scrolling:touch}'
 +'@media(max-width:760px){.co-top{grid-template-columns:1fr}.co-ws{grid-template-columns:repeat(2,1fr)}.co-map button{width:34px;height:34px;font-size:13px}.hm-pn{height:clamp(480px,calc(100dvh - 250px),760px)}}'
++'.cc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.cc{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 16px rgba(30,60,110,.08);border:1px solid #E6ECF4;display:flex;flex-direction:column}'
++'.cc-h{color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;position:relative}.cc-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px;font-weight:700;flex:none}.cc-h b{display:block;font-size:18px}.cc-h small{opacity:.85;font-size:12.5px;letter-spacing:.5px}'
++'.cc-h em{position:absolute;top:12px;right:14px;font-style:normal;background:#F2B33D;color:#fff;font-weight:700;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:14px;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.15)}'
++'.cc-b{padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.cc-s{display:flex;justify-content:space-between;font-size:14.5px}.cc-n{color:var(--mut);font-size:13px}.cc-bar{height:8px;border-radius:9px;background:#E4EDF9;overflow:hidden}.cc-bar i{display:block;height:100%;background:#2E8B57;border-radius:9px}.cc-due{margin:0;font-size:12.5px;color:#B36B00}'
++'.cc-go{display:block;text-align:center;margin-top:auto}'
++'.cc-join{border:2px dashed #C9D7EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:#FAFCFF}.cc-ji{width:44px;height:44px;border-radius:50%;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:24px;margin-bottom:4px}.cc-join b{font-size:16px}.cc-join small{color:var(--mut);font-size:12.5px;margin-bottom:8px}.cc-join .join{width:100%;max-width:300px}.cc-join input{text-align:center;letter-spacing:3px}'
++'@media(max-width:760px){.cc-grid{grid-template-columns:1fr}}'
 +'.tp-back{border:0;background:none;color:var(--p);font-family:inherit;font-size:14px;cursor:pointer;padding:0;margin-bottom:10px}.tp-ws{display:flex;flex-wrap:wrap;gap:8px}.tp-ws span{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;min-width:72px}.tp-ws b{font-size:20px;font-weight:400}.tp-ws i{font-style:normal;color:var(--p);font-size:13.5px;font-family:"Times New Roman",serif}'
 +'.cls-empty{display:flex;gap:26px;align-items:center;padding:8px 4px}.ce-ic{width:120px;height:120px;border-radius:50%;background:var(--ps);display:grid;place-items:center;font-size:60px;flex:none}.ce-t{flex:1;min-width:0}.ce-t h3{margin:0 0 4px;font-size:20px}.ce-t p{margin:0 0 14px;color:#4A5B75;font-size:14.5px;line-height:1.7}'
 +'.ce-join{max-width:440px}.ce-join input{font-size:18px;letter-spacing:3px;text-align:center}.ce-st{display:flex;gap:18px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s;flex-wrap:wrap}.ce-st li{counter-increment:s;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}.ce-st li:before{content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:12px;font-weight:700}'
@@ -323,7 +334,10 @@ function topicItems(name){if(name===TLIST)return teacherItems();if(TOPIC_CACHE[n
   for(var j=0;j<LVS.length;j++)levelItems(j).forEach(function(it){if(!(it.h in map))map[it.h]=it});
   var pf=TIMG[name];return TOPIC_CACHE[name]=t[2].split(' ').map(function(h,i){var it=map[h];if(!it)return null;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean)}
 /* SHOW_V1815 老師可以設定學生首頁出現哪幾塊（pstudents.show），沒設定就全部 */
-function hmShow(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;return Array.isArray(sh)&&sh.length?a.filter(function(k){return sh.indexOf(k)>=0}):a.slice(0,4)}/* PYREF_V1817 拼音表只給老師打開的學生 */
+function hmShow(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;if(Array.isArray(sh)&&sh.length)return a.filter(function(k){return sh.indexOf(k)>=0});
+  /* LSHOW_V1827 加入的班級裡，老師有設定「學生首頁顯示」的，照老師的設定（幾個班就合起來），老師的班級一定顯示 */
+  var u=null;(S.prof.classes||[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&Array.isArray(x.learn_show)){u=u||{class:1};x.learn_show.forEach(function(k){u[k]=1})}});
+  return u?a.filter(function(k){return u[k]}):a.slice(0,4)}/* PYREF_V1817 拼音表只給老師打開的學生 */
 function hmTab(){var ok=hmShow(),t=S.tab;if(!t){try{t=localStorage.getItem('qna_learn_tab')||''}catch(e){}}if(ok.indexOf(t)<0)t=((S.prof.classes||[]).length&&ok.indexOf('class')>=0)?'class':ok.indexOf('course')>=0?'course':ok[0];return t}
 /* COURSEUI_V1812 Quinn：「這裡太醜了」——課程改成卡片（看得到這課有哪些詞、做過幾分），鎖住的等級收成一行 */
 /* COURSEUI_V1824 Quinn：「這裡的設計很醜」——等級改成分頁、下一課卡片列出 10 個詞、課程改成小方塊（做完綠色、下一課藍色），點方塊下面會顯示那一課的詞 */
@@ -363,13 +377,20 @@ function hmTopic(zy){var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.to
    +'<button type="button" class="gm" data-tmode="tone"><i>ˇ</i><b>聲調練習</b><small>選出正確的聲調</small></button>'
    +'<button type="button" class="gm" data-tmode="type"><i>⌨</i><b>'+(zy?'打注音':'打拼音')+'</b><small>看字自己打出來</small></button></div>'
    +(TIMG[t[1]]?'<button type="button" class="gm tp-pic" data-tmode="pic"><i>🖼</i><b>看圖選詞</b><small>看圖片，選出對的詞</small></button><button type="button" class="gm tp-pic" id="tp-flip"><i>🃏</i><b>圖片翻牌</b><small>圖片和詞配成一對</small></button>':'<p class="hm-sub" style="margin-top:14px">🖼 看圖選詞：圖片做好後開放</p>')}
+/* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
+var CLS_C=[['#1E4C86','#3D6FB0'],['#2E7D4F','#4FA872'],['#B36B00','#D99A2B'],['#5B46A8','#8370CF'],['#1F7A84','#3EA5AF']];
 function hmClass(cs){
+  var join='<div class="cc-join"><div class="cc-ji">＋</div><b>加入新班級</b><small>輸入老師給的代碼</small><div class="join"><input class="t cc" id="jc" maxlength="8" placeholder="班級代碼" autocomplete="off"><button id="jb" type="button">加入</button></div></div>';
   if(!cs.length)return '<div class="cls-empty"><div class="ce-ic">👩‍🏫</div><div class="ce-t"><h3>還沒有加入班級</h3><p>跟老師拿「班級代碼」，輸入以後就看得到老師出的作業。</p>'
     +'<div class="join ce-join"><input class="t cc" id="jc" maxlength="8" placeholder="班級代碼" autocomplete="off"><button id="jb" type="button">加入班級</button></div>'
-    +'<ol class="ce-st"><li>跟老師拿代碼</li><li>輸入代碼，按加入</li><li>按「去做」寫作業</li></ol></div></div>';
-  return '<div class="hm-ph"><h3>老師的班級</h3><small>已加入 '+cs.length+' 個班</small></div><div class="hm-cl">'
-   +cs.map(function(c){var x=S.cls[c]||{};return '<div class="row"><div class="ic">班</div><div><b>'+esc(x.name||c)+'</b><small>代碼 '+esc(c)+'</small></div>'+(x.gone?'':'<a class="go" href="room.html?c='+encodeURIComponent(c)+'">去做</a>')+'</div>'}).join('')
-   +'<div class="join"><input class="t cc" id="jc" maxlength="8" placeholder="輸入代碼加入新班級"><button id="jb" type="button">加入</button></div></div>'}
+    +'<ol class="ce-st"><li>跟老師拿代碼</li><li>輸入代碼，按加入</li><li>按「進入班級」寫作業</li></ol></div></div>';
+  return '<div class="hm-ph"><h3>老師的班級</h3><small>已加入 '+cs.length+' 個班</small></div><div class="cc-grid">'
+   +cs.map(function(c,i){var x=S.cls[c]||{},col=CLS_C[i%CLS_C.length],tn=x.tn||0,dn=x.dn||0,left=Math.max(0,tn-dn);
+     var st=x.gone?'這個班級已經關閉':tn===0?'老師還沒出作業':left?'還有 '+left+' 份作業沒做':'作業都做完了 🎉';
+     return '<div class="cc"><div class="cc-h" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')"><span class="cc-ic">班</span><div><b>'+esc(x.name||c)+'</b><small>'+(x.owner_name?esc(x.owner_name)+'・':'')+'代碼 '+esc(c)+'</small></div>'+(left?'<em>'+left+'</em>':'')+'</div>'
+      +'<div class="cc-b"><div class="cc-s"><span>'+st+'</span>'+(tn?'<span class="cc-n">'+dn+' / '+tn+'</span>':'')+'</div><div class="cc-bar"><i style="width:'+(tn?Math.round(dn/tn*100):0)+'%"></i></div>'
+      +(x.due&&left?'<p class="cc-due">📅 最近的截止日：'+esc(x.due)+'</p>':'')
+      +(x.gone?'':'<a class="hm-go cc-go" href="room.html?c='+encodeURIComponent(c)+'">進入班級 →</a>')+'</div></div>'}).join('')+join+'</div>'}
 /* PYREF_V1817 Quinn：「拼音規則表、拼音和注音對照表、拼音書寫要注意哪些規則」（給程度比較高的學生；老師在後台打開才看得到）
    依《漢語拼音方案》與教育部注音符號；本站拼音照華語八千詞和教育部《重編國語辭典》。 */
 var PR_INIT=[['b','ㄅ','爸','bà'],['p','ㄆ','怕','pà'],['m','ㄇ','媽','mā'],['f','ㄈ','飯','fàn'],['d','ㄉ','大','dà'],['t','ㄊ','他','tā'],['n','ㄋ','你','nǐ'],['l','ㄌ','老','lǎo'],
