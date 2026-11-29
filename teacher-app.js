@@ -27577,7 +27577,7 @@ H.tdFull=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');
   try{await firebase.firestore().collection('tclasses').doc(code).update({full_home:on});c.full_home=on;toast(on?'已打開：輸入代碼的學生會看到完整練習首頁':'已關掉');tdRender();}catch(e){toast('存不起來：'+(e&&e.message||e));}};
 H.tdRuby=async(code,el)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const v=(el&&el.dataset&&el.dataset.v)||'';
   try{await firebase.firestore().collection('tclasses').doc(code).update({ruby:v});c.ruby=v;toast(v?'存好了：題目旁邊會標'+(v==='py'?'拼音':'注音'):'存好了：題目不標讀音');tdRender();}catch(e){toast('存不起來：'+(e&&e.message||e));}};
-function gsOn(c){return c.guest_save===true||(c.guest_save!==false&&c.id==='HPFQNL');}
+function gsOn(c){return c.guest_save===true||(c.guest_save!==false&&c.id==='TELRUG');}
 H.tdGs=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const on=!gsOn(c);
   try{await firebase.firestore().collection('tclasses').doc(code).update({guest_save:on});c.guest_save=on;toast(on?'已打開：這個班免註冊也會存紀錄和貼紙':'已關掉：沒註冊的學生不存紀錄');tdRender();}catch(e){toast('存不起來：'+(e&&e.message||e));}};
 H.tdShow=async(code)=>{if(!IS_OWNER)return toast('只有主管理員可以改');const c=TD.c.find(x=>x.id===code);if(!c)return;const v=[...document.querySelectorAll('.tds-'+CSS.escape(code))].filter(x=>x.checked).map(x=>x.value);

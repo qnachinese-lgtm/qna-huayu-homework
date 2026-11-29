@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1888';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1889';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -83,7 +83,7 @@ function gApply(o,path,v){var segs=path instanceof GFP?path.segs:String(path).sp
   if(v&&v.__del)delete x[k];else if(v&&v.__inc!=null)x[k]=(+x[k]||0)+v.__inc;else x[k]=v}
 /* GSAVE_V1887 Quinn：「臺北美國學校的學生進入班級就做，不需要註冊也存起來；除了臺北美國學校，全部都要註冊才可以存紀錄跟貼紙」
    GSAVE 裡的班（或班級資料 guest_save:true）：代碼學生的紀錄、貼紙存在裝置，也回報給老師。其他班：可以玩，但練習紀錄和貼紙不存，提醒去註冊。老師出的作業成績照舊記錄。 */
-var GSAVE=['HPFQNL'];
+var GSAVE=['TELRUG'];/* V1889 Quinn：臺北美國學校換成 TELRUG 這個班 */
 function gCan(){if(!S.guest)return true;var c=gGet('qna_gcls')||'';var x=S.cls&&S.cls[c];if(x&&x.guest_save===false)return false;if(GSAVE.indexOf(c)>=0)return true;return !!(x&&x.guest_save===true)}
 function gBasic(p){var o={};['name','scr','country','lang','contact','classes'].forEach(function(k){if(p[k]!=null)o[k]=p[k]});return o}
 function gPersist(p){gSet(GKEY,JSON.stringify(gCan()?p:gBasic(p)))}
