@@ -70,13 +70,38 @@ function pvBind(){if(!S.preview)return;var o=$('out');if(o){var osp=o.querySelec
   b.innerHTML='<span class="pv-t">👀 老師預覽'+(S.pvName?'：'+esc(S.pvName)+' 看到的畫面':'：學生看到的畫面')+'</span><small>練習不會存紀錄</small><span class="pv-seg"><button type="button" data-pvz="py" class="'+(zy?'':'on')+'">拼音</button><button type="button" data-pvz="zy" class="'+(zy?'on':'')+'">注音</button></span>';
   var st=$('stage');if(st&&st.firstChild)st.insertBefore(b,st.firstChild);
   b.querySelectorAll('[data-pvz]').forEach(function(x){x.onclick=function(){S.prof.scr=x.dataset.pvz;home()}})}
-function pref(){if(S.preview)return PVREF;return db.collection('pstudents').doc(S.user.uid)}
+/* GUEST_V1866 Quinn：「臺北美國學校老師的學生，只打班級代碼也看到跟練習帳號一樣的首頁」
+   老師在班級「設定」打開 full_home，學生輸入這個班的代碼＋名字，就用「代碼學生」身分進練習首頁。
+   不用帳號：紀錄存在這台裝置（localStorage qna_gprof）；練習的總數另外寫一份到 tstudents/{班級}_{裝置}.prac 給老師看。 */
+var GKEY='qna_gprof';
+function gGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function gSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function gDev(){var d=gGet('qna_guest_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);gSet('qna_guest_dev',d)}return d}
+function GFP(){this.segs=[].slice.call(arguments)}
+var GFV={increment:function(n){return {__inc:n}},delete:function(){return {__del:1}}};
+function gApply(o,path,v){var segs=path instanceof GFP?path.segs:String(path).split('.'),x=o;for(var i=0;i<segs.length-1;i++){if(typeof x[segs[i]]!=='object'||x[segs[i]]==null)x[segs[i]]={};x=x[segs[i]]}var k=segs[segs.length-1];
+  if(v&&v.__del)delete x[k];else if(v&&v.__inc!=null)x[k]=(+x[k]||0)+v.__inc;else x[k]=v}
+var GREF={get:function(){return Promise.resolve({exists:true,data:function(){return JSON.parse(JSON.stringify(S.prof))}})},
+  update:function(){var a=arguments,p=S.prof;if(a.length===1&&typeof a[0]==='object'&&!(a[0] instanceof GFP)){Object.keys(a[0]).forEach(function(k){gApply(p,k,a[0][k])})}else{for(var i=0;i+1<a.length;i+=2)gApply(p,a[i],a[i+1])}
+    gSet(GKEY,JSON.stringify(p));gReport();return Promise.resolve()},
+  set:function(o){Object.assign(S.prof,o);gSet(GKEY,JSON.stringify(S.prof));return Promise.resolve()},delete:function(){return Promise.resolve()},
+  collection:function(){return {add:function(){return Promise.resolve()}}}};
+function gReport(){var c=gGet('qna_gcls');if(!c||!S.prof)return;var p=S.prof,cl=S.cls&&S.cls[c];clearTimeout(gReport.t);gReport.t=setTimeout(function(){
+  try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString()}},{merge:true}).catch(function(){})}catch(e){}},800)}
+async function gStart(){var c=gGet('qna_gcls');if(!c)return false;S.guest=true;S.gdev=gDev();
+  FV=GFV;try{firebase.firestore.FieldPath=GFP}catch(e){}
+  S.user={uid:'g_'+S.gdev,email:'',emailVerified:true};var p=null;try{p=JSON.parse(gGet(GKEY)||'null')}catch(e){}
+  var nm=gGet('qna_guest_name')||'同學';if(!p)p={name:nm,scr:'py',country:'',total:0,ok:0,days:{},wrong:{},lessons:{}};p.classes=[c];p.req=null;S.prof=p;gSet(GKEY,JSON.stringify(p));
+  try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
+  S.lv=Math.min(S.lv,maxOpen());home();return true}
+function gOut(){try{localStorage.removeItem('qna_gcls')}catch(e){}location.href='learn.html'}
+function pref(){if(S.preview)return PVREF;if(S.guest)return GREF;return db.collection('pstudents').doc(S.user.uid)}
 
 
 /* ====== ① 入口：班級代碼／登入／註冊 ====== */
 /* HDOUT_V1843 Quinn：「登出可以放在上面，這裡太醜了」——登出移到最上面那條，跟語言、官網放一起 */
 function hdOut(){var bar=document.querySelector('header.bar');if(!bar)return;var old=document.getElementById('out');if(old)old.remove();var b=document.createElement('button');b.type='button';b.id='out';b.className='home2 hd-out';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span>登出</span>';bar.appendChild(b);
-  var om=document.getElementById('hd-me');if(om)om.remove();var p=S.prof||{};var me=document.createElement('button');me.type='button';me.title='我的資料';me.onclick=profOpen;me.id='hd-me';me.className='hd-me';var cl=clsLeft();me.innerHTML='<span class="hd-av">'+esc(String(p.name||'?').slice(0,1))+(cl?'<i class="hd-dot">'+cl+'</i>':'')+'</span><span class="hd-nm"><b>'+esc(p.name||'')+'</b><small>練習帳號・'+(isZY()?'注音':'拼音')+'</small></span>';var sw=bar.querySelector('.lg-sw')||bar.querySelector('.home2');bar.insertBefore(me,sw)}
+  var om=document.getElementById('hd-me');if(om)om.remove();var p=S.prof||{};var me=document.createElement('button');me.type='button';me.title='我的資料';me.onclick=profOpen;me.id='hd-me';me.className='hd-me';var cl=clsLeft();me.innerHTML='<span class="hd-av">'+esc(String(p.name||'?').slice(0,1))+(cl?'<i class="hd-dot">'+cl+'</i>':'')+'</span><span class="hd-nm"><b>'+esc(p.name||'')+'</b><small>'+(S.guest?'代碼學生':'練習帳號')+'・'+(isZY()?'注音':'拼音')+'</small></span>';var sw=bar.querySelector('.lg-sw')||bar.querySelector('.home2');bar.insertBefore(me,sw)}
 /* PROF_V1852 Quinn：「我覺得這裡設計得不好」——我的資料改成左右兩欄：左邊頭像、名字和學習成績，右邊是一行一行的設定（下拉選單，不用一整排按鈕） */
 function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰語','菲律賓語','英語','日語','韓語','其他'];
   var ct=String(p.contact||''),ci=ct.indexOf('：'),ctT=ci>0?ct.slice(0,ci):'LINE',ctV=ci>0?ct.slice(ci+1):ct;
@@ -84,7 +109,7 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
   var OPT=function(arr,cur,ph){return (ph?'<option value=""'+(cur?'':' selected')+'>'+ph+'</option>':'')+arr.map(function(x){return '<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'</option>'}).join('')};
   var m=document.createElement('div');m.className='mdl a4-m';
   m.innerHTML='<div class="pf2"><button class="pf2-x" type="button" aria-label="關閉">×</button>'
-   +'<aside class="pf2-l"><span class="pf2-av" id="pf-av">'+esc(String(p.name||'?').slice(0,1))+'</span><b class="pf2-nm" id="pf-nm2">'+esc(p.name||'')+'</b><small class="pf2-em">'+esc((S.user&&S.user.email)||'')+'</small><div class="pf2-acc"><button type="button" id="pf-pw">🔑 改密碼</button><button type="button" id="pf-em">✉️ 要換 Email？</button></div>'
+   +'<aside class="pf2-l"><span class="pf2-av" id="pf-av">'+esc(String(p.name||'?').slice(0,1))+'</span><b class="pf2-nm" id="pf-nm2">'+esc(p.name||'')+'</b><small class="pf2-em">'+(S.guest?'代碼學生・紀錄存在這台裝置':esc((S.user&&S.user.email)||''))+'</small><div class="pf2-acc"><button type="button" id="pf-pw">🔑 改密碼</button><button type="button" id="pf-em">✉️ 要換 Email？</button></div>'
    +'<div class="pf2-st"><div><i>📝</i><span>練習題數</span><b>'+(p.total||0)+'</b></div><div><i>🎯</i><span>答對率</span><b>'+(acc!=null?acc+'%':'—')+'</b></div><div><i>📅</i><span>練習天數</span><b>'+days+'</b></div><div><i>⭐</i><span>貼紙</span><b>'+stk+'</b></div></div></aside>'
    +'<section class="pf2-r"><h2>我的資料</h2>'
    +'<label class="pf2-f"><span>名字</span><input id="pf-nm" maxlength="40" value="'+esc(p.name||'')+'"></label>'
@@ -98,8 +123,9 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
   m.querySelectorAll('#pf-z button').forEach(function(b){b.onclick=function(){m.querySelectorAll('#pf-z button').forEach(function(x){x.classList.toggle('on',x===b)})}});
   if($('jb'))$('jb').onclick=async function(){await joinClass();var o=document.querySelector('.pf2');if(o&&S.prof&&(S.prof.classes||[]).length!==ncls){close();profOpen()}};var ncls=(p.classes||[]).length;
   /* ACCT_V1865 Quinn 同意：Email 不讓學生自己改（要聯絡老師）；加「改密碼」——寄重設密碼的信到學生的信箱 */
-  $('pf-em').onclick=function(){var b=$('ft-mail');if(b){close();b.click()}else toast('請寫信給美娟老師，告訴老師新的 Email')};
-  $('pf-pw').onclick=async function(){if(S.preview)return toast('預覽模式不會寄信');var em=S.user&&S.user.email;if(!em)return;var b=this;b.disabled=true;
+  if(S.guest){var ac=m.querySelector('.pf2-acc');if(ac)ac.remove()}
+  if($('pf-em'))$('pf-em').onclick=function(){var b=$('ft-mail');if(b){close();b.click()}else toast('請寫信給美娟老師，告訴老師新的 Email')};
+  if($('pf-pw'))$('pf-pw').onclick=async function(){if(S.preview)return toast('預覽模式不會寄信');var em=S.user&&S.user.email;if(!em)return;var b=this;b.disabled=true;
     try{setMailLang();await auth.sendPasswordResetEmail(em);b.textContent='✓ 已寄出';toast('改密碼的信已經寄到 '+em+'，打開信按連結就能設定新密碼',5000)}catch(e){b.disabled=false;toast('寄不出去，請稍後再試')}};
   $('pf-nm').oninput=function(){var v=this.value.trim();$('pf-av').textContent=(v||'?').slice(0,1);$('pf-nm2').textContent=v};
   $('pf-ok').onclick=async function(){var nm=$('pf-nm').value.trim();if(!nm){$('pf-msg').textContent='請寫名字';$('pf-nm').focus();return}
@@ -144,9 +170,13 @@ function say(s,ok){var e=$('msg');if(!e)return toast(s);e.className='msg'+(ok?' 
 async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=$('nm').value.trim().slice(0,40);
   if(!c)return say('請輸入班級代碼');if(!n)return say('請寫你的名字');
   $('go').disabled=true;say('');
-  var ok=false;try{ok=(await db.collection('tclasses').doc(c).get()).exists}catch(e){ok=true}
+  var ok=false,cd=null;try{var dd=await db.collection('tclasses').doc(c).get();ok=dd.exists;cd=dd.exists?dd.data():null}catch(e){ok=true}
   $('go').disabled=false;if(!ok)return say('找不到這個班級，請再確認代碼');
   try{localStorage.setItem('qna_guest_name',n)}catch(e){}
+  /* GUEST_V1866 老師打開「代碼學生看完整首頁」的班：直接進練習首頁 */
+  if(cd&&cd.full_home){gSet('qna_gcls',c);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
+    try{await db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:cd.owner_uid,name:n,dev:gDev(),joined_at:new Date().toISOString(),last_at:new Date().toISOString()},{merge:true})}catch(e){}
+    gStart();return}
   location.href='room.html?c='+encodeURIComponent(c)+'&join=1'}/* JOIN1_V1785 名字已經在這裡填過了，班級頁不要再問一次 */
 async function goLogin(){var em=$('le').value.trim(),pw=$('lp').value;if(!em||!pw)return say('請填 Email 和密碼');
   $('go').disabled=true;say('登入中…',1);
@@ -197,7 +227,7 @@ async function afterAuth(u){S.user=u;var d=null;
   /* ACCT_V1795 從「這個班要登入」過來的：登入後加入班級、回到班級頁 */
   try{var rc=String(new URLSearchParams(location.search).get('cls')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(rc){var cs0=(S.prof.classes||[]).slice();if(cs0.indexOf(rc)<0){cs0.push(rc);try{await pref().update({classes:cs0})}catch(e){}}location.replace('room.html?c='+encodeURIComponent(rc));return}}catch(e){}
   home()}
-if(auth)auth.onAuthStateChanged(function(u){if(PV){if(!S.preview)pvStart(u);return}if(S.registering)return;if(!u){S.user=null;S.prof=null;var pm=S.pendMsg;S.pendMsg=null;entry(pm);return}afterAuth(u)});
+if(auth)auth.onAuthStateChanged(function(u){if(PV){if(!S.preview)pvStart(u);return}if(S.registering)return;if(!u){if(gGet('qna_gcls')){gStart();return}S.user=null;S.prof=null;var pm=S.pendMsg;S.pendMsg=null;entry(pm);return}S.guest=false;afterAuth(u)});
 else $('stage').innerHTML='<div class="card narrow"><h2>連不上</h2><p class="sub">請重新整理再試一次。</p></div>';
 
 /* ====== Email 驗證 ====== */
@@ -305,7 +335,7 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
   try{var d=await db.collection('tclasses').doc(c).get();S.cls[c]=d.exists?d.data():{name:'（找不到這個班級）',gone:1}}catch(e){S.cls[c]={name:c}}
   /* CLSUI_V1827 作業數、做了幾份 */
   if(!S.cls[c].gone){try{var ts=await db.collection('ttasks').where('class_code','==',c).get();var tl=ts.docs.map(function(x){return Object.assign({id:x.id},x.data())}).filter(function(t){return !t.deleted_at});S.cls[c].tn=tl.length;
-    S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sd=await db.collection('tstudents').doc(c+'_u_'+S.user.uid).get();mine=(sd.exists&&sd.data().tasks)||{}}catch(e){}
+    S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sd=await db.collection('tstudents').doc(S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid)).get();mine=(sd.exists&&sd.data().tasks)||{}}catch(e){}
     S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;}catch(e){}}}}
 /* HOME_V1811 Quinn：「學生可以選擇他要學習什麼」「畫面有點醜，重新排版」——先選要學什麼（免費課程／主題生詞／自己練習／老師的班級），下面只顯示那一塊 */
 (function(){var st=document.createElement('style');st.textContent=
@@ -697,7 +727,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
      :tab==='self'?hmSelf(zy,mo,r,wl):tab==='pyref'?hmPyref():hmClass(cs))
    +'</section>'+hmFoot();
   $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
-  hdOut();$('out').onclick=function(){auth.signOut()};pvBind();
+  hdOut();$('out').onclick=function(){if(S.guest)return gOut();auth.signOut()};pvBind();
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
   if(tab==='course')courseBind();
