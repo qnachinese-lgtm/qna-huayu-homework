@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='2026.12.12';
+var VER='2026.12.13';
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -81,17 +81,26 @@ function GFP(){this.segs=[].slice.call(arguments)}
 var GFV={increment:function(n){return {__inc:n}},delete:function(){return {__del:1}}};
 function gApply(o,path,v){var segs=path instanceof GFP?path.segs:String(path).split('.'),x=o;for(var i=0;i<segs.length-1;i++){if(typeof x[segs[i]]!=='object'||x[segs[i]]==null)x[segs[i]]={};x=x[segs[i]]}var k=segs[segs.length-1];
   if(v&&v.__del)delete x[k];else if(v&&v.__inc!=null)x[k]=(+x[k]||0)+v.__inc;else x[k]=v}
+/* GSAVE_V1887 Quinn：「臺北美國學校的學生進入班級就做，不需要註冊也存起來；除了臺北美國學校，全部都要註冊才可以存紀錄跟貼紙」
+   GSAVE 裡的班（或班級資料 guest_save:true）：代碼學生的紀錄、貼紙存在裝置，也回報給老師。其他班：可以玩，但練習紀錄和貼紙不存，提醒去註冊。老師出的作業成績照舊記錄。 */
+var GSAVE=['HPFQNL'];
+function gCan(){if(!S.guest)return true;var c=gGet('qna_gcls')||'';var x=S.cls&&S.cls[c];if(x&&x.guest_save===false)return false;if(GSAVE.indexOf(c)>=0)return true;return !!(x&&x.guest_save===true)}
+function gBasic(p){var o={};['name','scr','country','lang','contact','classes'].forEach(function(k){if(p[k]!=null)o[k]=p[k]});return o}
+function gPersist(p){gSet(GKEY,JSON.stringify(gCan()?p:gBasic(p)))}
+function regNote(t){return S.guest&&!gCan()?'<div class="rg-note"><span>📌 '+(t||'這次的紀錄和貼紙沒有存起來。')+'</span><button type="button" data-goreg>註冊練習帳號就能存 →</button></div>':''}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-goreg]');if(!b)return;e.preventDefault();try{localStorage.removeItem('qna_gcls')}catch(x){}location.href='learn.html#reg';setTimeout(function(){location.reload()},50)});
+(function(){var st=document.createElement('style');st.textContent='.rg-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF8E8;border:1px solid #F3DDA8;border-radius:14px;padding:10px 14px;margin:0 0 12px;text-align:left;font-size:14px;color:#7A5A3A}.rg-note span{flex:1;min-width:180px}.rg-note button{border:0;background:var(--p);color:#fff;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}';document.head.appendChild(st)})();
 var GREF={get:function(){return Promise.resolve({exists:true,data:function(){return JSON.parse(JSON.stringify(S.prof))}})},
   update:function(){var a=arguments,p=S.prof;if(a.length===1&&typeof a[0]==='object'&&!(a[0] instanceof GFP)){Object.keys(a[0]).forEach(function(k){gApply(p,k,a[0][k])})}else{for(var i=0;i+1<a.length;i+=2)gApply(p,a[i],a[i+1])}
-    gSet(GKEY,JSON.stringify(p));gReport();return Promise.resolve()},
-  set:function(o){Object.assign(S.prof,o);gSet(GKEY,JSON.stringify(S.prof));return Promise.resolve()},delete:function(){return Promise.resolve()},
+    gPersist(p);if(gCan())gReport();return Promise.resolve()},
+  set:function(o){Object.assign(S.prof,o);gPersist(S.prof);return Promise.resolve()},delete:function(){return Promise.resolve()},
   collection:function(){return {add:function(){return Promise.resolve()}}}};
 function gReport(){var c=gGet('qna_gcls');if(!c||!S.prof)return;var p=S.prof,cl=S.cls&&S.cls[c];clearTimeout(gReport.t);gReport.t=setTimeout(function(){
   try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),tasks:{__prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString()}}},{merge:true})/* GUEST_V1867 規則只准 tasks 這幾個欄位，所以記在 tasks.__prac */.catch(function(){})}catch(e){}},800)}
 async function gStart(){var c=gGet('qna_gcls');if(!c)return false;S.guest=true;S.gdev=gDev();
   FV=GFV;try{firebase.firestore.FieldPath=GFP}catch(e){}
   S.user={uid:'g_'+S.gdev,email:'',emailVerified:true};var p=null;try{p=JSON.parse(gGet(GKEY)||'null')}catch(e){}
-  var nm=gGet('qna_guest_name')||'同學';if(!p)p={name:nm,scr:'py',country:'',total:0,ok:0,days:{},wrong:{},lessons:{}};p.classes=[c];p.req=null;S.prof=p;gSet(GKEY,JSON.stringify(p));
+  var nm=gGet('qna_guest_name')||'同學';if(!p)p={name:nm,scr:'py',country:''};if(GSAVE.indexOf(c)<0&&!p.__keep){p=Object.assign({total:0,ok:0,days:{},wrong:{},lessons:{},stickers:{}},gBasic(p))}['total','ok'].forEach(function(k){if(p[k]==null)p[k]=0});['days','wrong','lessons'].forEach(function(k){if(!p[k])p[k]={}});p.classes=[c];p.req=null;S.prof=p;gPersist(p);
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
   S.lv=Math.min(S.lv,maxOpen());home();return true}
 function gOut(){try{localStorage.removeItem('qna_gcls')}catch(e){}location.href='learn.html'}
@@ -589,7 +598,7 @@ function kidsRow(tp,pic){var g=KG.filter(function(x){return x[0]!=='kflip'||pic}
   return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="kg-row">'+g.map(function(x){return '<button type="button" class="kg-b" data-kg="'+x[0]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b></button>'}).join('')+'</div>'}
 function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   var items=its.map(function(it){if(VCACHE[it.h])voices[it.h]=VCACHE[it.h];if(it.img)imgs[it.h]=it.img;var m=(TEN_T[tp]&&TEN_T[tp][it.h])||TEN[it.h]||'';return it.h+' '+it.syls.map(function(x){return markSyl(x.base,x.tone)}).join('')+(m?' ＝ '+m:'')});
-  var K={g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
+  var K={nosave:!gCan(),g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
   try{localStorage.setItem('qna_kself',JSON.stringify(K));sessionStorage.setItem('qna_kret',tp)}catch(e){return toast('這台裝置不能開遊戲')}
   location.href='cgame.html?self=1&g='+encodeURIComponent(g)}
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
@@ -729,7 +738,7 @@ var KSTK2=[['kfish','sticker_fish','釣魚'],['kbub','sticker_bubble','戳泡泡
 function kidStk(){var g={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('qna_kid_stk_')===0){var a=JSON.parse(localStorage.getItem(k)||'[]');(a||[]).forEach(function(x){if(x&&x.g)g[x.g]=1})}}}catch(e){}return Object.keys(g)}
 function stkBook(){var st=stickers(),kg=kidStk(),nT=TOPICS.filter(function(x){return st[x[1]]}).length,all=KSTK2.every(function(x){return kg.indexOf(x[0])>=0});
   var m=document.createElement('div');m.className='mdl sb-m';
-  m.innerHTML='<div class="sb"><button class="sb-x" type="button" aria-label="關閉">×</button><div class="sb-hd"><h2>⭐ 我的貼紙簿</h2><p>一共拿到 <b>'+(nT+kg.length+(all?1:0))+'</b> 張</p></div><div class="sb-bd">'
+  m.innerHTML='<div class="sb"><button class="sb-x" type="button" aria-label="關閉">×</button><div class="sb-hd"><h2>⭐ 我的貼紙簿</h2><p>一共拿到 <b>'+(nT+kg.length+(all?1:0))+'</b> 張</p></div><div class="sb-bd">'+regNote('沒有註冊，貼紙不會留下來。')
     +'<div class="sb-lab"><b>主題貼紙</b><small>主題的練習全部答對就拿到・'+nT+' / '+TOPICS.length+'</small></div><div class="sb-g">'+TOPICS.map(function(x){var on=!!st[x[1]];return '<div class="sb-s'+(on?' on':'')+'" style="--sb:'+TQ_BG[TOPICS.indexOf(x)%TQ_BG.length]+'"><span class="sb-c">'+stkImg(x[1])+'</span><b>'+esc(x[1])+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')+'</div>'
     +'<div class="sb-lab"><b>遊戲貼紙</b><small>國小遊戲過關就拿到・'+kg.length+' / 7</small></div><div class="sb-g">'+KSTK2.map(function(x){var on=kg.indexOf(x[0])>=0;return '<div class="sb-s k'+(on?' on':'')+'"><span class="sb-c"><img src="kids/'+x[1]+'.webp" alt=""></span><b>'+x[2]+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')
     +'<div class="sb-s k tr'+(all?' on':'')+'"><span class="sb-c"><img src="kids/trophy.webp" alt=""></span><b>獎盃</b><small>'+(all?'七種都拿到了！':'七種遊戲貼紙都拿到')+'</small></div></div></div></div>';
@@ -986,7 +995,7 @@ async function finish(){var r=S.run,mode=r.mode,dur=Math.round((Date.now()-r.t0)
   if(stk){var had=stickers()[r.topic];if(!had){newStk=true;try{var FP2=firebase.firestore.FieldPath;await pref().update(new FP2('stickers',r.topic),new Date().toISOString());S.prof.stickers=Object.assign({},S.prof.stickers||{});S.prof.stickers[r.topic]=new Date().toISOString()}catch(e){newStk=false}}}
   var MSG=['別擔心，再試一次就會更好','加油！錯的詞再練一次','很不錯！再練一下就更好了','太棒了！'+(ok===n?'全部答對':'幾乎全對')];
   $('stage').innerHTML='<div class="card narrow rs"><div class="rs-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<st?'on':'')+'" style="animation-delay:'+(i*.18)+'s">★</span>'}).join('')+'</div>'
-   +'<div class="rs-score"><b>'+ok+'</b><span>/ '+n+'</span></div><p class="rs-msg">'+MSG[st]+'</p>'
+   +'<div class="rs-score"><b>'+ok+'</b><span>/ '+n+'</span></div><p class="rs-msg">'+MSG[st]+'</p>'+regNote()
    +(newStk?'<div class="rs-stk"><div class="rs-si">'+stkImg(r.topic)+'</div><div><b>拿到「'+esc(r.topic)+'」貼紙！</b><small>到「主題生詞」看你收集的貼紙</small></div></div>':'')
    +(wrong.length?'<div class="rs-lab">這些詞再看一次<small>按一下可以聽・已經收進錯題本</small></div><div class="rs-wr">'+wrong.map(function(q,k){return '<div data-say="'+esc(q.it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(q.it.img?'<img src="'+q.it.img+'" alt="">':'')+(zy?zySide(q.it,'zs-tp'):'<b>'+esc(q.it.h)+'</b><span class="zhk">'+esc(sylAnswer(q.it))+'</span>')+tqMean(r.topic,q.it.h)+'</div>'}).join('')+'</div>':'')
    +'<div class="rs-btns">'+(wrong.length?'<button class="btn" id="rs-wr" type="button">再練錯的 '+wrong.length+' 個</button>':'')+'<button class="btn'+(wrong.length?' ghost':'')+'" id="again" type="button">再練一次</button><button class="btn ghost" id="hm" type="button">回首頁</button></div></div>';
