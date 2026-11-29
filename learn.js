@@ -65,7 +65,7 @@ async function pvStart(u){S.preview=true;S.user={uid:'__preview__',email:'',emai
   if(PV.scr==='zy'||PV.scr==='py')prof.scr=PV.scr;prof.req=null;S.prof=prof;S.pvName=PV.sid?(prof.name||'這位學生'):'';
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
   S.lv=Math.min(S.lv,maxOpen());home()}
-function pvBind(){if(!S.preview)return;var o=$('out');if(o){o.textContent='結束預覽';o.onclick=function(){try{if(window.opener){window.close();return}}catch(e){}if(history.length>1)history.back();else location.href='class.html'}}
+function pvBind(){if(!S.preview)return;var o=$('out');if(o){var osp=o.querySelector('span');(osp||o).textContent='結束預覽';o.onclick=function(){try{if(window.opener){window.close();return}}catch(e){}if(history.length>1)history.back();else location.href='class.html'}}
   var b=document.createElement('div');b.className='pv-bar';var zy=isZY();
   b.innerHTML='<span class="pv-t">👀 老師預覽'+(S.pvName?'：'+esc(S.pvName)+' 看到的畫面':'：學生看到的畫面')+'</span><small>練習不會存紀錄</small><span class="pv-seg"><button type="button" data-pvz="py" class="'+(zy?'':'on')+'">拼音</button><button type="button" data-pvz="zy" class="'+(zy?'on':'')+'">注音</button></span>';
   var st=$('stage');if(st&&st.firstChild)st.insertBefore(b,st.firstChild);
@@ -74,7 +74,10 @@ function pref(){if(S.preview)return PVREF;return db.collection('pstudents').doc(
 
 
 /* ====== ① 入口：班級代碼／登入／註冊 ====== */
-function entry(msg){var m=S.mode;
+/* HDOUT_V1843 Quinn：「登出可以放在上面，這裡太醜了」——登出移到最上面那條，跟語言、官網放一起 */
+function hdOut(){var bar=document.querySelector('header.bar');if(!bar)return;var old=document.getElementById('out');if(old)old.remove();var b=document.createElement('button');b.type='button';b.id='out';b.className='home2 hd-out';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span>登出</span>';bar.appendChild(b)}
+function hdOutRm(){var o=document.getElementById('out');if(o&&o.closest('header'))o.remove()}
+function entry(msg){hdOutRm();var m=S.mode;
   var h='<div class="card narrow"><span class="chip">學生專區 · For students</span><h2>開始練習</h2><p class="sub">選一種方式進來</p>'
    +'<div class="seg"><button type="button" data-m="code" class="'+(m==='code'?'on':'')+'">用班級代碼</button><button type="button" data-m="acc" class="'+(m==='acc'?'on':'')+'">登入練習帳號</button><button type="button" data-m="reg" class="'+(m==='reg'?'on':'')+'">註冊</button></div>'
    +'<div class="f" id="f">';
@@ -167,7 +170,7 @@ var vt=null,lastSend=Date.now();
 function mailLang(){var ui='';try{ui=localStorage.getItem('qna_ui_lang')||''}catch(e){}if(ui==='en'||ui==='vi')return ui;
   var c=(S.prof&&S.prof.country)||(S.rd&&(S.rd.c==='其他'?S.rd.co:S.rd.c))||'';if(c==='越南')return 'vi';if(c==='臺灣'||c==='台灣'||ui==='zh')return 'zh-TW';return c?'en':'zh-TW';}
 function setMailLang(){try{auth.languageCode=mailLang()}catch(e){}}
-function verify(){var u=S.user;clearInterval(vt);
+function verify(){hdOutRm();var u=S.user;clearInterval(vt);
   $('stage').innerHTML='<div class="card narrow"><div style="font-size:44px">✉️</div><h2>請到信箱驗證</h2><p class="sub">驗證信已經寄到<br><b style="color:var(--ink)">'+esc(u.email)+'</b><br>打開信，按裡面的連結，帳號就會開通。<br>信可能要幾分鐘才會到。沒收到的話，看看垃圾郵件、促銷內容，或在信箱搜尋 <b>firebaseapp</b>。<br>一直收不到，可以請老師直接幫你開通。</p>'
    +'<button class="btn" id="vd" type="button">我已經驗證好了</button><button class="btn ghost" id="vr" type="button">重寄驗證信</button>'
    +'<p class="foot"><button class="lnk" id="vb" type="button">Email 寫錯了？回去改</button>　·　<button class="lnk" id="vo" type="button">登出</button></p><div class="msg" id="msg"></div></div>';
@@ -324,6 +327,9 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.opts.tn-row button.tn-o:hover{border-color:var(--tc)!important;background:var(--tb)!important}.opts.tn-row button.tn-o.sel{border-color:var(--tc)!important;background:var(--tc)!important;box-shadow:0 6px 16px rgba(30,60,110,.15)}.tn-o.sel svg{stroke:#fff}.tn-o.sel svg circle{fill:#fff}.tn-o.sel b,.tn-o.sel small{color:#fff!important}'
 +'@media(max-width:520px){.opts.tn-row{gap:6px!important}.opts.tn-row button.tn-o{padding:10px 1px 8px!important;border-radius:14px!important}.tn-o svg{width:32px;height:20px}.tn-o small{font-size:11.5px}.tn-zy .tn-o b{font-size:clamp(12px,3.5vw,20px);letter-spacing:-1px}}'
 +'.pv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FFF3CF;border:1px solid #F2D68A;color:#7A5200;border-radius:14px;padding:8px 14px;margin:0 0 14px;font-size:14px}.pv-bar .pv-t{font-weight:700}.pv-bar small{color:#9A7A33}.pv-seg{margin-left:auto;display:inline-flex;background:#fff;border-radius:999px;padding:3px}.pv-seg button{border:0;background:none;border-radius:999px;padding:5px 14px;font-family:inherit;font-size:13.5px;color:#7A5200;cursor:pointer}.pv-seg button.on{background:#7A5200;color:#fff}'
++'header.bar .hd-out{border:0;background:none;cursor:pointer;font-family:inherit;margin-left:2px}header.bar .hd-out:hover{background:#FDECEC;color:#B23B2E}@media(max-width:600px){header.bar .hd-out span{display:none}header.bar .home2{font-size:0!important;padding:0 7px!important;gap:0!important}header.bar .home2 svg{width:19px;height:19px}}'
++'/* VIFIT_V1843 Quinn：「這裡換越南文太醜了」——練習卡片改成圖示在上、字在下，英文、越南文比較長也排得下 */.tq-modes .tq-m{flex-direction:column!important;align-items:center!important;justify-content:flex-start;text-align:center!important;gap:5px!important;padding:12px 6px 10px!important}.tq-m span{align-items:center;min-width:0;width:100%}.tq-m b,.tq-m small{white-space:normal!important;line-height:1.25;word-break:normal}.tq-m b{font-size:15px}.tq-m small{font-size:12px}@media(max-width:760px){.tq-m b{font-size:13.5px}.tq-m small{display:none!important}}'
++'/* FLTW_V1843 Quinn：「配對成功的答案出現在中間很奇怪」——改成固定在牌上面的一條，不會蓋住牌 */.fl-tw{position:static!important;transform:none!important;opacity:1!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;margin:0 0 10px;padding:0 14px!important;border-radius:14px!important;background:#F4F7FB!important;transition:background .25s}.fl-tw b{font-size:22px!important;display:inline!important}.fl-tw span{font-size:15px!important}.fl-tw small{color:var(--mut);font-size:13.5px}.fl-tw.show{background:#E7F5EE!important}.fl-tw.show:before{content:"✓";color:#2E8B57;font-weight:700;font-size:18px}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -521,7 +527,7 @@ function flipPlay(topic,its,L){var n=Math.min(L[2],its.length),ws=shuffle(its).s
   var cards=shuffle([].concat.apply([],ws.map(function(w,k){return [{k:k,img:w.img},{k:k,h:w.h,p:sylAnswer(w),it:w}]})));
   var open=[],lock=false,moves=0,got=0,t0=Date.now(),miss={};
   $('stage').innerHTML='<div class="card narrow fl-card"><div class="qtop"><button type="button" class="qx" id="fl-x">✕</button><div class="qt"><b>圖片翻牌</b><small>'+esc(topicTitle(topic))+'・'+L[0]+'</small></div><span class="qn" id="fl-mv">0</span></div>'
-   +'<div class="fl-pg">'+ws.map(function(){return '<i></i>'}).join('')+'</div><div class="fl-grid zhk">'+cards.map(function(c,i){return '<div class="fc" data-i="'+i+'"><div class="b"></div><div class="f">'+(c.img?'<img src="'+c.img+'" alt="">':(rdOn()&&isZY()&&c.it?zySide(c.it,'zs-fl'):'<div class="hz">'+esc(c.h)+'</div>'+(rdOn()?'<div class="py">'+esc(c.p)+'</div>':'')))+'</div></div>'}).join('')+'</div></div><div class="fl-tw zhk" id="fl-tw"></div>';
+   +'<div class="fl-pg">'+ws.map(function(){return '<i></i>'}).join('')+'</div><div class="fl-tw zhk" id="fl-tw"><small>翻兩張牌，把圖和詞配成一對</small></div><div class="fl-grid zhk">'+cards.map(function(c,i){return '<div class="fc" data-i="'+i+'"><div class="b"></div><div class="f">'+(c.img?'<img src="'+c.img+'" alt="">':(rdOn()&&isZY()&&c.it?zySide(c.it,'zs-fl'):'<div class="hz">'+esc(c.h)+'</div>'+(rdOn()?'<div class="py">'+esc(c.p)+'</div>':'')))+'</div></div>'}).join('')+'</div></div>';
   $('fl-x').onclick=function(){if(got&&got<n)return qLeave();home()};
   var els=[].slice.call(document.querySelectorAll('.fc'));
   els.forEach(function(el){el.onclick=function(){if(lock)return;var i=+el.dataset.i;if(el.classList.contains('up')||el.classList.contains('done'))return;el.classList.add('up');open.push(i);
@@ -574,8 +580,7 @@ function ftBind(){var em=String(window.TEACHER_EMAIL||'').trim();
 async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
   var tab=S.tab=hmTab();var nd=Object.keys(p.lessons||{}).length;
   var h='<div class="hm-me"><div class="av">'+esc((p.name||'?').slice(0,1))+'</div><div><h2>'+esc(p.name)+'，今天想學什麼？</h2><small>練習帳號・'+(zy?'注音':'拼音')+'</small></div><span class="grow"></span>'
-
-   +'<button class="out" id="out" type="button">登出</button></div>'
+   +'</div>'
    +hmToday(st)
    +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
@@ -588,7 +593,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
      :tab==='self'?hmSelf(zy,mo,r,wl):tab==='pyref'?hmPyref():hmClass(cs))
    +'</section>'+hmFoot();
   $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
-  $('out').onclick=function(){auth.signOut()};pvBind();
+  hdOut();$('out').onclick=function(){auth.signOut()};pvBind();
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
   if(tab==='course')courseBind();
