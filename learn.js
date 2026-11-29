@@ -266,12 +266,17 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.tp-ws span.zs{border:0!important;padding:0!important;min-width:0!important;flex-direction:row!important;flex-wrap:nowrap!important;margin-top:2px}.fl-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.tp-ws .zs span{border:0!important;padding:0!important;min-width:0!important;border-radius:0!important}.tp-ws .zs-c{display:inline-flex!important;flex-direction:row!important;align-items:center!important}.tp-ws .zs-z{display:inline-grid!important}.tp-ws .zs-z i{font-family:"ZYKai","LXGW WenKai TC","BiauKai",serif!important;font-size:11px!important;color:var(--p)}'
 +'.rd-row{text-align:center;margin:-2px 0 6px}.rd-b{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;color:#5B6B82;cursor:pointer}'
 +'.src-tp{margin-top:-6px}.src-tp .src-lab{font-size:13px;color:var(--mut);align-self:center;margin-right:2px}.src-tp button{font-size:13.5px!important;padding:6px 12px!important}'
-+'.tq-hd{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}.tq-hd .tp-back{align-self:flex-start;margin:0}.tq-t img{mix-blend-mode:multiply}.tq-t{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#FFF8E6,#FFFDF7);border:1px solid #F3E3BC;border-radius:18px;padding:12px 16px}.tq-t img{width:64px;height:64px;object-fit:contain}.tq-t i{font-style:normal;font-size:44px}.tq-t h3{margin:0;font-size:22px}.tq-t small{color:var(--mut);font-size:13px}'
-+'.tq-lab{margin:16px 0 8px;font-size:14px;font-weight:700;color:#4A5B75}'
-+'.tq-modes{display:grid;gap:10px}.tq-m{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:var(--ink);min-width:0;transition:.12s}.tq-m:hover{border-color:#B9CBE4;box-shadow:0 4px 14px rgba(30,60,110,.08);transform:translateY(-1px)}'
-+'.tq-m i{font-style:normal;width:44px;height:44px;border-radius:13px;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:21px;font-family:"Times New Roman",serif}.tq-m b{font-size:15px;white-space:nowrap}.tq-m small{color:var(--mut);font-size:12px;white-space:nowrap}'
-+'.tq-ws{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.tq-w{border:1px solid #E6ECF4;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;min-width:0}.tq-w img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}.tq-w b{font-size:20px;font-weight:400}.tq-w span{color:var(--p);font-size:13.5px;font-family:"Times New Roman",serif}'
-+'@media(max-width:760px){.tq-modes{display:flex!important;flex-wrap:wrap;gap:8px}.tq-m{flex:1 1 30%}.tq-ws{grid-template-columns:repeat(3,1fr);gap:8px}.tq-w img{width:56px;height:56px}}'
++'.tq-back{display:block;margin:0 0 10px!important}.tq-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#FFF4DD 0%,#FFE9D6 55%,#FDE3E8 100%);border-radius:22px;padding:20px 24px;min-height:140px;position:relative;overflow:hidden}'
++'.tq-hero h3{margin:0;font-size:32px;letter-spacing:2px}.tq-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.tq-chips span{background:rgba(255,255,255,.75);border-radius:999px;padding:4px 12px;font-size:13px;color:#7A5A3A}'
++'.tq-col{margin-left:auto;position:relative;width:300px;height:120px;flex:none}.tq-col img{position:absolute;top:5px;width:110px;height:110px;object-fit:contain;mix-blend-mode:multiply}.tq-col .c0{left:0}.tq-col .c1{left:95px;top:0}.tq-col .c2{left:190px;top:12px}.tq-col i{position:absolute;right:20px;top:10px;font-style:normal;font-size:84px}'
++'.tq-lab{display:flex;align-items:baseline;gap:8px;margin:22px 0 12px}.tq-lab b{font-size:17px}.tq-lab small{color:var(--mut);font-size:13px}'
++'.tq-modes{display:grid;gap:12px}.tq-m{border:0;border-radius:18px;padding:16px 8px 14px;cursor:pointer;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--c1);min-width:0;transition:.15s}.tq-m:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}'
++'.tq-m i{font-style:normal;width:50px;height:50px;border-radius:16px;background:#fff;color:var(--c2);display:grid;place-items:center;font-size:23px;font-weight:700;font-family:"Times New Roman",serif;box-shadow:0 2px 6px rgba(0,0,0,.05)}.tq-m b{font-size:15.5px;white-space:nowrap}.tq-m small{font-size:12.5px;color:#5F6F86;white-space:nowrap}'
++'.tq-ws{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.tq-w{border-radius:18px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--wb);min-width:0}.tq-w img{width:84%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}'
++'.tq-w>b{font-size:22px;font-weight:400;margin-top:4px}.tq-w>span{font-size:14px;color:var(--p);font-family:"Times New Roman",serif}.tq-w.noimg{min-height:150px}.tq-w.noimg>b{font-size:34px}'
++'.hm-tp button{border:0!important;background:var(--tb,#fff)!important;border-radius:18px!important;transition:.15s}.hm-tp button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)!important}.hm-tp .tp-im{mix-blend-mode:multiply;width:72px;height:72px}.hm-tp i{font-size:46px!important;height:72px;line-height:72px}.hm-tp small{color:#6B7A90!important}'
++'@media(max-width:760px){.tq-hero{padding:18px;min-height:0}.tq-hero h3{font-size:27px}.tq-col{position:absolute;right:-4px;top:10px;width:136px;height:80px}.tq-col img{width:64px;height:64px}.tq-col .c1{left:58px}.tq-col .c2{display:none}.tq-col i{font-size:60px}.tq-ht{position:relative;z-index:1}'
++'.tq-modes{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:8px}.tq-m{grid-column:span 2;padding:12px 4px}.tq-m:nth-child(4):nth-last-child(2),.tq-m:nth-child(5):last-child{grid-column:span 3}.tq-m i{width:42px;height:42px;font-size:19px}.tq-m small{display:none}.tq-ws{grid-template-columns:repeat(3,1fr);gap:8px}}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -335,17 +340,18 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.hm-pk{grid-template-columns:1fr 1fr!important;gap:8px}.hm-pk button{padding:10px 11px;grid-template-columns:34px 1fr;column-gap:9px}.hm-pk i{width:34px;height:34px;font-size:17px}.hm-pk b{font-size:15px}.hm-pk small{font-size:11.5px}.hm-tp{grid-template-columns:repeat(3,1fr);gap:8px}.cls-empty{flex-direction:column;text-align:center;gap:14px}.ce-ic{width:90px;height:90px;font-size:44px}.ce-join{margin:0 auto}.ce-st{justify-content:center;gap:10px}.hm-pn{padding:18px 16px}.hm-nx{flex-wrap:wrap}.hm-nx .hm-go{width:100%}.hm-pn .lsn{grid-template-columns:repeat(5,1fr)}.cl-grid{grid-template-columns:1fr 1fr;gap:8px}.cl-w{font-size:16px}}';document.head.appendChild(st)})();
 /* TOPICPY_V1814 Quinn：「主題生詞那邊，是否也可以變成拼音練習？」——詞都從華語八千詞挑，拼音照八千詞；圖片遊戲等圖片做好再開 */
 var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 妹妹 爺爺 奶奶 寶寶 家人'],['🍜','食物','飯 麵 麵包 餃子 包子 蛋 蛋糕 漢堡 湯 冰淇淋'],['🍎','水果','蘋果 香蕉 西瓜 葡萄 橘子 芒果 梨 桃子 櫻桃'],
- ['🧋','飲料','水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿'],['🐼','動物','狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓'],['🎨','顏色','紅色 藍色 黃色 綠色 白色 黑色 灰色'],
+ ['🧋','飲料','水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿'],['🐼','動物','狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓'],['🐲','12生肖','老鼠 牛 老虎 兔子 龍 蛇 馬 羊 猴子 雞 狗 豬'],['🎨','顏色','紅色 藍色 黃色 綠色 白色 黑色 灰色'],
  ['👂','身體','頭 眼睛 耳朵 鼻 嘴巴 臉 頭髮 手 腳 肚子 牙齒'],['👕','衣服','衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡'],['🎒','學校和文具','書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦'],['🚌','交通','汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車']];
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
-var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals'};
+var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors',
+  '12生肖':[0,'animals_05','animals_11','animals_10',0,0,'animals_06','animals_08',0,'animals_09','animals_01','animals_07']};/* ZODIAC_V1835 老鼠、龍、蛇、猴子還沒有圖 */
 var TLIST='__t';/* TWORDS_V1817 老師給這位學生的詞表（pstudents.words） */
 function topicTitle(t){return t===TLIST?'老師給你的詞':'主題・'+t}
 function teacherItems(){var raw=String((S.prof&&S.prof.words)||'');return raw.split(/\n/).map(function(l){l=l.trim().replace(/[=＝].*$/,'').trim();if(!l)return null;var it=makeItem(l);return it&&it.ok?it:null}).filter(Boolean)}
 function topicItems(name){if(name===TLIST)return teacherItems();if(TOPIC_CACHE[name])return TOPIC_CACHE[name];var t=TOPICS.filter(function(x){return x[1]===name})[0];if(!t)return [];var map={};
   for(var j=0;j<LVS.length;j++)levelItems(j).forEach(function(it){if(!(it.h in map))map[it.h]=it});
-  var pf=TIMG[name];return TOPIC_CACHE[name]=t[2].split(' ').map(function(h,i){var it=map[h];if(!it)return null;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean)}
+  var pf=TIMG[name];return TOPIC_CACHE[name]=t[2].split(' ').map(function(h,i){var it=map[h];if(!it)return null;if(Array.isArray(pf))return pf[i]?Object.assign({},it,{img:'topics/'+pf[i]+'.webp'}):it;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean)}
 /* SHOW_V1815 老師可以設定學生首頁出現哪幾塊（pstudents.show），沒設定就全部 */
 function hmShow(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;if(Array.isArray(sh)&&sh.length)return a.filter(function(k){return sh.indexOf(k)>=0});
   /* LSHOW_V1827 加入的班級裡，老師有設定「學生首頁顯示」的，照老師的設定（幾個班就合起來），老師的班級一定顯示 */
@@ -380,16 +386,21 @@ function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length
    +'</div>'/* NOHZ_V1813 Quinn：「練習拼音只要選拼音、聲調練習、打拼音」——漢字闖關先拿掉 */
    +(wl.length?'<div style="margin-top:22px"><div class="hm-ph" style="margin-bottom:10px"><h3 style="font-size:17px">錯題本</h3><small>答對 2 次就會自動移出</small><button type="button" class="hm-go" id="wr" style="margin-left:auto;padding:8px 16px;font-size:14px">再練一次</button></div><div class="wrong">'
      +wl.slice(0,24).map(function(w){return '<div class="wd"><b>'+esc(w.h)+'</b><small>錯 '+w.n+' 次</small></div>'}).join('')+(wl.length>24?'<div class="wd"><b>…</b><small>還有 '+(wl.length-24)+' 個</small></div>':'')+'</div></div>':'')}
-/* TOPICUI_V1833 Quinn：「這樣設計也太醜了」「右手邊空白太多」——主題頁：上面主題標題，接著一排大小一樣的練習卡片，下面是這個主題的詞（自動填滿整排） */
+/* TOPICUI_V1835 Quinn 選了方案 A・圖卡風：上面主題橫幅（三張圖），練習卡片各一個顏色，下面彩色詞卡 */
+var TQ_BG=['#FFF1E0','#FDEBEF','#E6F2FF','#EAF6EE','#F3EEFB','#FFF6DC','#EEF2F7','#FBEFE6'];
+var TQ_M={choose:['#E9F0FC','#1E4C86'],tone:['#F1ECFB','#6A4BB0'],type:['#E7F5EE','#2E8B57'],pic:['#FFF1DE','#B36B00'],flip:['#FDEBEF','#B23B5E']};
+function topicPic(name){var a=topicItems(name);return a.length>0&&a.every(function(it){return !!it.img})}
 function hmTopic(zy){var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
   if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習</small></div><div class="hm-tp">'
-    +TOPICS.map(function(x){var f=topicItems(x[1])[0];return '<button type="button" data-tp="'+x[1]+'">'+(f&&f.img?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+topicItems(x[1]).length+' 個詞'+(TIMG[x[1]]?'・有圖':'')+'</small></button>'}).join('')+'</div>';
-  var its=topicItems(t[1]),pic=!!TIMG[t[1]],f=its[0];
+    +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+(topicPic(x[1])?'・有圖':'')+'</small></button>'}).join('')+'</div>';
+  var its=topicItems(t[1]),pic=topicPic(t[1]),ims=its.filter(function(it){return it.img});
   var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來']];
   if(pic)M.push(['pic','🖼','看圖選詞','看圖選詞語'],['flip','🃏','圖片翻牌','圖和詞配對']);
-  return '<div class="tq-hd"><button type="button" class="tp-back" id="tp-back">← 全部主題</button><div class="tq-t">'+(f&&f.img?'<img src="'+f.img+'" alt="">':'<i>'+t[0]+'</i>')+'<div><h3>'+t[1]+'</h3><small>'+its.length+' 個詞</small></div></div></div>'
-   +'<p class="tq-lab">選一種練習</p><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){return '<button type="button" class="tq-m" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><b>'+m[2]+'</b><small>'+m[3]+'</small></button>'}).join('')+'</div>'
-   +'<p class="tq-lab">這個主題的詞</p><div class="tq-ws">'+its.map(function(it){return '<div class="tq-w">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+(isZY()?zySide(it,'zs-tp'):'<b>'+esc(it.h)+'</b><span class="zhk">'+esc(sylAnswer(it))+'</span>')+'</div>'}).join('')+'</div>'}
+  var col=ims.length?[0,Math.floor(ims.length/2),ims.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(n,i){return '<img src="'+ims[n].img+'" alt="" class="c'+i+'">'}).join(''):'<i>'+t[0]+'</i>';
+  return '<button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button>'
+   +'<div class="tq-hero"><div class="tq-ht"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+(pic?'<span>有圖</span>':'')+'<span>'+M.length+' 種練習</span></div></div><div class="tq-col">'+col+'</div></div>'
+   +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><b>'+m[2]+'</b><small>'+m[3]+'</small></button>'}).join('')+'</div>'
+   +'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+(isZY()?zySide(it,'zs-tp'):'<b>'+esc(it.h)+'</b><span class="zhk">'+esc(sylAnswer(it))+'</span>')+'</div>'}).join('')+'</div>'}
 /* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
 var CLS_C=[['#1E4C86','#3D6FB0'],['#2E7D4F','#4FA872'],['#B36B00','#D99A2B'],['#5B46A8','#8370CF'],['#1F7A84','#3EA5AF']];
 function hmClass(cs){
