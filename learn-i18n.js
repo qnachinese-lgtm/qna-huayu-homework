@@ -104,7 +104,7 @@
     ns.forEach(function(n){var p=n.parentElement;if(!p||p.closest(SKIP))return;if(n.__o==null||n.__t!==n.nodeValue)n.__o=n.nodeValue;var v=tr(n.__o);if(v!==n.nodeValue)n.nodeValue=v;n.__t=n.nodeValue});
     document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(function(x){if(x.__p==null)x.__p=x.getAttribute('placeholder');x.setAttribute('placeholder',tr(x.__p))});
   }finally{busy=false}}
-  function start(){all();new MutationObserver(function(){if(busy)return;clearTimeout(tm);tm=setTimeout(all,20)}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+  function start(){all();new MutationObserver(function(){if(busy)return;all()})/* NOFLASH_V1874 Quinn：「切換到下一個題目，突然就會閃一下」——以前晚 20 毫秒才翻成英文，中文會先閃一下；改成畫面畫出來之前就翻好 */.observe(document.body,{childList:true,subtree:true,characterData:true})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   /* toast 的字也翻 */
   window.LTR=function(s){return tr(String(s))};
