@@ -73,6 +73,8 @@
   ['圖片翻牌','Picture match','Lật hình'],['圖片和詞配成一對','Match picture & word','Ghép hình và từ'],['翻兩張牌，圖片和詞配成一對','Flip two cards to match','Lật 2 thẻ để ghép'],
   ['簡單','Easy','Dễ'],['普通','Normal','Vừa'],['挑戰','Hard','Khó'],['回主題','Topics','Chủ đề'],['太厲害了！','Amazing!','Tuyệt vời!'],['做得很好！','Well done!','Giỏi lắm!'],['完成了！','Finished!','Hoàn thành!'],['已儲存','Saved','Đã lưu'],
   ['加入新班級','Join a class','Vào lớp mới'],['輸入老師給的代碼',"Enter your teacher's code",'Nhập mã của GV'],['進入班級 →','Open class →','Vào lớp →'],['老師還沒出作業','No homework yet','Chưa có bài tập'],['作業都做完了 🎉','All done 🎉','Xong hết 🎉'],['這個班級已經關閉','Class closed','Lớp đã đóng'],['按「進入班級」寫作業','Tap Open class','Bấm Vào lớp'],
+  ['這個主題的詞：','Words in this topic:','Từ trong chủ đề:'],['主題','Topics','Chủ đề'],
+  ['選一種練習','Choose a practice','Chọn bài luyện'],['這個主題的詞','Words in this topic','Từ trong chủ đề'],['選一個主題來練習','Pick a topic','Chọn chủ đề'],['選出聲調','Pick the tone','Chọn thanh'],['自己打出來','Type it','Tự gõ'],['看圖選詞語','Pick by picture','Chọn theo hình'],['圖和詞配對','Match pairs','Ghép cặp'],
   ['做完了！','Done!','Xong rồi!'],['全部答對，好厲害！','All correct, great!','Đúng hết, giỏi quá!'],['再做一次','Again','Làm lại'],['回首頁','Home','Trang chủ'],
   ['已經收進錯題本','added to Mistakes','đã vào Sổ lỗi'],['錯了','Wrong','Sai'],['已經是最新版本 ✓','Up to date ✓','Đã mới nhất ✓'],
   ['紀錄沒存成功（網路不穩？），成績還是看得到',"Couldn't save (network?)",'Chưa lưu được (mạng?)'],['（公用電腦請不要勾）','(not on shared PCs)','(không dùng máy chung)']
@@ -80,7 +82,7 @@
   var TRX=[
    [/^已加入 (\d+) 個班$/,'Joined $1','Đã vào $1 lớp'],[/^(\d+) 個詞・有圖$/,'$1 words · pics','$1 từ · hình'],[/^(\d+) 個詞$/,'$1 words','$1 từ'],
    [/^第 (\d+)–(\d+) 課$/,'L$1–$2','Bài $1–$2'],[/^第 (\d+) 課$/,'Lesson $1','Bài $1'],[/^代碼 (\S+)$/,'Code $1','Mã $1'],
-   [/^答對 (\d+)\/(\d+)・練 (\d+) 次$/,'$1/$2 · $3×','$1/$2 · $3 lần'],[/^答對 (\d+)\/(\d+)$/,'$1/$2 right','Đúng $1/$2'],[/^翻了 (\d+) 次・(\d+) 秒$/,'$1 moves · $2s','$1 lượt · $2 giây'],[/^(\d+) 對$/,'$1 pairs','$1 cặp'],[/^還有 (\d+) 份作業沒做$/,'$1 to do','Còn $1 bài'],[/^📅 最近的截止日：(.+)$/,'📅 Next due: $1','📅 Hạn: $1'],[/^(.+)・代碼 (\S+)$/,'$1 · Code $2','$1 · Mã $2'],[/^錯 (\d+) 次$/,'$1× wrong','Sai $1 lần'],[/^再 (\d+) 題就達成今天的目標$/,'$1 more to reach the goal','Còn $1 câu nữa'],[/^這週 (\d+) 題$/,'$1 this week','$1 câu tuần này'],
+   [/^答對 (\d+)\/(\d+)・練 (\d+) 次$/,'$1/$2 · $3×','$1/$2 · $3 lần'],[/^答對 (\d+)\/(\d+)$/,'$1/$2 right','Đúng $1/$2'],[/^翻了 (\d+) 次・(\d+) 秒$/,'$1 moves · $2s','$1 lượt · $2 giây'],[/^(\d+) 對$/,'$1 pairs','$1 cặp'],[/^還有 (\d+) 份作業沒做$/,'$1 to do','Còn $1 bài'],[/^📅 最近的截止日：(.+)$/,'📅 Next due: $1','📅 Hạn: $1'],[/^(.+)・代碼 (\S+)$/,'$1 · Code $2','$1 · Mã $2'],[/^主題：(.+)・(\d+) 個詞$/,'Topic: $1 · $2 words','Chủ đề: $1 · $2 từ'],[/^錯 (\d+) 次$/,'$1× wrong','Sai $1 lần'],[/^再 (\d+) 題就達成今天的目標$/,'$1 more to reach the goal','Còn $1 câu nữa'],[/^這週 (\d+) 題$/,'$1 this week','$1 câu tuần này'],
    [/^📝 老師給你的詞（(\d+)）$/,"📝 Teacher's ($1)",'📝 Của GV ($1)'],[/^主題・(.+)$/,'Topic · $1','Chủ đề · $1'],[/^還有 (\d+) 個$/,'+$1 more','+$1 nữa']
   ];
   var TRS=TR.slice().sort(function(a,b){return b[0].length-a[0].length});
