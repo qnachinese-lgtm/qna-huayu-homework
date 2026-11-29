@@ -129,6 +129,8 @@ async function boot(){
   else{const cur=ls.get('qna_guest_dev')||'';if(cur.indexOf('u_')===0){ls.set('qna_guest_dev',ls.get('qna_guest_dev_anon')||'');try{localStorage.removeItem('qna_cls_name_'+code)}catch(e){}}
     if(c.need_login){app.innerHTML='<div class="logo">美</div><h1>'+esc(c.name)+'</h1><p class="sub">'+(c.owner_name?esc(c.owner_name)+' 的班級':'')+'</p><div class="code">'+esc(code)+'</div><p class="sub2" style="margin-top:14px">這個班要用<b>練習帳號</b>登入才能做題目。<br>This class needs a practice account.</p><a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="learn.html?cls='+encodeURIComponent(code)+'">登入或註冊練習帳號 · Log in</a>';return}}
   const nk='qna_cls_name_'+code;const nm=ls.get(nk);
+  /* GUESTRM_V1870 Quinn：「用代碼進去沒看到主題生詞那些」——老師打開「代碼學生看完整首頁」的班，沒登入的學生從班級連結／QR 進來，也轉到完整練習首頁（從首頁點「作業」進來的 hw=1 不轉） */
+  if(!ACC&&c.full_home&&!/[?&]hw=1/.test(location.search)){window.__FULL=1;if(nm){ls.set('qna_gcls',code);ls.set('qna_guest_name',nm);location.replace('learn.html');return}}
   if(!nm)return ask(c);
   show(c,nm);}
 function ask(c){
@@ -139,6 +141,7 @@ function ask(c){
   const go=async()=>{const v=inp.value.trim().slice(0,40);if(!v){$('#msg').textContent='請先填名字';return}
     ls.set('qna_cls_name_'+code,v);ls.set('qna_guest_name',v);
     try{const t=new Date().toISOString();await db.collection('tstudents').doc(code+'_'+dev()).set({class_code:code,owner_uid:c.owner_uid,name:v,dev:dev(),joined_at:t,last_at:t},{merge:true});}catch(e){}
+    if(window.__FULL){ls.set('qna_gcls',code);location.replace('learn.html');return}
     show(c,v);};
   $('#go').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
   /* JOIN1_V1785 Quinn：「重複出現欸」——從練習入口已經填過名字，就直接加入，不再問一次 */

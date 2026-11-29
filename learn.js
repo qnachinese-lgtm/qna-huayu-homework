@@ -136,7 +136,7 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
 function clsLeft(){var n=0;(S.prof&&S.prof.classes||[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone)n+=Math.max(0,(x.tn||0)-(x.dn||0))});return n}
 function pfCls(){var cs=(S.prof&&S.prof.classes)||[];
   return '<div class="pf2-f"><span>我的班級'+(cs.length?' <em>'+cs.length+' 個</em>':'')+'</span><div class="pf2-cls">'+cs.map(function(c,i){var x=S.cls[c]||{},col=CLS_C[i%CLS_C.length],tn=x.tn||0,dn=x.dn||0,left=Math.max(0,tn-dn);
-    return '<div class="pc"><span class="pc-ic" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">班</span><div class="pc-t"><b>'+esc(x.name||c)+'</b><small>'+(x.gone?'這個班級已經關閉':tn===0?'老師還沒出作業':left?'還有 '+left+' 份作業':'作業都做完了 🎉')+'</small></div>'+(x.gone?'':'<a class="pc-go'+(left?' hot':'')+'" href="room.html?c='+encodeURIComponent(c)+'">'+(left?left+' 份作業 →':'進入 →')+'</a>')+'</div>'}).join('')
+    return '<div class="pc"><span class="pc-ic" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">班</span><div class="pc-t"><b>'+esc(x.name||c)+'</b><small>'+(x.gone?'這個班級已經關閉':tn===0?'老師還沒出作業':left?'還有 '+left+' 份作業':'作業都做完了 🎉')+'</small></div>'+(x.gone?'':'<a class="pc-go'+(left?' hot':'')+'" href="room.html?c='+encodeURIComponent(c)+(S.guest?'&hw=1':'')+'">'+(left?left+' 份作業 →':'進入 →')+'</a>')+'</div>'}).join('')
    +'<div class="pc-join"><input id="jc" maxlength="8" placeholder="輸入老師給的班級代碼" autocomplete="off"><button type="button" id="jb">加入</button></div></div></div>'}
 function hdOutRm(){var o=document.getElementById('out');if(o&&o.closest('header'))o.remove();var me=document.getElementById('hd-me');if(me)me.remove()}
 function entry(msg){hdOutRm();var m=S.mode;
@@ -174,7 +174,7 @@ async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0
   $('go').disabled=false;if(!ok)return say('找不到這個班級，請再確認代碼');
   try{localStorage.setItem('qna_guest_name',n)}catch(e){}
   /* GUEST_V1866 老師打開「代碼學生看完整首頁」的班：直接進練習首頁 */
-  if(cd&&cd.full_home){gSet('qna_gcls',c);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
+  if(cd&&cd.full_home){gSet('qna_gcls',c);gSet('qna_cls_name_'+c,n);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
     try{await db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:cd.owner_uid,name:n,dev:gDev(),joined_at:new Date().toISOString(),last_at:new Date().toISOString()},{merge:true})}catch(e){}
     gStart();return}
   location.href='room.html?c='+encodeURIComponent(c)+'&join=1'}/* JOIN1_V1785 名字已經在這裡填過了，班級頁不要再問一次 */
@@ -528,7 +528,7 @@ var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 �
  ['👂','身體','頭 眼睛 耳朵 鼻 嘴巴 臉 頭髮 手 腳 肚子 牙齒'],['👕','衣服','衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡'],['🎒','學校和文具','書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦'],['🚌','交通','汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車']];
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
-var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors','交通':'transport','學校和文具':'school','衣服':'clothes','身體':'body',
+var TIMG={'家庭':'family','食物':'food','水果':'fruit','飲料':'drinks','動物':'animals','顏色':'colors','交通':'transport','學校和文具':'school','衣服':'clothes','身體':'body','數字':'numbers','天氣和季節':'weather',
   '12生肖':['zodiac_01','animals_05','animals_11','animals_10','zodiac_05','zodiac_06','animals_06','animals_08','zodiac_09','animals_09','animals_01','animals_07']};/* ZODIAC_V1845 Quinn 給了老鼠、龍、蛇、猴子的圖，12 張都有了 */
 var TLIST='__t';/* TWORDS_V1817 老師給這位學生的詞表（pstudents.words） */
 function topicTitle(t){return t===TLIST?'老師給你的詞':'主題・'+t}
