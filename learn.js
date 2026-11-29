@@ -332,6 +332,8 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'/* FLTW_V1843 Quinn：「配對成功的答案出現在中間很奇怪」——改成固定在牌上面的一條，不會蓋住牌 */.fl-tw{position:static!important;transform:none!important;opacity:1!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;margin:0 0 10px;padding:0 14px!important;border-radius:14px!important;background:#F4F7FB!important;transition:background .25s}.fl-tw b{font-size:22px!important;display:inline!important}.fl-tw span{font-size:15px!important}.fl-tw small{color:var(--mut);font-size:13.5px}.fl-tw.show{background:#E7F5EE!important}.fl-tw.show:before{content:"✓";color:#2E8B57;font-weight:700;font-size:18px}'
 +'/* HMME_V1846 Quinn：「這裡不是叫你要放上面一點嗎？」——問候那一行往上移、縮小一點 */.hm-me{margin:-18px 0 14px!important;gap:12px!important}.hm-me .av{width:44px!important;height:44px!important;font-size:19px!important}.hm-me h2{font-size:21px!important}.hm-me small{font-size:12.5px!important}@media(max-width:600px){.hm-me{margin:-20px 0 12px!important}.hm-me h2{font-size:19px!important}}'
 +'/* MODES2_V1847 Quinn：「這裡重新設計，我覺得廢話太多了」——練習卡片拿掉說明小字，只留圖示和名稱，排成一行 */.tq-modes .tq-m{flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:12px 10px!important;min-height:0!important;text-align:left!important}.tq-modes .tq-m small{display:none!important}.tq-modes .tq-m span{width:auto!important;align-items:flex-start!important}.tq-modes .tq-m i{width:38px!important;height:38px!important;font-size:18px!important;flex:none}.tq-modes .tq-m b{font-size:15.5px!important;white-space:nowrap!important}@media(max-width:760px){.tq-modes .tq-m{flex-direction:column!important;gap:5px!important;padding:10px 4px!important;text-align:center!important}.tq-modes .tq-m span{align-items:center!important}.tq-modes .tq-m i{width:34px!important;height:34px!important;font-size:16px!important}.tq-modes .tq-m b{font-size:13.5px!important;white-space:normal!important}}'
++'/* FGQ_V1847 翻牌背面的問號大小一致 */.fg button:not(.up):not(.dn){background:linear-gradient(135deg,#EAF1FB,#F4F0FB)!important;border-color:#DCE4EF!important}.fg .fg-q{font-style:normal;font-family:"Noto Serif",serif!important;font-size:24px!important;color:#9DB0CC;font-weight:700}.lsn-st{margin-top:4px}'
++'@media(max-width:600px){.hm-pk.pk3{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.hm-pk.pk3 button{grid-template-columns:1fr!important;justify-items:center;text-align:center;row-gap:4px;padding:10px 4px!important}.hm-pk.pk3 b{align-self:center;font-size:14px!important}.hm-pk.pk3 small{display:none}.hm-pk.pk3 i{grid-row:auto!important}.hm-pk.pk3 em{top:4px;right:4px}}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -411,7 +413,7 @@ function topicItems(name){if(name===TLIST)return teacherItems();if(TOPIC_CACHE[n
 function hmShow(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;if(Array.isArray(sh)&&sh.length)return a.filter(function(k){return sh.indexOf(k)>=0});
   /* LSHOW_V1827 加入的班級裡，老師有設定「學生首頁顯示」的，照老師的設定（幾個班就合起來），老師的班級一定顯示 */
   var u=null;(S.prof.classes||[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&Array.isArray(x.learn_show)){u=u||{class:1};x.learn_show.forEach(function(k){u[k]=1})}});
-  return u?a.filter(function(k){return u[k]}):a.slice(0,4)}/* PYREF_V1817 拼音表只給老師打開的學生 */
+  return u?a.filter(function(k){return u[k]}):['topic','self','class']}/* NOCOURSE_V1848 Quinn：「免費課程我感覺沒必要開給學生」——預設不顯示免費課程；老師在「學生首頁顯示」或學生設定裡打開才看得到 *//* PYREF_V1817 拼音表只給老師打開的學生 */
 function hmTab(){var ok=hmShow(),t=S.tab;if(!t){try{t=localStorage.getItem('qna_learn_tab')||''}catch(e){}}if(ok.indexOf(t)<0)t=((S.prof.classes||[]).length&&ok.indexOf('class')>=0)?'class':ok.indexOf('course')>=0?'course':ok[0];return t}
 /* COURSEUI_V1812 Quinn：「這裡太醜了」——課程改成卡片（看得到這課有哪些詞、做過幾分），鎖住的等級收成一行 */
 /* COURSEUI_V1824 Quinn：「這裡的設計很醜」——等級改成分頁、下一課卡片列出 10 個詞、課程改成小方塊（做完綠色、下一課藍色），點方塊下面會顯示那一課的詞 */
@@ -584,7 +586,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   var h='<div class="hm-me"><div class="av">'+esc((p.name||'?').slice(0,1))+'</div><div><h2>'+esc(p.name)+'，今天想學什麼？</h2><small>練習帳號・'+(zy?'注音':'拼音')+'</small></div><span class="grow"></span>'
    +'</div>'
    +hmToday(st)
-   +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
+   +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk pk'+hmShow().length+'" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
    +'<button type="button" data-tab="topic"'+(tab==='topic'?' class="on"':'')+'><em>新</em><i>🍎</i><b>主題生詞</b><small>家庭、食物、動物…</small></button>'
    +'<button type="button" data-tab="self"'+(tab==='self'?' class="on"':'')+'><i>'+(zy?'ㄅ':'ā')+'</i><b>自己練習</b><small>'+(zy?'注音':'拼音')+'、聲調、打字'+(wl.length?'、錯題本':'')+'</small></button>'
@@ -657,7 +659,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 async function lesson(j,k){if(!lvOpen(j))return askOpen(j);var ws=lsnWords(j,k);if(!ws.length)return toast('這一課讀不到詞');
   $('stage').innerHTML='<div class="card narrow"><p class="sub">讀取中…</p></div>';await lsnVoices(ws);
   LV={j:j,k:k,ws:ws,step:0,ok:0,n:0,miss:{},t0:Date.now()};lsnLook()}
-function lsnHead(){var nm=['看詞','翻牌','快問快答','打地鼠'];return '<div class="qhead"><span>免費課程・'+LVS[LV.j]+'・第 '+(LV.k+1)+' 課</span><button type="button" class="lnk" id="lq">← 回首頁</button></div>'
+function lsnHead(){var nm=['看詞','翻牌','快問快答','打地鼠'];/* LSNHEAD_V1847 Quinn：「這裡的回首頁，又不一樣的位置」——課程上面改成跟其他練習一樣：左上 ✕、中間標題、右邊第幾步 */
+  return '<div class="qtop"><button type="button" class="qx" id="lq" aria-label="離開" title="離開">✕</button><div class="qt"><b>第 '+(LV.k+1)+' 課・'+nm[LV.step]+'</b><small>免費課程・'+LVS[LV.j]+'</small></div><span class="qn">'+(LV.step+1)+' / 4</span></div>'
   +'<div class="steps">'+nm.map(function(x,i){return '<span class="'+(i===LV.step?'on':i<LV.step?'ok':'')+'">'+(i+1)+' '+x+'</span>'}).join('')+'</div>'}
 function lsnBind(){$('lq').onclick=function(){if(LV.step>0&&!confirm('現在離開，這一課要從頭開始。確定嗎？'))return;LV=null;home()}}
 function lsnLook(){LV.step=0;var zy=isZY();
@@ -667,7 +670,7 @@ function lsnLook(){LV.step=0;var zy=isZY();
 function lsnFlip(){LV.step=1;var ws=shuffle(LV.ws).slice(0,6);var cards=shuffle([].concat.apply([],ws.map(function(w){return [{k:w.h,t:w.h,p:0},{k:w.h,t:sylAnswer(w),p:1}]})));
   var open=[],dn={},lock=false,tries=0,wrong={};
   function draw(msg){$('stage').innerHTML='<div class="card" style="max-width:640px;margin:0 auto">'+lsnHead()+'<p class="sub" style="margin:0 0 6px">把漢字和它的'+(isZY()?'注音':'拼音')+'配成一對。翻了 '+tries+' 次，配好 '+Object.keys(dn).length+' / '+ws.length+' 對。</p>'
-    +'<div class="fg">'+cards.map(function(c,i){var up=open.indexOf(i)>=0||dn[c.k];return '<button type="button" data-i="'+i+'" class="'+(up?'up ':'')+(c.p?'pp ':'')+(dn[c.k]?'dn':'')+'">'+(up?esc(c.t):'？')+'</button>'}).join('')+'</div>'
+    +'<div class="fg">'+cards.map(function(c,i){var up=open.indexOf(i)>=0||dn[c.k];return '<button type="button" data-i="'+i+'" class="'+(up?'up ':'')+(c.p?'pp ':'')+(dn[c.k]?'dn':'')+'">'+(up?esc(c.t):'<i class="fg-q">?</i>')+'</button>'}).join('')+'</div>'
     +(msg||'')+(Object.keys(dn).length===ws.length?'<button class="btn" id="ln" type="button">下一步：快問快答 →</button>':'')+'</div>';lsnBind();
     document.querySelectorAll('.fg button').forEach(function(b){b.onclick=function(){tap(+b.dataset.i)}});if($('ln'))$('ln').onclick=lsnQuiz}
   function tap(i){if(lock||open.indexOf(i)>=0||dn[cards[i].k])return;open.push(i);if(open.length<2)return draw();tries++;var a=cards[open[0]],b=cards[open[1]];
