@@ -264,6 +264,7 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.zs-z{display:inline-grid;grid-template-columns:auto auto;align-items:center;margin-left:2px;font-family:"ZYKai","LXGW WenKai TC","BiauKai","DFKai-SB",serif;color:var(--p)}.zs-z i{font-style:normal;font-size:12px;line-height:1.05;grid-column:1;text-align:center}.zs-z .zs-t{grid-column:2;grid-row:span 1;align-self:end;font-size:11px;margin-left:1px}.zs-z .zs-n{font-size:12px;line-height:.6}'
 +'.pk-o.sel .zs-c b{font-weight:700}.zs-fl .zs-c b{font-size:clamp(17px,4.4vw,26px)}.zs-fl .zs-z i{font-size:clamp(9px,2.4vw,12px)}.zs-tp .zs-c b{font-size:20px}'
 +'.tp-ws span.zs{border:0!important;padding:0!important;min-width:0!important;flex-direction:row!important;flex-wrap:nowrap!important;margin-top:2px}.fl-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.tp-ws .zs span{border:0!important;padding:0!important;min-width:0!important;border-radius:0!important}.tp-ws .zs-c{display:inline-flex!important;flex-direction:row!important;align-items:center!important}.tp-ws .zs-z{display:inline-grid!important}.tp-ws .zs-z i{font-family:"ZYKai","LXGW WenKai TC","BiauKai",serif!important;font-size:11px!important;color:var(--p)}'
++'.rd-row{text-align:center;margin:-2px 0 6px}.rd-b{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;color:#5B6B82;cursor:pointer}'
 +'.qimg{text-align:center;margin:6px 0 10px}.qimg img{width:190px;height:190px;object-fit:contain;border-radius:18px;background:#fff}'
 +'.tp-im{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto}.tp-ws.im span{min-width:96px}.tp-ws img{width:72px;height:72px;object-fit:contain;margin-bottom:2px}'
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
@@ -456,7 +457,7 @@ function flipPlay(topic,its,L){var n=Math.min(L[2],its.length),ws=shuffle(its).s
   var cards=shuffle([].concat.apply([],ws.map(function(w,k){return [{k:k,img:w.img},{k:k,h:w.h,p:sylAnswer(w),it:w}]})));
   var open=[],lock=false,moves=0,got=0,t0=Date.now(),miss={};
   $('stage').innerHTML='<div class="card narrow fl-card"><div class="qtop"><button type="button" class="qx" id="fl-x">✕</button><div class="qt"><b>圖片翻牌</b><small>'+esc(topicTitle(topic))+'・'+L[0]+'</small></div><span class="qn" id="fl-mv">0</span></div>'
-   +'<div class="fl-pg">'+ws.map(function(){return '<i></i>'}).join('')+'</div><div class="fl-grid zhk">'+cards.map(function(c,i){return '<div class="fc" data-i="'+i+'"><div class="b"></div><div class="f">'+(c.img?'<img src="'+c.img+'" alt="">':(isZY()&&c.it?zySide(c.it,'zs-fl'):'<div class="hz">'+esc(c.h)+'</div><div class="py">'+esc(c.p)+'</div>'))+'</div></div>'}).join('')+'</div></div><div class="fl-tw zhk" id="fl-tw"></div>';
+   +'<div class="fl-pg">'+ws.map(function(){return '<i></i>'}).join('')+'</div><div class="fl-grid zhk">'+cards.map(function(c,i){return '<div class="fc" data-i="'+i+'"><div class="b"></div><div class="f">'+(c.img?'<img src="'+c.img+'" alt="">':(rdOn()&&isZY()&&c.it?zySide(c.it,'zs-fl'):'<div class="hz">'+esc(c.h)+'</div>'+(rdOn()?'<div class="py">'+esc(c.p)+'</div>':'')))+'</div></div>'}).join('')+'</div></div><div class="fl-tw zhk" id="fl-tw"></div>';
   $('fl-x').onclick=function(){if(got&&got<n)return qLeave();home()};
   var els=[].slice.call(document.querySelectorAll('.fc'));
   els.forEach(function(el){el.onclick=function(){if(lock)return;var i=+el.dataset.i;if(el.classList.contains('up')||el.classList.contains('done'))return;el.classList.add('up');open.push(i);
@@ -475,6 +476,10 @@ async function flipEnd(topic,its,L,ws,moves,sec,miss){var n=ws.length,st=moves<=
     S.prof.total=(S.prof.total||0)+n;S.prof.ok=(S.prof.ok||0)+ok;S.prof.days=S.prof.days||{};S.prof.days[today()]=(+S.prof.days[today()]||0)+n;
     await ref.collection('sessions').add({at:new Date().toISOString(),mode:'flip',lv:null,lv_name:topicTitle(topic),n:n,ok:ok,dur:sec,moves:moves,items:ws.map(function(w){return {h:w.h,p:w.p,ok:!miss[ws.indexOf(w)],a:''}})});
     $('fl-save').textContent='已儲存'}catch(e){$('fl-save').textContent=''}}
+/* RDOFF_V1831 Quinn：看圖選詞、圖片翻牌預設只出現國字；需要的學生（例如國小生）可以按「顯示拼音／注音」，網站會記住 */
+function rdOn(){return true}/* Quinn：「遊戲的時候，看學生選拼音還是注音就出現對應的」——遊戲一律照學生的設定顯示讀音 */
+function rdBtn(){return '';var z=isZY();return '<div class="rd-row"><button type="button" class="rd-b" onclick="try{localStorage.setItem(\'qna_show_rd\',\''+(rdOn()?'0':'1')+'\')}catch(e){};rdRe()">'+(rdOn()?'🙈 隱藏'+(z?'注音':'拼音'):'👀 顯示'+(z?'注音':'拼音'))+'</button></div>'}
+function rdRe(){if(S.run&&S.run.mode==='pic')quiz()}
 /* ZYSIDE_V1830 Quinn：「注音的話，能不能放在旁邊？」——注音學生：注音直排在每個字的右邊（跟課本一樣），聲調在注音右邊，輕聲點在上面 */
 function zySide(it,cls){if(!window.ZY||!it||!it.syls)return esc(it?it.h:'');var cs=Array.from(it.h);
   return '<span class="zs '+(cls||'')+'">'+cs.map(function(c,i){var sy=it.syls[i];if(!sy)return '<span class="zs-c"><b>'+esc(c)+'</b></span>';var z=ZY.syl(sy.base,sy.tone),neu=z.charAt(0)==='˙';if(neu)z=z.slice(1);
@@ -650,7 +655,7 @@ function quiz(){var r=S.run,q=r.qs[r.i],it=q.it,n=r.qs.length,last=r.i===n-1,don
    +(r.mode==='type'?'':'<div class="dots">'+r.qs.map(function(x,j){return '<button type="button" class="'+(j===r.i?'cur ':'')+(r.ans[j]!=null?'done':'')+'" data-j="'+j+'">'+(j+1)+'</button>'}).join('')+'</div>');
   if(r.mode==='choose'){h+='<p class="sub" style="margin:0">選出正確的'+(zy?'注音':'拼音')+'</p><div class="hz">'+esc(it.h)+'</div><div class="opts">'+q.opts.map(function(o,j){return '<button type="button" data-o="'+j+'" class="'+(r.ans[r.i]===o?'sel':'')+'">'+esc(o)+'</button>'}).join('')+'</div>'}
   if(r.mode==='pic'){h+='<p class="sub" style="margin:0">這是什麼？選出正確的詞</p><div class="qimg"><img src="'+esc(it.img||'')+'" alt=""></div><div class="opts">'+q.opts.map(function(o,j){var oi=(r.topic?topicItems(r.topic):[]).filter(function(x){return x.h===o})[0];/* PICPY_V1829 Quinn：國小學生漢字不熟，選項下面加拼音或注音 */
-    return '<button type="button" data-o="'+j+'" class="pk-o'+(r.ans[r.i]===o?' sel':'')+'">'+(oi&&isZY()?zySide(oi,'zhk'):'<b>'+esc(o)+'</b>'+(oi?'<small class="zhk">'+esc(sylAnswer(oi))+'</small>':''))+'</button>'}).join('')+'</div>'}
+    var R=rdOn();return '<button type="button" data-o="'+j+'" class="pk-o'+(r.ans[r.i]===o?' sel':'')+'">'+(oi&&R&&isZY()?zySide(oi,'zhk'):'<b>'+esc(o)+'</b>'+(oi&&R?'<small class="zhk">'+esc(sylAnswer(oi))+'</small>':''))+'</button>'}).join('')+'</div>'+rdBtn()+'<div style="display:none">'+'</div>'}
   if(r.mode==='tone'){var chars=Array.from(it.h);
     h+='<p class="sub" style="margin:0">畫線的字是第幾聲？</p><div class="hz">'+chars.map(function(c,j){return j===q.k?'<span class="k">'+esc(c)+'</span>':esc(c)}).join('')+'</div>'
      +'<div class="py">'+it.syls.map(function(s,j){var t=j===q.k?(zy?ZY.body(s.base):s.base.replace(/^([nl])u$/,'$1u')):(zy?ZY.syl(s.base,s.tone):markSyl(s.base,s.tone));return j===q.k?'<span class="k">'+esc(t)+'</span>':esc(t)}).join(zy?' ':' ')+'</div>'
