@@ -79,7 +79,9 @@ var KB = {'1':'ㄅ',q:'ㄆ',a:'ㄇ',z:'ㄈ','2':'ㄉ',w:'ㄊ',s:'ㄋ',x:'ㄌ',e:
   ' ':'ˉ','6':'ˊ','3':'ˇ','4':'ˋ','7':'˙'};
 function kbHTML(){
   return '<div class="zykb" id="zykb">' + ROWS.map(function(r){ return '<div class="zyr">' + r.map(function(k){ return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>'; }).join('')
-    + '<div class="zyr zyt"><button type="button" data-k="ˉ" class="t">ˉ<small>一聲</small></button><button type="button" data-k="ˊ" class="t">ˊ<small>二聲</small></button><button type="button" data-k="ˇ" class="t">ˇ<small>三聲</small></button><button type="button" data-k="ˋ" class="t">ˋ<small>四聲</small></button><button type="button" data-k="˙" class="t">˙<small>輕聲</small></button><button type="button" data-k="BS" class="f">⌫</button></div></div>';
+    /* ZYTONE_V1853 Quinn：「按鈕太醜了」——聲調鍵：畫音高的線、每個聲調一個顏色；刪除鍵換成圖示 */
+    + '<div class="zyr zyt">' + [['ˉ','一聲','M6 7H34'],['ˊ','二聲','M6 19L34 5'],['ˇ','三聲','M6 9C12 21 20 22 26 17S32 8 34 5'],['ˋ','四聲','M6 5L34 19'],['˙','輕聲','']].map(function(t,i){ return '<button type="button" data-k="' + t[0] + '" class="t zt' + (i+1) + '"><svg viewBox="0 0 40 24">' + (t[2] ? '<path d="' + t[2] + '"/>' : '<circle cx="20" cy="13" r="3.6"/>') + '</svg><small>' + t[1] + '</small></button>'; }).join('')
+    + '<button type="button" data-k="BS" class="f" aria-label="刪除"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div></div>';
 }
 var CSS = '.zyout{min-height:64px;border:2px solid var(--line,#DCE4EF);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;font-size:34px;line-height:1.2;font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;color:var(--ink,#1F2D40)}'
   + '.zyout:empty::before{content:"點下面的注音";font-size:15px;color:#A3B0C2}.zyout .zys.open{color:#7A8BA3;border-bottom:2px dashed #C9D4E3}.zyout.bad{border-color:var(--bad,#C03A3A)}.zyout.ok{border-color:var(--good,#2E9B5F)}'
@@ -88,6 +90,10 @@ var CSS = '.zyout{min-height:64px;border:2px solid var(--line,#DCE4EF);border-ra
   + '.zykb button:active{transform:scale(.94);background:#EEF3FA}.zykb button.t{min-width:56px;background:#F5F8FD;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.zykb button.t small{font-size:10.5px;color:#7A8BA3;font-family:inherit}'
   + '.zykb button.f{min-width:56px;background:#FFF5EE;font-size:19px}.zykb[aria-disabled="true"]{opacity:.45;pointer-events:none}'
   + '.zyans span{margin:0 .18em}'
+  + '.zykb .zyt{gap:6px;margin-top:4px}.zykb button.t{min-width:62px;height:52px;border:0;border-radius:14px;background:var(--zb);gap:2px}.zykb button.t svg{width:30px;height:18px;fill:none;stroke:var(--zc);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.zykb button.t svg circle{fill:var(--zc);stroke:none}.zykb button.t small{font-size:11.5px;color:var(--zc);font-weight:700}'
+  + '.zt1{--zc:#3B7FC4;--zb:#EAF2FB}.zt2{--zc:#2E9466;--zb:#E8F6EE}.zt3{--zc:#D9811A;--zb:#FFF2E0}.zt4{--zc:#D14848;--zb:#FDECEC}.zt5{--zc:#7C879A;--zb:#F0F2F6}.zykb button.t:active{background:var(--zc)}.zykb button.t:active svg{stroke:#fff}.zykb button.t:active svg circle{fill:#fff}.zykb button.t:active small{color:#fff}'
+  + '.zykb button.f{min-width:62px;height:52px;border:0;border-radius:14px;background:#F1F4F9;display:flex;align-items:center;justify-content:center}.zykb button.f svg{width:24px;height:24px;fill:none;stroke:#4A5B75;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.zykb button.f:active{background:#E2E8F0}'
+  + '@media(max-width:560px){.zykb .zyt{gap:4px}.zykb button.t,.zykb button.f{height:48px!important;border-radius:11px!important}.zykb button.t svg{width:24px;height:15px}.zykb button.t small{font-size:10.5px}}'
   + '@media(max-width:560px){.zyr{flex-wrap:nowrap;gap:3px}.zykb button,.zykb button.t,.zykb button.f{flex:1 1 0;min-width:0;padding:0;height:44px;font-size:18px;border-radius:8px}.zykb button.t{font-size:20px}.zyout{font-size:28px}}';
 var cssOn = false;
 function css(){ if (cssOn) return; cssOn = true; var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
