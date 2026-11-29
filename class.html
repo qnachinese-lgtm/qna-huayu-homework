@@ -311,6 +311,13 @@ p.gneed{font-size:12.5px;color:#9AA8BC;margin:6px 0 0}
 .pj-card .pz{font-size:min(120px,14vh);line-height:1.15;color:var(--ink)}.pj-card .pz .pz-z{font-size:.3em}.pj-g .pz{font-size:36px;color:var(--ink)}.pj-g .pz .pz-z{font-size:.42em}
 .vmeter{display:flex;align-items:center;gap:10px;background:#F4F7FB;border-radius:12px;padding:8px 12px;margin:6px 0}.vmeter span{font-size:13px;color:#4A5B75;white-space:nowrap}.vmeter i{flex:1;height:8px;background:#E3E8F0;border-radius:9px;overflow:hidden}.vmeter u{display:block;height:100%;width:0;background:#2E8B57;transition:width .08s}.vmeter small{color:#B23B2E;font-size:12.5px;white-space:nowrap}
 .qa-bar{display:flex;align-items:center;gap:12px;background:#F2F6FC;border:1px solid #DCE6F3;border-radius:16px;padding:12px 16px;margin:0 0 12px;flex-wrap:wrap}.qa-bar>span{flex:1;min-width:200px}.qa-bar b{display:block;font-size:15px}.qa-bar small{color:var(--mut);font-size:13px}
+.wkr{max-width:760px!important;width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto}.wkr-tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.wkr-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.wkr-k div{background:#F4F7FB;border-radius:14px;padding:12px;text-align:center}.wkr-k b{display:block;font-size:24px;color:var(--p)}.wkr-k small{color:var(--mut);font-size:12.5px}
+.wkr-l{font-weight:700;font-size:15px;margin:14px 0 8px}.wkr-l small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:6px}
+.wkr-t{width:100%;border-collapse:collapse;font-size:14px}.wkr-t th,.wkr-t td{padding:8px 10px;border-bottom:1px solid #EEF2F7;text-align:left}.wkr-t th{font-size:12.5px;color:var(--mut);font-weight:400;background:#F7FAFE}.wkr-t tr.no td{color:#A8B4C6}.wkr-t .g{color:#2E8B57;font-weight:700}.wkr-t .r{color:#C0392B;font-weight:700}
+.wkr-w{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.wkr-w span{background:#FFF4F2;border-radius:12px;padding:8px 6px;text-align:center;position:relative}.wkr-w i{position:absolute;left:6px;top:4px;font-style:normal;font-size:11px;color:#C0392B}.wkr-w b{display:block;font-size:20px;font-weight:400}.wkr-w small{font-size:11.5px;color:#B23B2E}.wkr-e{color:var(--mut)}.wkr-n{color:var(--mut);font-size:12px;margin:14px 0 0}
+@media(max-width:600px){.wkr-w{grid-template-columns:repeat(3,1fr)}.wkr-t th:nth-child(5),.wkr-t td:nth-child(5){display:none}}
+@media print{body.wkr-print>*:not(.wkr-m){display:none!important}body.wkr-print .wkr-m{position:static!important;background:none!important;padding:0!important;display:block!important}body.wkr-print .wkr{box-shadow:none!important;max-height:none!important;overflow:visible!important;width:100%!important}body.wkr-print .bank-x,body.wkr-print .wkr-tb{display:none!important}}
 /* HUB_V1879 */
 .hb-hi .grow,.hb-h .grow,.hb-gt .grow,.pj-bar .grow{flex:1}
 @media(max-width:700px){.ch-r{flex-wrap:wrap!important;width:100%!important}.ch-r>.btn,.ch-r #qrbig{flex:1 1 calc(50% - 8px)!important;padding:0 10px!important;font-size:13.5px!important}.ch-r .ch-more{flex:1 1 calc(50% - 8px)}.ch-r .ch-more summary{width:100%;justify-content:center;box-sizing:border-box}.cm2{left:auto!important;right:0!important;min-width:0!important;width:min(330px,calc(100vw - 40px))}}
@@ -1153,6 +1160,25 @@ function stat0(s,t,r){
    學生那邊的拼音練習、拼音遊戲、打地鼠都照這個設定顯示拼音或注音。 */
 function scrOf(s){const m=(S.cur&&S.cur.scripts)||{};return m[s.id]||(S.cur&&S.cur.script_default)||'py';}
 /* STUDUI_V1828 Quinn：「我覺得還可以設計得更好」——上面四個數字一眼看懂；班級設定收在一張卡裡（每項一行）；名單有大頭貼和「練習帳號」標籤 */
+/* WKREP_V1893 Quinn 選了「班級週報」——每個學生這週（或全部）做了幾次作業、答對率、自己練習題數，全班最常錯的 10 個詞；可以列印或存成 PDF 給學校 */
+function wkRep(){const c=S.cur||{};let rng=7;const w=document.createElement('div');w.className='dlg wkr-m';document.body.appendChild(w);const close=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w)close();});
+  const paint=()=>{const since=rng?Date.now()-rng*864e5:0,inR=t=>{const x=Date.parse(t||'');return x&&x>=since;};const miss={};let att=0,sok=0,sn=0,act=0;
+    const rows=S.studs.map(s=>{let a=0,ok=0,n=0;Object.keys(s.tasks||{}).filter(k=>k.indexOf('__')!==0).forEach(k=>{const r=s.tasks[k]||{};const H=Array.isArray(r.hist)&&r.hist.length?r.hist:(r.at?[{at:r.at,ok:r.ok,n:r.n,wr:[]}]:[]);
+        H.forEach(h=>{if(!inR(h.at))return;a++;ok+=+h.ok||0;n+=+h.n||0;(h.wr||[]).forEach(x=>{miss[x]=(miss[x]||0)+1});});});
+      const pr=(s.tasks||{}).__prac,on=inR(s.last_at);if(on)act++;att+=a;sok+=ok;sn+=n;
+      return {nm:s.name||'同學',a,acc:n?Math.round(ok/n*100):null,pr:pr&&pr.total?pr.total+' 題'+(pr.total?'（對 '+Math.round((pr.ok||0)/pr.total*100)+'%）':''):'—',last:s.last_at?ago(s.last_at):'—',on};}).sort((x,y)=>y.a-x.a||String(x.nm).localeCompare(String(y.nm),'zh-Hant'));
+    const top=Object.keys(miss).sort((x,y)=>miss[y]-miss[x]).slice(0,10);const d=new Date(),f=x=>(x.getMonth()+1)+'/'+x.getDate();
+    w.innerHTML='<div class="dlg-b wkr"><div class="bank-h"><h3>📊 班級週報 <small>'+esc(c.name||'')+'</small></h3><button type="button" class="bank-x" aria-label="關閉">×</button></div>'
+     +'<div class="wkr-tb"><span class="scrseg"><button type="button" data-r="7" class="'+(rng===7?'on':'')+'">這週（'+f(new Date(Date.now()-6*864e5))+'–'+f(d)+'）</button><button type="button" data-r="0" class="'+(rng?'':'on')+'">全部</button></span><span style="flex:1"></span><button type="button" class="btn sm" data-print>🖨 列印／存成 PDF</button></div>'
+     +'<div class="wkr-k"><div><b>'+act+' / '+S.studs.length+'</b><small>位學生有上線</small></div><div><b>'+att+'</b><small>次作業</small></div><div><b>'+(sn?Math.round(sok/sn*100)+'%':'—')+'</b><small>平均答對率</small></div></div>'
+     +'<div class="wkr-l">每個學生</div><table class="wkr-t"><thead><tr><th>名字</th><th>做了幾次作業</th><th>答對率</th><th>自己練習</th><th>最後上線</th></tr></thead><tbody>'
+     +rows.map(r=>'<tr class="'+(r.a||r.on?'':'no')+'"><td>'+esc(r.nm)+'</td><td>'+r.a+'</td><td>'+(r.acc==null?'—':'<span class="'+(r.acc>=80?'g':r.acc<60?'r':'')+'">'+r.acc+'%</span>')+'</td><td>'+esc(r.pr)+'</td><td>'+esc(r.last)+'</td></tr>').join('')+'</tbody></table>'
+     +'<div class="wkr-l">全班最常錯的詞 <small>上課可以再帶一次</small></div>'+(top.length?'<div class="wkr-w">'+top.map((x,i)=>'<span><i>'+(i+1)+'</i><b>'+esc(x)+'</b><small>錯 '+miss[x]+' 次</small></span>').join('')+'</div>':'<p class="wkr-e">'+(rng?'這週還沒有錯的詞。':'還沒有錯的詞。')+'</p>')
+     +'<p class="wkr-n">「自己練習」是學生在練習網站自己練的題數（只有註冊學生，或打開「免註冊也存紀錄」的班才有）。</p></div>';
+    w.querySelector('.bank-x').onclick=close;w.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rng=+b.dataset.r;paint();});
+    w.querySelector('[data-print]').onclick=()=>{document.body.classList.add('wkr-print');window.print();setTimeout(()=>document.body.classList.remove('wkr-print'),500);};};
+  paint();}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkrep]');if(b){e.preventDefault();wkRep();}});
 function studHtml(){if(S.studErr)return '<p class="msg">讀不到學生：'+esc(S.studErr)+'</p>';
   const def=(S.cur&&S.cur.script_default)||'py',N=S.studs.length,nAcc=S.studs.filter(s=>String(s.dev||'').indexOf('u_')===0).length,nz=S.studs.filter(s=>scrOf(s)==='zy').length;
   const done=N&&S.tasks.length?Math.round(S.studs.reduce((a,s)=>a+S.tasks.filter(t=>(s.tasks||{})[t.id]).length,0)/(N*S.tasks.length)*100):null;
@@ -1167,7 +1193,7 @@ function studHtml(){if(S.studErr)return '<p class="msg">讀不到學生：'+esc(
    +(N?row('一次改全部學生','目前拼音 '+(N-nz)+' 位・注音 '+nz+' 位','<div class="sset-a"><button type="button" class="btn sm" data-all="py">全部改成拼音</button><button type="button" class="btn sm" data-all="zy">全部改成注音</button></div>'):'')
    +'</div></details>';
   if(!S.studs.length)return top+'<p class="empty">還沒有學生加入。把上面的代碼或連結給學生。</p>';
-  return top+'<div class="sl-h"><b>學生名單</b><small>點名字看每個人的紀錄</small></div>'
+  return top+'<div class="sl-h"><b>學生名單</b><small>點名字看每個人的紀錄</small><span class="grow" style="flex:1"></span><button type="button" class="btn pri sm" data-wkrep>📊 班級週報</button></div>'
    +'<div class="tbl"><table><thead><tr><th>名字</th><th>用什麼學</th><th>最後上線</th>'+S.tasks.map(t=>'<th title="'+esc(t.title)+'">'+(t.kind==='pinyin'?'ā ':t.kind==='game'?'🎮 ':'字 ')+esc(t.title.length>10?t.title.slice(0,10)+'…':t.title)+(dueEnd(t.due)?'<br><small class="thdue">截止 '+esc(t.due.slice(5).replace('-','/'))+'</small>':'')+'</th>').join('')+'<th></th></tr></thead><tbody>'
    +S.studs.map(s=>{const v=scrOf(s);return '<tr><td><button type="button" class="snm sav" data-sv="'+esc(s.id)+'" title="看這位學生的紀錄"><i class="sv-a">'+esc(String(s.name||'?').slice(0,1))+'</i>'+esc(s.name)+(String(s.dev||'').indexOf('u_')===0?' <em class="kacc">練習帳號</em>':'')+((s.tasks||{}).__prac&&s.tasks.__prac.total?' <em class="kprac" title="在練習首頁自己練的">自己練 '+s.tasks.__prac.total+' 題・'+Math.round((s.tasks.__prac.ok||0)/s.tasks.__prac.total*100)+'%</em>':'')+' <span>›</span></button>'+(String(s.dev||'').indexOf('u_')===0?'<button type="button" class="spv" data-pv="'+esc(String(s.dev).slice(2))+'" title="看這位學生的首頁畫面">👀</button><button type="button" class="spr" data-pyr="'+esc(String(s.dev).slice(2))+'" title="只幫這位學生打開或關掉拼音表">📖 拼音表</button>':'<button type="button" class="spv" data-pvc="'+esc(s.class_code||'')+'" title="代碼學生：看這個班的學生首頁（他的練習紀錄存在他自己的裝置，看不到個人畫面）">👀</button>')+'</td><td><div class="scrseg" data-sid="'+esc(s.id)+'"><button type="button" data-v="py" class="'+(v==='py'?'on':'')+'">拼音</button><button type="button" data-v="zy" class="'+(v==='zy'?'on':'')+'">注音</button></div></td><td>'+esc(ago(s.last_at||s.joined_at))+'</td>'+S.tasks.map(t=>stat(s,t)).join('')+'<td><button class="srm" data-rs="'+esc(s.id)+'" title="把這位學生移出班級">移除</button></td></tr>';}).join('')+'</tbody></table></div>'
    /* SCARD_V1798 Quinn：成績表在手機上擠在一起——窄螢幕改成一人一張卡 */
