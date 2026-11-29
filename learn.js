@@ -476,7 +476,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
    +(tab==='course'?hmCourse():tab==='topic'?hmTopic(zy)
      :tab==='self'?hmSelf(zy,mo,r,wl):tab==='pyref'?hmPyref():hmClass(cs))
    +'</section>'+hmFoot();
-  $('stage').innerHTML=h;ftBind();
+  $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
   $('out').onclick=function(){auth.signOut()};
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});

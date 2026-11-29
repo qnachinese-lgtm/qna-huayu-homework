@@ -77,7 +77,8 @@
     bar.innerHTML = '<div class="qsh-in"><a class="qsh-brand" href="room.html?c=' + encodeURIComponent(CODE) + '"><span class="qsh-l">美</span><span class="qsh-bn"><b>美娟華語工作室</b><span class="qsh-e">QNA CHINESE</span></span></a><span class="qsh-t" id="qsh-t"></span><span class="qsh-sp"></span>'
       + '<span class="qsh-me" id="qsh-me">' + esc(meText()) + '</span>'
       + '<span class="qsh-lang" id="qsh-lang">' + [['zh','中文'],['en','EN'],['vi','VI']].map(function(x){ return '<button type="button" data-l="' + x[0] + '" class="' + (LANG === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</span>'
-      + (IS_ROOM ? '' : '<a class="qsh-back" href="room.html?c=' + encodeURIComponent(CODE) + '">← 回班級</a>') + '</div>';
+      /* ROOMBACK_V1825 Quinn：「也沒有返回的地方」——班級頁也有返回：從練習帳號來的回學生首頁，其他回練習入口 */
+      + (IS_ROOM ? '<a class="qsh-back" href="' + (function(){ var r = ''; try { r = document.referrer || ''; } catch(e){} var acc = /learn\.html/.test(r) || ls('qna_from_learn') === '1'; return acc ? 'learn.html' : 'play.html'; })() + '">← 回首頁</a>' : '<a class="qsh-back" href="room.html?c=' + encodeURIComponent(CODE) + '">← 回班級</a>') + '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
     var ft = document.createElement('footer'); ft.className = 'qsh-foot';
     var IM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
@@ -178,7 +179,7 @@
   if (LANG !== 'zh'){ var startTr = function(){ trAll(); new MutationObserver(function(){ if (trBusy) return; clearTimeout(trT); trT = setTimeout(trAll, 30); }).observe(document.body, { childList: true, subtree: true, characterData: true }); };
     if (document.body) setTimeout(startTr, 0); else document.addEventListener('DOMContentLoaded', startTr); }
   Q.addTr([
-   ['← 回班級','← Back','← Về lớp'],['回班級','Back to class','Về lớp'],['回報問題 · Report a problem','Report a problem','Báo lỗi'],['複製','Copy','Sao chép'],['已複製 ✓','Copied ✓','Đã chép ✓'],
+   ['← 回班級','← Back','← Về lớp'],['← 回首頁','← Home','← Trang chủ'],['回班級','Back to class','Về lớp'],['回報問題 · Report a problem','Report a problem','Báo lỗi'],['複製','Copy','Sao chép'],['已複製 ✓','Copied ✓','Đã chép ✓'],
    ['寫信給老師','Email the teacher','Gửi email cho cô'],['回報問題','Report a problem','Báo lỗi'],['這一次的結果','Your result','Kết quả lần này'],['這幾個詞再練習一下：','Practice these words again:','Luyện lại những từ này:'],['全部都對了，很棒！','All correct, great job!','Đúng hết, giỏi lắm!'],['做完了！','Finished!','Xong rồi!'],
    ['老師看得到這一次的紀錄。','Your teacher can see this result.','Giáo viên xem được kết quả lần này.'],['看剛剛的畫面','Look back','Xem lại'],['再玩一次','Play again','Chơi lại'],['看結果','See results','Xem kết quả'],['題答對','correct','câu đúng'],['🔈 聽老師念','🔈 Teacher','🔈 Giáo viên'],
    ['網站壞掉、看不懂、有建議，都可以寫給老師。','Something broken, unclear, or an idea? Write to your teacher.','Trang bị lỗi, không hiểu, hay có góp ý? Hãy viết cho giáo viên.'],['內容','Message','Nội dung'],['你的名字','Your name','Tên của bạn'],['（想收到回覆再填）','(if you want a reply)','(nếu muốn được trả lời)'],['送出 · Send','Send','Gửi'],
