@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1923';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1925';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -185,11 +185,18 @@ function entry(msg){hdOutRm();var m=S.mode;
   if(m==='reg')regBind();
   $('go').onclick=function(){({code:goCode,acc:goLogin,reg:goReg})[m]()};}
 function say(s,ok){var e=$('msg');if(!e)return toast(s);e.className='msg'+(ok?' ok':'');e.textContent=s}
+function rosterPick(cd,cb){var f=$('f');if(!f)return;f.innerHTML='<p class="rp-h">點你的名字 · Tap your name</p><div class="rp-g">'+cd.roster.map(function(x){return '<button type="button" data-rn="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div><button type="button" class="lnk rp-no" id="rp-no">我的名字不在這裡 · Not here</button><div class="msg" id="msg"></div>';
+  f.querySelectorAll('[data-rn]').forEach(function(b){b.onclick=function(){var v=b.dataset.rn;S.rpOk=1;S.mode='code';entry();try{$('cc').value=String(cd.__code||'');}catch(e){}cb(v)}});
+  $('rp-no').onclick=function(){S.rpOk=1;S.mode='code';entry();try{$('cc').value=String(cd.__code||'');$('nm').focus()}catch(e){}}}
+(function(){var st=document.createElement('style');st.textContent='.rp-h{text-align:center;font-weight:700;font-size:17px;margin:4px 0 12px}.rp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.rp-g button{min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer}.rp-g button:hover{border-color:var(--p);background:#F4F8FE}.rp-no{display:block;margin:14px auto 0}';document.head.appendChild(st)})();
 async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=$('nm').value.trim().slice(0,40);
-  if(!c)return say('請輸入班級代碼');if(!n)return say('請寫你的名字');
+  if(!c)return say('請輸入班級代碼');
   $('go').disabled=true;say('');
   var ok=false,cd=null;try{var dd=await db.collection('tclasses').doc(c).get();ok=dd.exists;cd=dd.exists?dd.data():null}catch(e){ok=true}
   $('go').disabled=false;if(!ok)return say('找不到這個班級，請再確認代碼');
+  /* ROSTER_V1925 老師輸入了全班名單：小朋友點自己的名字就好，不用打字 */
+  if(!S.rpOk&&cd&&Array.isArray(cd.roster)&&cd.roster.length){cd.__code=c;rosterPick(cd,function(v){$('nm').value=v;goCode()});return}
+  if(!n)return say('請寫你的名字');
   try{localStorage.setItem('qna_guest_name',n)}catch(e){}
   /* GUEST_V1866 老師打開「代碼學生看完整首頁」的班：直接進練習首頁 */
   if(cd&&cd.full_home!==false){/* ALLFULL_V1872 Quinn：「代碼學生還是註冊帳號學生都可以看到這些」——預設全部班級都打開，老師關掉（false）才只看作業 */gSet('qna_gcls',c);gSet('qna_cls_name_'+c,n);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
@@ -582,7 +589,11 @@ function topicItems(name){if(name===TLIST)return teacherItems();if(name===MIX){i
   for(var j=0;j<LVS.length;j++)levelItems(j).forEach(function(it){if(!(it.h in map))map[it.h]=it});
   var pf=TIMG[name];return TOPIC_CACHE[name]=textMerge(name,t[2].split(' ').map(function(h,i){var it=map[h];if(!it)return null;if(TFULL[h])it=tFull(it);if(Array.isArray(pf))return pf[i]?Object.assign({},it,{img:'topics/'+pf[i]+'.webp'}):it;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean))}
 /* SHOW_V1815 老師可以設定學生首頁出現哪幾塊（pstudents.show），沒設定就全部 */
-function hmShow(){return hmShow2()}
+/* KIDHOME_V1925 Quinn 選「小朋友版首頁、老師指定本週主題、點名字進來」——國小班（tclasses.kidmode，臺北美國學校預設打開）：首頁只留主題圖卡，老師指定本週主題就直接打開那個主題 */
+(function(){var st=document.createElement('style');st.textContent='.tq-wk{flex:none;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:#C0601F}';document.head.appendChild(st)})();
+function kidCls(){var cs=(S.prof&&S.prof.classes||[]).slice();if(S.guest){var g=gGet('qna_gcls');if(g&&cs.indexOf(g)<0)cs.push(g)}for(var i=0;i<cs.length;i++){var x=S.cls&&S.cls[cs[i]];if(x&&!x.gone&&(x.kidmode===true||(cs[i]==='TELRUG'&&x.kidmode!==false)))return x}return null}
+function weekTopic(){var x=kidCls();var w=x&&x.week_topic;return w&&TOPICS.some(function(t){return t[1]===w})?w:''}
+function hmShow(){var a=hmShow2();if(kidCls())return ['topic'];return a}
 function hmShow0(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;if(Array.isArray(sh)&&sh.length)return a.filter(function(k){return sh.indexOf(k)>=0});
   /* LSHOW_V1827 加入的班級裡，老師有設定「學生首頁顯示」的，照老師的設定（幾個班就合起來），老師的班級一定顯示 */
   var u=null;(S.prof.classes||[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&Array.isArray(x.learn_show)){u=u||{class:1};x.learn_show.forEach(function(k){u[k]=1})}});
@@ -652,14 +663,14 @@ function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   try{localStorage.setItem('qna_kself',JSON.stringify(K));sessionStorage.setItem('qna_kret',tp)}catch(e){return toast('這台裝置不能開遊戲')}
   location.href='cgame.html?self=1&g='+encodeURIComponent(g)}
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
-function hmTopic(zy){try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
+function hmTopic(zy){var WT=weekTopic();if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
   if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習・全部答對拿貼紙</small><button type="button" class="stk-n" data-stkbook>★ 我的貼紙 '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+' 張 →</button></div><div class="hm-tp">'
     +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+'</small></button>'}).join('')+'</div>';
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]),ims=its.filter(function(it){return it.img});
   var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來']];
   M.push(['listen','🎧','聽力練習','聽聲音選詞']);if(pic)M.push(['pic','🖼','看圖選詞','看圖選詞語'],['flip','🃏','圖片翻牌','圖和詞配對']);
   var col=ims.length?[0,Math.floor(ims.length/2),ims.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(n,i){return '<img src="'+ims[n].img+'" alt="" class="c'+i+'">'}).join(''):'<i>'+t[0]+'</i>';
-  return '<div class="tq-top"><button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button><div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+'</div></div><div class="tq-col">'+col+'</div></div>'
+  return '<div class="tq-top">'+(WT&&S.topic===WT?'<span class="tq-wk">📌 這週的主題</span>':'<button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button>')+'<div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+'</div></div><div class="tq-col">'+col+'</div></div>'
    +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>'
    +(kidsOn()?kidsRow(t[1],pic):'')+'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws" style="grid-template-columns:repeat('+Math.min(8,Math.max(4,Math.ceil(its.length/2)))+',1fr)">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+tqMean(t[1],it.h)+'</div>'}).join('')+'</div>'}
 /* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
@@ -908,7 +919,7 @@ function ftBind(){var em=String(window.TEACHER_EMAIL||'').trim();
 async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
   var tab=S.tab=hmTab();var nd=Object.keys(p.lessons||{}).length;
   var h=''/* HDME_V1850 Quinn：「姓名那些我是希望放在這邊的」——名字移到最上面那一條 */
-   +hmToday(st)+hmMailTip()+hmHw()
+   +(kidCls()?'':hmToday(st))+hmMailTip()+hmHw()
    +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk pk'+hmShow().length+'" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
    +'<button type="button" data-tab="topic"'+(tab==='topic'?' class="on"':'')+'><em>新</em><i>🍎</i><b>主題生詞</b><small>家庭、食物、動物…</small></button>'
