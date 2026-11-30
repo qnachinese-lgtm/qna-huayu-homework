@@ -129,7 +129,7 @@ async function boot(){
     try{const t=new Date().toISOString();db.collection('tstudents').doc(code+'_u_'+acct.uid).set({class_code:code,owner_uid:c.owner_uid,name:prof.name||'同學',dev:'u_'+acct.uid,last_at:t},{merge:true}).catch(()=>{});}catch(e){}}
   else{const cur=ls.get('qna_guest_dev')||'';if(cur.indexOf('u_')===0){ls.set('qna_guest_dev',ls.get('qna_guest_dev_anon')||'');try{localStorage.removeItem('qna_cls_name_'+code)}catch(e){}}
     if(c.need_login){app.innerHTML='<div class="logo">美</div><h1>'+esc(c.name)+'</h1><p class="sub">'+(c.owner_name?esc(c.owner_name)+' 的班級':'')+'</p><div class="code">'+esc(code)+'</div><p class="sub2" style="margin-top:14px">這個班要用<b>練習帳號</b>登入才能做題目。<br>This class needs a practice account.</p><a class="go" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="learn.html?cls='+encodeURIComponent(code)+'">登入或註冊練習帳號 · Log in</a>';return}}
-  const nk='qna_cls_name_'+code;const nm=ls.get(nk);
+  const nk='qna_cls_name_'+code;let nm=ls.get(nk);/*ROSTER_V1925 有全班名單的班，掃 QR 進來每次都點一次名字（共用平板不會用到別人的名字）*/if(!ACC&&Array.isArray(c.roster)&&c.roster.length&&!/[?&](hw|join)=1/.test(location.search))nm=null;
   /* GUESTRM_V1870 Quinn：「用代碼進去沒看到主題生詞那些」——老師打開「代碼學生看完整首頁」的班，沒登入的學生從班級連結／QR 進來，也轉到完整練習首頁（從首頁點「作業」進來的 hw=1 不轉） */
   if(!ACC&&c.full_home!==false&&!/[?&]hw=1/.test(location.search)){window.__FULL=1;if(nm){ls.set('qna_gcls',code);ls.set('qna_guest_name',nm);location.replace('learn.html');return}}
   if(!nm)return ask(c);
@@ -139,6 +139,12 @@ function ask(c){
    +'<label for="nm">你的名字 <span>Your name</span></label><input id="nm" maxlength="40" autocomplete="off" placeholder="請填老師認得的名字">'
    +'<button class="go" id="go">加入班級 · Join</button><div class="msg" id="msg"></div>';
   const inp=$('#nm');inp.value=ls.get('qna_guest_name')||'';inp.focus();
+  /* ROSTER_V1925 老師輸入了全班名單：小朋友點自己的名字就好 */
+  if(Array.isArray(c.roster)&&c.roster.length&&!window.__rpNo){const box=document.createElement('div');box.className='rp';box.innerHTML='<p class="rp-h">點你的名字 · Tap your name</p><div class="rp-g">'+c.roster.map(x=>'<button type="button" data-rn="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div><button type="button" class="rp-no">我的名字不在這裡 · Not here</button>';
+    app.querySelectorAll('label[for=nm],#nm,#go,.sub2').forEach(e=>e.style.display='none');app.insertBefore(box,$('#msg'));
+    box.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.rn;$('#go').click();});
+    box.querySelector('.rp-no').onclick=()=>{window.__rpNo=1;ask(c);};
+    if(!document.getElementById('rp-css')){const st=document.createElement('style');st.id='rp-css';st.textContent='.rp-h{text-align:center;font-weight:700;font-size:17px;margin:14px 0 12px}.rp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.rp-g button{min-height:56px;border:1px solid #DCE4EF;background:#fff;border-radius:14px;font:inherit;font-size:18px;font-weight:700;color:#16202E;cursor:pointer}.rp-g button:hover{border-color:#1E4C86;background:#F4F8FE}.rp-no{display:block;margin:14px auto 0;border:0;background:none;color:#1E4C86;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}';document.head.appendChild(st);}}
   const go=async()=>{const v=inp.value.trim().slice(0,40);if(!v){$('#msg').textContent='請先填名字';return}
     ls.set('qna_cls_name_'+code,v);ls.set('qna_guest_name',v);
     try{const t=new Date().toISOString();await db.collection('tstudents').doc(code+'_'+dev()).set({class_code:code,owner_uid:c.owner_uid,name:v,dev:dev(),joined_at:t,last_at:t},{merge:true});}catch(e){}

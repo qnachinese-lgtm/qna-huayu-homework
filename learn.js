@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1937';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1939';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -36,7 +36,7 @@ function markSyl(b,t){var bb=b.replace(/^([nl])u$/,'$1u');if(t===5)return bb;var
 function makeItem(line){var sp=line.indexOf(' ');if(sp<0)return null;var h=line.slice(0,sp).trim(),p=line.slice(sp+1).trim();
   var pp=p.split('|');var words=pp[0].trim().split(/\s+/).map(function(w){return parsePinyin(w)}).filter(function(w){return w.length});
   var syls=[].concat.apply([],words);
-  if(pp[1]){var A=parsePinyin(pp[1]);if(A.length===syls.length)A.forEach(function(a,i){if(a.base===syls[i].base&&a.tone!==syls[i].tone)syls[i].alt=a.tone})}
+  if(pp[1]){var A=parsePinyin(pp[1]);if(A.length===syls.length)A.forEach(function(a,i){if(a.base===syls[i].base&&a.tone!==syls[i].tone)syls[i].alt=a.tone;else if(a.base!==syls[i].base){syls[i].altb=a.base;syls[i].altt=a.tone}})}/*ALTB_V1939 Quinn：「shǐjìn shǐjìng 兩種都可以」——詞表「|」後面音節不同的讀法也算對*/
   /* PYALT_V1824 Quinn：「有些如果是兩個都行，就兩個都可以」——八千詞和教育部辭典只差輕聲的，兩種都算對 */
   var PA=window.PY_ALT&&window.PY_ALT[h];if(PA){var B=parsePinyin(PA);if(B.length===syls.length)B.forEach(function(a,i){if(a.base===syls[i].base&&a.tone!==syls[i].tone&&syls[i].alt==null)syls[i].alt=a.tone})}
   var hz=Array.from(h).filter(function(c){return /[\u3400-\u9fff]/.test(c)});
@@ -173,7 +173,7 @@ function entry(msg){hdOutRm();var m=S.mode;
    +'<label class="l">國籍</label><div class="dd" id="dd"><button type="button" class="ddb" id="ddb"><span id="ddv">選你的國籍</span></button><div class="ddp" id="ddp" hidden>'
    +COUNTRIES.map(function(c){return '<button type="button" data-v="'+c+'">'+c+'</button>'}).join('')+'</div></div><input class="t" id="rco" maxlength="40" placeholder="寫你的國籍" style="display:none;margin-top:8px">'
    +'<label class="l">拼音或注音</label><div class="pz2" id="pz"><button type="button" data-z="py">拼音</button><button type="button" data-z="zy">注音</button></div>'
-   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email、不用驗證。換手機、換電腦用帳號和密碼登入就好；之後可以在「我的資料」加 Email</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
+   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email 也能註冊。註冊後請到「我的資料」加 Email 並到信箱確認，忘記帳號或密碼時才找得回來</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
   h+='<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div></div></div>';
   $('stage').innerHTML=h;
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;entry()}});
@@ -185,11 +185,18 @@ function entry(msg){hdOutRm();var m=S.mode;
   if(m==='reg')regBind();
   $('go').onclick=function(){({code:goCode,acc:goLogin,reg:goReg})[m]()};}
 function say(s,ok){var e=$('msg');if(!e)return toast(s);e.className='msg'+(ok?' ok':'');e.textContent=s}
+function rosterPick(cd,cb){var f=$('f');if(!f)return;f.innerHTML='<p class="rp-h">點你的名字 · Tap your name</p><div class="rp-g">'+cd.roster.map(function(x){return '<button type="button" data-rn="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div><button type="button" class="lnk rp-no" id="rp-no">我的名字不在這裡 · Not here</button><div class="msg" id="msg"></div>';
+  f.querySelectorAll('[data-rn]').forEach(function(b){b.onclick=function(){var v=b.dataset.rn;S.rpOk=1;S.mode='code';entry();try{$('cc').value=String(cd.__code||'');}catch(e){}cb(v)}});
+  $('rp-no').onclick=function(){S.rpOk=1;S.mode='code';entry();try{$('cc').value=String(cd.__code||'');$('nm').focus()}catch(e){}}}
+(function(){var st=document.createElement('style');st.textContent='.rp-h{text-align:center;font-weight:700;font-size:17px;margin:4px 0 12px}.rp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.rp-g button{min-height:56px;border:1px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer}.rp-g button:hover{border-color:var(--p);background:#F4F8FE}.rp-no{display:block;margin:14px auto 0}';document.head.appendChild(st)})();
 async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=$('nm').value.trim().slice(0,40);
-  if(!c)return say('請輸入班級代碼');if(!n)return say('請寫你的名字');
+  if(!c)return say('請輸入班級代碼');
   $('go').disabled=true;say('');
   var ok=false,cd=null;try{var dd=await db.collection('tclasses').doc(c).get();ok=dd.exists;cd=dd.exists?dd.data():null}catch(e){ok=true}
   $('go').disabled=false;if(!ok)return say('找不到這個班級，請再確認代碼');
+  /* ROSTER_V1925 老師輸入了全班名單：小朋友點自己的名字就好，不用打字 */
+  if(!S.rpOk&&cd&&Array.isArray(cd.roster)&&cd.roster.length){cd.__code=c;rosterPick(cd,function(v){$('nm').value=v;goCode()});return}
+  if(!n)return say('請寫你的名字');
   try{localStorage.setItem('qna_guest_name',n)}catch(e){}
   /* GUEST_V1866 老師打開「代碼學生看完整首頁」的班：直接進練習首頁 */
   if(cd&&cd.full_home!==false){/* ALLFULL_V1872 Quinn：「代碼學生還是註冊帳號學生都可以看到這些」——預設全部班級都打開，老師關掉（false）才只看作業 */gSet('qna_gcls',c);gSet('qna_cls_name_'+c,n);try{var pp=JSON.parse(gGet(GKEY)||'null');if(pp&&pp.name!==n){pp.name=n;gSet(GKEY,JSON.stringify(pp))}}catch(e){}
@@ -359,6 +366,9 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
     S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sid=S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid),sd=await db.collection('tstudents').doc(sid).get();mine=(sd.exists&&sd.data().tasks)||{};/*ROSTER_V1920 Quinn：「一般註冊的學生沒有出現在學生名單」——用帳號加入班級的學生，一登入就放進老師的學生名單*/if(!S.guest&&!S.preview&&S.cls[c].owner_uid){var nt=new Date().toISOString();db.collection('tstudents').doc(sid).set(sd.exists?{last_at:nt,name:S.prof.name||'同學'}:{class_code:c,owner_uid:S.cls[c].owner_uid,name:S.prof.name||'同學',dev:'u_'+S.user.uid,joined_at:nt,last_at:nt},{merge:true}).catch(function(){})}}catch(e){}
     S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;S.cls[c].todo=tl.filter(function(t){return !mine[t.id]}).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at))}).map(function(t){return {id:t.id,title:t.title||'作業',kind:t.kind,game:t.game,due:t.due||''}});}catch(e){}}}}
 /* HWHOME_V1917 Quinn：「學生要點擊來去才能看到，對新手非常不友善」——還沒做的作業直接放在首頁最上面，按一下就開始 */
+/* MAILTIP_V1923 Quinn：「學生如果忘記密碼或是忘記帳號的話，請他要自己驗證 email，以免帳號或是密碼無法找回」 */
+function hmMailTip(){if(S.guest||!S.user||!isU(S.user.email))return '';var pend=S.prof&&S.prof.email_pending;return '<div class="mt-tip"><span>🔐</span><div><b>'+(pend?'請到信箱按確認連結':'請加上你的 Email')+'</b><small>'+(pend?'確認信寄到 '+esc(pend)+'，按信裡的連結才算完成。':'沒有 Email，忘記帳號或密碼時就找不回來。')+'</small></div><button type="button" data-mailtip>'+(pend?'重新寄':'加 Email')+' →</button></div>'}
+(function(){var st=document.createElement('style');st.textContent='.mt-tip{display:flex;align-items:center;gap:12px;background:#FFF8E6;border:1px solid #F3D9A4;border-radius:16px;padding:12px 16px;margin-bottom:14px}.mt-tip>span{font-size:22px}.mt-tip>div{flex:1;min-width:0;display:flex;flex-direction:column}.mt-tip b{font-size:15px;color:#7A4A00}.mt-tip small{font-size:13px;color:#8A6A2E}.mt-tip button{flex:none;border:0;background:#E8A317;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}';document.head.appendChild(st)})();
 function hwUrl(c,t){var q='?class='+encodeURIComponent(c)+'&task='+encodeURIComponent(t.id),g=t.game;
   if(t.kind==='hanzi')return 'hanzi.html'+q;if(t.kind==='game'){if(['fill','order','listen'].indexOf(g)>=0)return 'quiz.html'+q;if(['flip','quiz','bingo','fw','mole','wmole','kq','kfish','kbub','kfeed','kflip','kfrog','kblk','ktrain'].indexOf(g)>=0)return 'cgame.html'+q;if(g==='pinyin'||g==='pic')return 'pinyin.html'+q;return 'games.html'+q}return 'pinyin.html'+q}
 function hmHw(){var rows=[];(S.prof&&S.prof.classes||[]).concat(S.guest&&gGet('qna_gcls')&&(S.prof.classes||[]).indexOf(gGet('qna_gcls'))<0?[gGet('qna_gcls')]:[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&x.todo)x.todo.forEach(function(t){rows.push([c,t])})});
@@ -554,7 +564,7 @@ function hmHw(){var rows=[];(S.prof&&S.prof.classes||[]).concat(S.guest&&gGet('q
 var TOPICS=[['👨‍👩‍👧','家庭','爸爸 媽媽 哥哥 姊姊 弟弟 妹妹 爺爺 奶奶 寶寶 家人 叔叔 阿姨 兒子 女兒'],['🍜','食物','飯 麵 麵包 餃子 包子 蛋 蛋糕 漢堡 湯 冰淇淋 炒飯 牛肉麵 三明治 餅乾 粥'],['🍎','水果','蘋果 香蕉 西瓜 葡萄 橘子 芒果 梨 桃子 櫻桃 草莓 鳳梨 檸檬 奇異果'],
  ['🧋','飲料','水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿'],['🐼','動物','狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓 大象 長頸鹿 鴨子 青蛙 烏龜'],['🐲','12生肖','老鼠 牛 老虎 兔子 龍 蛇 馬 羊 猴子 雞 狗 豬'],/* TOPICS6_V1849 Quinn：「6個主題，我都要」——詞都從華語八千詞挑 */['🌦️','天氣和季節','晴天 下雨 下雪 颱風 太陽 雲 風 傘 春天 夏天 秋天 冬天'],['🔢','數字','零 一 二 三 四 五 六 七 八 九 十 百'],['⏰','時間','早上 中午 下午 晚上 昨天 今天 明天 現在 年 星期 小時 分鐘'],['🏫','地方','學校 醫院 餐廳 圖書館 銀行 郵局 公園 商店 飯店 車站 飛機場 超級市場'],['🏃','動作','吃 看 聽 說 寫 喝 跑 睡覺 洗澡 唱歌 游泳 跳'],['😊','心情','高興 累 舒服 緊張 難過 生氣 擔心 無聊 害怕 驚訝'],['🎨','顏色','紅色 藍色 黃色 綠色 白色 黑色 灰色 橘色 紫色 粉紅色 咖啡色'],
  ['👂','身體','頭 眼睛 耳朵 鼻 嘴巴 臉 頭髮 手 腳 肚子 牙齒'],['👕','衣服','衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡'],['🎒','學校和文具','書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦'],['🚌','交通','汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車']];
-/* TPADD_V1930 Quinn：「家人、食物、顏色的補充生詞。請你幫我補上去」「這些生詞新增請直接新增到正式網頁」——不在華語八千詞的詞，拼音照教育部辭典 */
+/* TPADD_V1930 Quinn：「家人、食物、顏色的補充生詞。請你幫我補上去」——不在華語八千詞的詞，拼音照教育部辭典 */
 var TXPY={'阿姨':'āyí','女兒':"nǚ'ér",'炒飯':'chǎofàn','牛肉麵':'niúròumiàn','橘色':'júsè','紫色':'zǐsè','粉紅色':'fěnhóngsè','咖啡色':'kāfēisè','草莓':'cǎoméi','鳳梨':'fènglí','檸檬':'níngméng','奇異果':'qíyìguǒ','大象':'dàxiàng','長頸鹿':'chángjǐnglù','鴨子':'yāzi'};
 var TOPIC_CACHE={};
 /* TOPICIMG_V1817 Quinn 給的主題圖片：topics/<前綴>_<順序>.webp，順序照 TOPICS 裡的詞 */
@@ -581,7 +591,57 @@ function topicItems(name){if(name===TLIST)return teacherItems();if(name===MIX){i
   for(var j=0;j<LVS.length;j++)levelItems(j).forEach(function(it){if(!(it.h in map))map[it.h]=it});
   var pf=TIMG[name];return TOPIC_CACHE[name]=textMerge(name,t[2].split(' ').map(function(h,i){var it=map[h]||(TXPY[h]&&makeItem(h+' '+TXPY[h]));if(!it)return null;if(TFULL[h])it=tFull(it);if(Array.isArray(pf))return pf[i]?Object.assign({},it,{img:'topics/'+pf[i]+'.webp'}):it;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean))}
 /* SHOW_V1815 老師可以設定學生首頁出現哪幾塊（pstudents.show），沒設定就全部 */
-function hmShow(){return hmShow2()}
+/* KIDHOME_V1925 Quinn 選「小朋友版首頁、老師指定本週主題、點名字進來」——國小班（tclasses.kidmode，臺北美國學校預設打開）：首頁只留主題圖卡，老師指定本週主題就直接打開那個主題 */
+(function(){var st=document.createElement('style');st.textContent='.tq-wk{flex:none;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:#C0601F}';document.head.appendChild(st)})();
+function kidCls(){var cs=(S.prof&&S.prof.classes||[]).slice();if(S.guest){var g=gGet('qna_gcls');if(g&&cs.indexOf(g)<0)cs.push(g)}for(var i=0;i<cs.length;i++){var x=S.cls&&S.cls[cs[i]];if(x&&!x.gone&&(x.kidmode===true||(cs[i]==='TELRUG'&&x.kidmode!==false)))return x}return null}
+/* KIDUI_V1938 Quinn：「國小班……字體大一點，按鈕跟成人的不一樣……他們通常會使用 IPAD」「可以。我想要這樣」——國小生模式的班級：大圖卡、大按鈕；主題頁只留「今天的遊戲」和詞卡；頂端只留回主題和名字 */
+var KID_M={choose:['🔤','選拼音'],tone:['🎵','聲調'],type:['⌨️','打拼音'],listen:['🎧','聽一聽'],pic:['🖼️','看圖選詞'],flip:['🃏','圖片翻牌']};
+function hmKid(zy){var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS,WT=weekTopic();
+  if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}
+  var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
+  if(!t)return '<div class="kd-h"><h3>'+(TL!==TOPICS?'📌 今天的主題':'選一個主題')+'</h3><button type="button" class="kd-stk" data-stkbook>★ '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+'</button></div><div class="kd-tp">'
+    +TL.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk">★</span>':'')+(f?'<img src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b></button>'}).join('')+'</div>';
+  var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]);
+  var M=['choose','tone','type','listen'].concat(pic?['pic','flip']:[]).filter(gameOk);
+  var G=KG.filter(function(x){return gameOk(x[0])&&(x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(t[1])>=0))});
+  /* KIDSTEP_V1939 Quinn：「希望是讓他們一步一步地來，不要太多選擇給他們去選」——主題頁變成一步一步：先聽詞，再照順序玩老師勾的遊戲，畫面上只有一個大按鈕 */
+  var ST=[{ic:'👂',lb:'聽一聽'}].concat(M.map(function(m){return {ic:KID_M[m][0],lb:m==='choose'&&zy?'選注音':m==='type'&&zy?'打注音':KID_M[m][1],at:m==='flip'?'id="tp-flip"':'data-tmode="'+m+'"'}}),G.map(function(x){return {ic:x[1],lb:x[2],at:'data-kg="'+x[0]+'"'}}));
+  var cur=kStep(t[1]);if(cur>ST.length)cur=ST.length;
+  var path='<div class="ks-path">'+ST.map(function(x,k){return (k?'<span class="ks-ln'+(k<=cur?' on':'')+'"></span>':'')+'<span class="ks-dot'+(k<cur?' done':k===cur?' now':'')+'">'+(k<cur?'✓':x.ic)+'</span>'}).join('')+'</div>';
+  var top='<div class="kd-top">'+(WT&&TL.length===1?'':'<button type="button" class="kd-back" id="tp-back">← 回主題</button>')+'<h2>'+t[1]+'</h2></div>'+path;
+  if(cur>=ST.length)return top+'<div class="ks-card ks-end"><i>🎉</i><b>全部完成了！</b><button type="button" class="ks-go" data-kreset="'+esc(t[1])+'">再玩一次 ↻</button></div>';
+  var x=ST[cur];
+  if(cur===0)return top+'<div class="ks-card"><b class="ks-n">第 1 步</b><h3>👂 聽一聽</h3><p class="ks-tip">點圖片，聽聽看怎麼說</p></div>'
+   +'<div class="kd-ws">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+'</div>'}).join('')+'</div>'
+   +'<div class="ks-next"><button type="button" class="ks-go" data-kset="1" data-ktp="'+esc(t[1])+'">'+(ST.length>1?'下一步 →':'完成 ✓')+'</button></div>';
+  return top+'<div class="ks-card"><b class="ks-n">第 '+(cur+1)+' 步</b><i>'+x.ic+'</i><h3>'+x.lb+'</h3><button type="button" class="ks-go" '+x.at+' data-kset="'+(cur+1)+'" data-ktp="'+esc(t[1])+'">開始 ▶</button></div>'}
+function kStep(tp){try{return +(localStorage.getItem('qna_kstep_'+tp)||0)||0}catch(e){return 0}}
+function kStepSet(tp,n){try{localStorage.setItem('qna_kstep_'+tp,String(n))}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kset],[data-kreset]');if(!b)return;
+  if(b.hasAttribute('data-kreset')){kStepSet(b.getAttribute('data-kreset'),0);home();return}
+  kStepSet(b.getAttribute('data-ktp'),+b.getAttribute('data-kset'));if(!b.hasAttribute('data-tmode')&&!b.hasAttribute('data-kg')&&b.id!=='tp-flip'){home();try{window.scrollTo(0,0)}catch(e){}}},true);
+(function(){var st=document.createElement('style');st.textContent='.ks-path{display:flex;align-items:center;justify-content:center;margin:4px 0 18px;flex-wrap:wrap;row-gap:8px}.ks-dot{width:54px;height:54px;border-radius:50%;background:#EEF2F8;display:grid;place-items:center;font-size:26px;flex:none;opacity:.55}.ks-dot.done{background:#2E8B57;color:#fff;opacity:1;font-weight:700}.ks-dot.now{background:#FFE7B8;opacity:1;box-shadow:0 0 0 5px #F2B33D;transform:scale(1.12)}.ks-ln{width:28px;height:6px;border-radius:3px;background:#E4EAF3}.ks-ln.on{background:#2E8B57}'
+ +'.ks-card{background:linear-gradient(135deg,#FFF4DD,#FDE3E8);border-radius:30px;padding:26px 20px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;text-align:center}.ks-card i{font-style:normal;font-size:110px;line-height:1.1}.ks-card h3{margin:0;font-size:40px}.ks-n{background:#fff;color:#C0601F;border-radius:999px;padding:6px 18px;font-size:22px}.ks-tip{margin:0;font-size:22px;color:#6B5A4A}'
+ +'.ks-go{border:0;background:#E8833A;color:#fff;border-radius:999px;padding:18px 54px;font:inherit;font-size:32px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #C0601F;margin-top:8px;-webkit-tap-highlight-color:transparent}.ks-go:active{transform:translateY(4px);box-shadow:0 2px 0 #C0601F}.ks-next{display:flex;justify-content:center;margin:22px 0 6px}.ks-end b{font-size:40px}'
+ +'@media(max-width:600px){.ks-dot{width:42px;height:42px;font-size:20px}.ks-ln{width:14px}.ks-card i{font-size:80px}.ks-card h3{font-size:30px}.ks-go{font-size:26px;padding:14px 40px}}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent=
+ 'body.kid .lg-sw,body.kid .home2:not(#out),body.kid .hm-ft,body.kid .ver,body.kid .hm-pk{display:none!important}body.kid #out span{display:none}'
++'body.kid .hm-pn{height:auto!important;overflow:visible!important;padding:22px!important;border-radius:28px}'
++'.kd-h{display:flex;align-items:center;gap:12px;margin:6px 4px 14px}.kd-h h3{margin:0;font-size:30px;line-height:1.3}.kd-stk{margin-left:auto;border:0;background:#FFF3C4;color:#B7791F;border-radius:999px;padding:10px 20px;font:inherit;font-size:22px;font-weight:700;cursor:pointer}'
++'.kd-tp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.kd-tp button{position:relative;border:0;border-radius:28px;background:var(--tb,#FFF4DD);padding:18px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-family:inherit;color:var(--ink);min-height:200px;box-shadow:0 4px 0 rgba(0,0,0,.06);-webkit-tap-highlight-color:transparent}.kd-tp button:active{transform:scale(.97)}'
++'.kd-tp img{width:130px;height:130px;object-fit:contain;mix-blend-mode:multiply}.kd-tp i{font-style:normal;font-size:84px;line-height:130px}.kd-tp b{font-size:30px}.kd-tp .stk{position:absolute;top:10px;right:14px;color:#F2B33D;font-size:28px}'
++'.kd-top{display:flex;align-items:center;gap:16px;margin-bottom:12px}.kd-top h2{margin:0;font-size:40px}.kd-back{border:0;background:#1E4C86;color:#fff;border-radius:999px;padding:14px 26px;font:inherit;font-size:24px;font-weight:700;cursor:pointer;min-height:60px}'
++'.kd-gs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}.kd-g{border:0;border-radius:26px;background:var(--kc);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.07);-webkit-tap-highlight-color:transparent}.kd-g:active{transform:scale(.96)}.kd-g i{font-style:normal;font-size:56px;line-height:1}.kd-g b{font-size:24px;white-space:nowrap}'
++'.kd-ws{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.kd-ws .tq-w{border-radius:22px;padding:14px 8px;min-height:190px}.kd-ws .tq-w img{width:110px;height:110px}.kd-ws .tq-w b,.kd-ws .zs-tp{font-size:30px!important}.kd-ws .pz-py{font-size:20px!important}'
++'@media(max-width:900px){.kd-gs{grid-template-columns:repeat(3,1fr)}.kd-ws{grid-template-columns:repeat(3,1fr)}}'
++'@media(max-width:600px){.kd-tp,.kd-gs,.kd-ws{grid-template-columns:repeat(2,1fr);gap:12px}.kd-h h3{font-size:24px}.kd-tp b,.kd-g b{font-size:22px}.kd-g{min-height:120px}.kd-g i{font-size:44px}.kd-top h2{font-size:30px}.kd-back{font-size:20px;padding:10px 18px;min-height:50px}}'
++'@media(min-width:1100px){.kd-tp{grid-template-columns:repeat(4,1fr)}}'+'body.kid .hw-box{padding:20px 22px;border-radius:26px}body.kid .hw-h b{font-size:26px}body.kid .hw-r{padding:14px 6px}body.kid .hw-r i{width:56px;height:56px;font-size:26px;border-radius:16px}body.kid .hw-r b{font-size:24px}body.kid .hw-r em{font-size:20px;padding:12px 24px}';document.head.appendChild(st)})();
+/* TODAYPLAN_V1935 Quinn：「老師可以選擇今天要教他們哪些主題……然後提供對應的遊戲」——tclasses.today_topics（今天的主題，可以選幾個）、today_games（要出現的練習和遊戲，空的＝全部） */
+(function(){var st=document.createElement('style');st.textContent='@media(max-width:560px){.tq-top{flex-wrap:wrap}.tq-top .tq-back,.tq-top .tq-wk{flex-basis:100%;align-self:flex-start;width:max-content;max-width:100%}.tq-top .tq-tt{flex:1;min-width:0}}';document.head.appendChild(st)})();
+function kidPlan(){var x=kidCls();if(!x)return null;var tps=Array.isArray(x.today_topics)?x.today_topics.slice():(x.week_topic?[x.week_topic]:[]);tps=tps.filter(function(w){return TOPICS.some(function(t){return t[1]===w})});return {tps:tps,gs:Array.isArray(x.today_games)&&x.today_games.length?x.today_games:null}}
+function weekTopic(){var p=kidPlan();return p&&p.tps.length===1?p.tps[0]:''}
+function gameOk(g){var p=kidPlan();return !p||!p.gs||p.gs.indexOf(g)>=0}
+function hmShow(){var a=hmShow2();if(kidCls())return ['topic'];return a}
 function hmShow0(){var a=['course','topic','self','class','pyref'],sh=S.prof&&S.prof.show;if(Array.isArray(sh)&&sh.length)return a.filter(function(k){return sh.indexOf(k)>=0});
   /* LSHOW_V1827 加入的班級裡，老師有設定「學生首頁顯示」的，照老師的設定（幾個班就合起來），老師的班級一定顯示 */
   var u=null;(S.prof.classes||[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&Array.isArray(x.learn_show)){u=u||{class:1};x.learn_show.forEach(function(k){u[k]=1})}});
@@ -642,24 +702,24 @@ function pyzy(it){var py=(it.syls||[]).map(function(x){return markSyl(x.base,x.t
 function kidsOn(){return true;/* KIDSALL_V1894 Quinn：「那些國小遊戲我想新增這邊」——每個主題頁都直接有國小遊戲，不用老師打開 */var p=S.prof||{};if(Array.isArray(p.show)&&p.show.indexOf('kids')>=0)return true;var cs=(PV&&PV.pc)?[PV.pc]:(p.classes||[]);
   return cs.some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('kids')>=0})}
 var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖片配對'],['wmole','🐹','詞語打地鼠'],['mole','🔨','聲調打地鼠']];/*MOLE_V1899 Quinn：「打地鼠呢？」*/
-function kidsRow(tp,pic){/*FEEDONLY_V1897*/var g=KG.filter(function(x){return (x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(tp)>=0))});
+function kidsRow(tp,pic){/*FEEDONLY_V1897*/var g=KG.filter(function(x){return gameOk(x[0])&&(x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(tp)>=0))});
   var KC={kfish:['#E3F2FD','#1565C0'],kbub:['#E0F7FA','#00838F'],kfeed:['#FFF3E0','#E65100'],kfrog:['#E8F5E9','#2E7D32'],kflip:['#FCE4EC','#AD1457'],wmole:['#EFEBE9','#6D4C41'],mole:['#FFF8E1','#F57F17']};
-  return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="tq-modes kg-modes" style="grid-template-columns:repeat(3,1fr)">'+g.map(function(x){var c=KC[x[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" data-kg="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b></span></button>'}).join('')+'</div>'}
+  if(!g.length)return '';return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="tq-modes kg-modes" style="grid-template-columns:repeat(3,1fr)">'+g.map(function(x){var c=KC[x[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" data-kg="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b></span></button>'}).join('')+'</div>'}
 function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   var items=its.map(function(it){if(VCACHE[it.h])voices[it.h]=VCACHE[it.h];if(it.img)imgs[it.h]=it.img;var m=(TEN_T[tp]&&TEN_T[tp][it.h])||TEN[it.h]||'';return it.h+' '+it.syls.map(function(x){return markSyl(x.base,x.tone)}).join('')+(m?' ＝ '+m:'')});
-  var K={nosave:!gCan(),g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
+  var K={ruby:(function(){var x=kidCls();if(x)return x.ruby;var m=rbMode();return m||''})(),nosave:!gCan(),g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
   try{localStorage.setItem('qna_kself',JSON.stringify(K));sessionStorage.setItem('qna_kret',tp)}catch(e){return toast('這台裝置不能開遊戲')}
   location.href='cgame.html?self=1&g='+encodeURIComponent(g)}
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
-function hmTopic(zy){try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
-  if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習・全部答對拿貼紙</small><button type="button" class="stk-n" data-stkbook>★ 我的貼紙 '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+' 張 →</button></div><div class="hm-tp">'
-    +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+'</small></button>'}).join('')+'</div>';
+function hmTopic(zy){if(kidCls())return hmKid(zy);var WT=weekTopic();if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS;
+  if(!t)return '<div class="hm-ph"><h3>'+(TL!==TOPICS?'📌 今天的主題':'主題生詞')+'</h3><small>選一個主題來練習・全部答對拿貼紙</small><button type="button" class="stk-n" data-stkbook>★ 我的貼紙 '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+' 張 →</button></div><div class="hm-tp">'
+    +TL.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+'</small></button>'}).join('')+'</div>';
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]),ims=its.filter(function(it){return it.img});
   var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來']];
-  M.push(['listen','🎧','聽力練習','聽聲音選詞']);if(pic)M.push(['pic','🖼','看圖選詞','看圖選詞語'],['flip','🃏','圖片翻牌','圖和詞配對']);
+  M.push(['listen','🎧','聽力練習','聽聲音選詞']);if(pic)M.push(['pic','🖼','看圖選詞','看圖選詞語'],['flip','🃏','圖片翻牌','圖和詞配對']);M=M.filter(function(m){return gameOk(m[0])});
   var col=ims.length?[0,Math.floor(ims.length/2),ims.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(n,i){return '<img src="'+ims[n].img+'" alt="" class="c'+i+'">'}).join(''):'<i>'+t[0]+'</i>';
-  return '<div class="tq-top"><button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button><div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+'</div></div><div class="tq-col">'+col+'</div></div>'
-   +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>'
+  return '<div class="tq-top">'+(WT&&S.topic===WT?'<span class="tq-wk">📌 今天的主題</span>':'<button type="button" class="tp-back tq-back" id="tp-back">'+(TL!==TOPICS?'← 今天的主題':'← 全部主題')+'</button>')+'<div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+'</div></div><div class="tq-col">'+col+'</div></div>'
+   +(M.length?'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>':'')
    +(kidsOn()?kidsRow(t[1],pic):'')+'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws" style="grid-template-columns:repeat('+Math.min(8,Math.max(4,Math.ceil(its.length/2)))+',1fr)">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+tqMean(t[1],it.h)+'</div>'}).join('')+'</div>'}
 /* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
 var CLS_C=[['#1E4C86','#3D6FB0'],['#2E7D4F','#4FA872'],['#B36B00','#D99A2B'],['#5B46A8','#8370CF'],['#1F7A84','#3EA5AF']];
@@ -753,7 +813,7 @@ var PRQ_BANK=[
  ['兒化','「花兒」的拼音怎麼寫？',['huār','huāer'],0,'兒化在音節後面直接加 r。'],
  ['大寫','人名「王小明」怎麼寫？',['Wáng Xiǎomíng','Wángxiǎomíng','wáng xiǎomíng'],0,'姓和名分開寫，第一個字母都大寫。'],
  ['大寫','地名「臺北」怎麼寫？',['Táiběi','Tái Běi','táiběi'],0,'地名連寫，第一個字母大寫。'],
- ['連寫','「我喜歡喝茶。」怎麼寫？',['Wǒ xǐhuan hē chá.','wǒ xǐ huan hē chá.'],0,'以詞為單位連寫，詞和詞之間空一格；句子第一個字母大寫。'],
+ ['連寫','「我喜歡喝茶。」怎麼寫？',['Wǒ xǐhuān hē chá.','wǒ xǐ huān hē chá.'],0,'以詞為單位連寫，詞和詞之間空一格；句子第一個字母大寫。'],
  ['空韻','「是」的拼音怎麼寫？',['shì','shìh'],0,'zhi、chi、shi、ri、zi、ci、si 的 i 不念 i，但拼音就寫 i；注音只寫聲母 ㄕˋ。']
 ];
 var PRQ_TRICK=['zhī','chī','shí','rì','zì','cí','sì','yú','jù','qù','xū','yuán','yún','yuè','xué','ér','wén','wēng','zhōng','yǒu','liù','guì','lùn','xióng','yòng','nǚ','lǜ','yīn','yīng','wǒ','yě','duō','gěi','xiè','huā','kuài','jiǔ','qún','juǎn','cóng','sēn','shēng','zhuāng','chuán','rè','zǒu','cài','suì','niú','lüè'];
@@ -766,7 +826,7 @@ function prqZyOpts(sy){var ok=prqValid(),seen={},out=[];var add=function(b,t){va
 function prqRuleQs(n){return shuffle(PRQ_BANK).slice(0,n).map(function(x){var o=x[2].map(function(v,i){return {v:v,ok:i===x[3]}});o=shuffle(o);return {tag:x[0],q:x[1],o:o.map(function(y){return y.v}),a:o.findIndex(function(y){return y.ok}),why:x[4],py:1}})}
 function prqZyQs(n){return shuffle(PRQ_TRICK).slice(0,n).map(function(p,i){var sy=prqSyl(p);if(!sy||!window.ZY)return null;var os=shuffle(prqZyOpts(sy));var a=os.findIndex(function(y){return y.b===sy.base&&y.t===sy.tone});
     var zy=function(y){return ZY.syl(y.b,y.t)},py=function(y){return markSyl(y.b,y.t)};
-    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),showZ:1,o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),oZ:1,a:a,why:py(sy)+' ＝ '+zy(sy)}}).filter(Boolean)}
+    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),showZ:1,o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),whyH:zyV(zy(sy))+' ＝ '+esc(py(sy)),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),oZ:1,a:a,why:py(sy)+' ＝ '+zy(sy),whyH:esc(py(sy))+' ＝ '+zyV(zy(sy))}}).filter(Boolean)}
 /* EXAM_V1912 Quinn 選「3 沛珊的模擬考」——規則 20 題＋拼音注音 10 題，限時 15 分鐘，作答時不給答案，交卷後才看分數和錯題說明 */
 var PRQ_EXAM_N=[20,10],PRQ_EXAM_MIN=15,prqTick=0;
 function prqNew(k){var qs=k==='quiz'?prqRuleQs(10):k==='zyq'?prqZyQs(10):shuffle(prqRuleQs(PRQ_EXAM_N[0]).concat(prqZyQs(PRQ_EXAM_N[1])));
@@ -778,7 +838,7 @@ function prqExamHtml(R){
   if(!R.started)return '<div class="prq-end"><b style="font-size:26px">📝 拼音模擬考</b><p>規則 '+PRQ_EXAM_N[0]+' 題＋拼音注音 '+PRQ_EXAM_N[1]+' 題，一共 '+R.qs.length+' 題・限時 '+PRQ_EXAM_MIN+' 分鐘<br>作答時不會告訴你對錯，交卷後才看分數和每題說明。</p><button type="button" class="btn pri" data-prq="start">開始考試</button></div>';
   if(R.i>=R.qs.length){var wr=R.qs.map(function(q,i){return [q,R.ans[i]]}).filter(function(x){return x[1]!==x[0].a}),pct=Math.round(R.ok/R.qs.length*100);
     return '<div class="prq-end prq-rep"><b>'+R.ok+' / '+R.qs.length+'</b><p>'+pct+' 分・用了 '+prqMMSS(R.used||0)+'</p>'
-     +(wr.length?'<div class="prq-wl"><p class="hm-sub">錯的題目（'+wr.length+'）</p>'+wr.map(function(x){var q=x[0],an=x[1];return '<div><span class="prq-tag">'+esc(q.tag)+'</span><b>'+esc(q.q)+'</b>'+(q.show?' <span class="zhk">'+esc(q.show)+'</span>':'')+'<p class="zhk">你選：'+(an==null?'沒作答':esc(q.o[an]))+'・正確：<b>'+esc(q.o[q.a])+'</b></p><small class="zhk">'+esc(q.why)+'</small></div>'}).join('')+'</div>':'<p>全部答對！</p>')
+     +(wr.length?'<div class="prq-wl"><p class="hm-sub">錯的題目（'+wr.length+'）</p>'+wr.map(function(x){var q=x[0],an=x[1];return '<div><span class="prq-tag">'+esc(q.tag)+'</span><b>'+esc(q.q)+'</b>'+(q.show?' <span class="zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</span>':'')+'<p class="zhk">你選：'+(an==null?'沒作答':(q.oZ?zyV(q.o[an]):esc(q.o[an])))+'・正確：<b>'+(q.oZ?zyV(q.o[q.a]):esc(q.o[q.a]))+'</b></p><small class="zhk">'+(q.whyH||esc(q.why))+'</small></div>'}).join('')+'</div>':'<p>全部答對！</p>')
      +'<button type="button" class="btn pri" data-prq="again">再考一次</button></div>'}
   var q=R.qs[R.i],left=prqLeft(R);
   return '<div class="prq"><div class="prq-top"><span class="prq-tag">模擬考</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・剩 <b id="prq-tm">'+prqMMSS(left)+'</b></span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</div>':'')
@@ -789,7 +849,7 @@ function prqHtml(k){if(!S.prq||S.prq.k!==k)prqNew(k);var R=S.prq;if(R.exam)retur
   var q=R.qs[R.i],done=R.pick>=0;
   return '<div class="prq"><div class="prq-top"><span class="prq-tag">'+esc(q.tag)+'</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・答對 '+R.ok+'</span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</div>':'')
    +'<div class="prq-o">'+q.o.map(function(v,i){return '<button type="button" data-prq="'+i+'" class="zhk'+(done?(i===q.a?' ok':i===R.pick?' no':''):'')+'"'+(done?' disabled':'')+'>'+(q.oZ?zyV(v):esc(v))+'</button>'}).join('')+'</div>'
-   +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><div><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+esc(q.why)+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button></div>':'')+'</div>'}
+   +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><div><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+(q.whyH||esc(q.why))+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button></div>':'')+'</div>'}
 /* PRQFIX_V1910 Quinn：「我不喜歡一直捲動，有沒有辦法讓它固定，不要動來動去」——換題時畫面不跳回最上面；選項兩個一排，一頁看得完 */
 function prqRe(){var sc=[],e=document.querySelector('.prq,.prq-end');while(e&&e!==document.body){if(e.scrollHeight>e.clientHeight+2)sc.push([e.className,e.scrollTop]);e=e.parentElement}var wy=window.scrollY;
   Promise.resolve(home()).then(function(){var x=document.querySelector('.prq,.prq-end');while(x&&x!==document.body){var m=sc.filter(function(k){return k[0]===x.className})[0];if(m)x.scrollTop=m[1];x=x.parentElement}window.scrollTo(0,wy);var q=document.querySelector('.prq,.prq-end');if(q){var r=q.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)q.scrollIntoView({block:'nearest'})}})}
@@ -904,10 +964,10 @@ function ftBind(){var em=String(window.TEACHER_EMAIL||'').trim();
     $('ft-go').onclick=async function(){var t=$('ft-msg').value.trim();if(!t){$('ft-m').textContent='請寫一下問題';return}this.disabled=true;
       try{await db.collection('feedback').add({kind:'bug',msg:t.slice(0,2000),name:String((S.prof&&S.prof.name)||'').slice(0,60),email:String((S.user&&S.user.email)||'').slice(0,100),page:(location.pathname+location.search).slice(0,200),at:new Date().toISOString(),ua:String(navigator.userAgent||'').slice(0,200)});c();toast('已送出，謝謝你！')}
       catch(e){this.disabled=false;$('ft-m').textContent='送不出去，請改用「寫信給老師」'}}}}
-async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
+async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();try{document.body.classList.toggle('kid',!!kidCls())}catch(e){}var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
   var tab=S.tab=hmTab();var nd=Object.keys(p.lessons||{}).length;
   var h=''/* HDME_V1850 Quinn：「姓名那些我是希望放在這邊的」——名字移到最上面那一條 */
-   +hmToday(st)+hmHw()
+   +(kidCls()?'':hmToday(st))+hmMailTip()+hmHw()
    +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk pk'+hmShow().length+'" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
    +'<button type="button" data-tab="topic"'+(tab==='topic'?' class="on"':'')+'><em>新</em><i>🍎</i><b>主題生詞</b><small>家庭、食物、動物…</small></button>'
@@ -934,6 +994,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   document.querySelectorAll('[data-src]').forEach(function(b){b.onclick=function(){S.src='t';home()}});
   ['sf-lv','sf-tp'].forEach(function(id){var e=$(id);if(e)e.onchange=function(){var v=this.value;if(!v)return;if(v==='t'){S.src='t'}else if(v.indexOf('lv:')===0){var j=+v.slice(3);if(!lvOpen(j)){home();return askOpen(j)}S.lv=j;S.src=''}else S.src=v;home()}});
   document.querySelectorAll('[data-stp]').forEach(function(b){b.onclick=function(){S.src='tp:'+b.dataset.stp;home()}});document.querySelectorAll('[data-sfpick]').forEach(function(b){b.onclick=sfOpen});
+  document.querySelectorAll('[data-mailtip]').forEach(function(b){b.onclick=function(){profOpen();setTimeout(function(){var e=document.getElementById('pf-em');if(e)e.click()},50)}});
   document.querySelectorAll('[data-sfxback]').forEach(function(b){b.onclick=function(){S.sfx=0;S.prq=null;clearInterval(prqTick);home()}});
   document.querySelectorAll('button.gm[data-mode]').forEach(function(b){b.onclick=function(){if(b.dataset.mode==='exam'){S.sfx=1;S.prq=null;home();return}if(S.src==='t')startRun(b.dataset.mode,null,null,TLIST);else if(S.src&&S.src.indexOf('tp:')===0)startRun(b.dataset.mode,null,null,S.src.slice(3));else startRun(b.dataset.mode,S.lv)}});}
 async function joinClass(){var c=$('jc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return toast('請輸入代碼');
@@ -1107,10 +1168,11 @@ function quiz(){qPreload(S.run);var r=S.run,q=r.qs[r.i],it=q.it,n=r.qs.length,la
       var good,shown;
       if(zy){var res=ZY.check(zk.keys(),it.syls);if(!res)return toast('請先打注音');good=res.ok;r.ans[r.i]={v:zk.text(),ok:good};zk.lock(true)}
       else{var v=$('tin').value.trim();if(!v)return toast('請先打拼音');var A=parsePinyin(v);
-        good=A.length===it.syls.length&&A.every(function(a,j){var s=it.syls[j];return a.base===s.base&&(a.tone===s.tone||a.tone===s.alt)});r.ans[r.i]={v:v,ok:good};$('tin').disabled=true}
-      checked=true;$('tres').className='msg'+(good?' ok':'');$('tres').innerHTML=good?'✓ 答對了':'✗ 正確答案：'+esc(sylAnswer(it));
+        good=A.length===it.syls.length&&A.every(function(a,j){var s=it.syls[j];return (a.base===s.base&&(a.tone===s.tone||a.tone===s.alt))||(s.altb&&a.base===s.altb&&a.tone===s.altt)});r.ans[r.i]={v:v,ok:good};$('tin').disabled=true}
+      checked=true;$('tres').className='msg'+(good?' ok':'');$('tres').innerHTML=(good?'✓ 答對了':'✗ 正確答案：'+esc(sylAnswer(it)))+altNote(it);
       $('chk').textContent=last?'看成績':'下一題 →';$('quit').textContent='結束'}}}
-function altAnswer(it){if(!it.syls.some(function(s){return s.alt!=null}))return null;return showSyls(it.syls.map(function(s){return {base:s.base,tone:s.alt!=null?s.alt:s.tone}}))}
+function altNote(it){if(!it.syls.some(function(x){return x.altb}))return '';var zy=function(ss){return window.ZY?ss.map(function(x){return ZY.syl(x.base,x.tone)}).join(' '):''};var B=it.syls.map(function(x){return x.altb?{base:x.altb,tone:x.altt}:x});return '<br><small>兩種讀法都對：'+esc(sylAnswer(it))+'（'+zy(it.syls)+'）／'+esc(showSyls(B))+'（'+zy(B)+'）</small>'}
+function altAnswer(it){if(!it.syls.some(function(s){return s.alt!=null||s.altb}))return null;return showSyls(it.syls.map(function(s){return s.altb?{base:s.altb,tone:s.altt}:{base:s.base,tone:s.alt!=null?s.alt:s.tone}}))}
 function isRight(q,a,mode){if(a==null)return false;if(mode==='pic'||mode==='listen')return a===q.it.h;if(mode==='choose')return a===sylAnswer(q.it)||a===altAnswer(q.it);if(mode==='tone'){var s=q.it.syls[q.k];return a===s.tone||a===s.alt}return !!a.ok}
 async function finish(){var r=S.run,mode=r.mode,dur=Math.round((Date.now()-r.t0)/1000),zy=isZY();
   var qs=r.qs.filter(function(q,j){return r.ans[j]!=null}),ok=0,wrong=[],right=[];
@@ -1158,7 +1220,8 @@ try{document.body.classList.add('lg-'+(localStorage.getItem('qna_ui_lang')||'zh'
    要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
 function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
   var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;/*RBDEF_V1906 Quinn：「預設是兩個一起出現」*/if(c.ruby===undefined||c.ruby===null)return 'pz';if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
-var RB_SEL='.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.td-t b,.td-t small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
+var RB_SEL='.ks-card h3,.ks-tip,.ks-end b,.kd-h h3,.kd-tp b,.kd-g b,.kd-top h2,.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
+/* RBTD_V1934 Quinn：「太亂了吧?」——上面「今天的目標」小卡不標讀音（字太小、擠在一起） */
 var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
 var rbLoading=0;
 function rbSyl(p){var m=/^([a-zü]+)([1-5])$/.exec(p||'');return m?{base:m[1],tone:+m[2]}:null}
@@ -1172,7 +1235,7 @@ function rbChar(c,p,md){var s=rbSyl(p);if(!s)return esc(c);
 function rbNode(n,md){var t=n.nodeValue;if(!/[㐀-鿿]/.test(t))return;var h=t.split(/([㐀-鿿]+)/).map(function(x,i){return i%2?rbRun(x).map(function(a){return rbChar(a[0],a[1],md)}).join(''):(md==='pz'&&x.trim()?'<rb-p class="rbpz"><rb-y><rb-s>&nbsp;</rb-s></rb-y><rb-c class="rbz">'+esc(x)+'</rb-c></rb-p>':esc(x))}).join('');
   var sp=document.createElement('rb-w');sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
 function rbApply(){var md=rbMode();document.body.classList.toggle('rb-on',!!md);document.body.classList.toggle('rb-zy',md==='zy');if(!md)return;
-  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1905';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
+  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1930';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
   document.querySelectorAll(RB_SEL).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;
     while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest('rb-w')||p.closest(RB_NO))continue;ns.push(n)}ns.forEach(function(x){rbNode(x,md)})})}
 var rbT=0;function rbSched(){if(rbT)return;rbT=requestAnimationFrame(function(){rbT=0;try{rbApply()}catch(e){}})}
