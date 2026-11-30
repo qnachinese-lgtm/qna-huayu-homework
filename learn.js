@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1905';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1906';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -1024,7 +1024,7 @@ try{document.body.classList.add('lg-'+(localStorage.getItem('qna_ui_lang')||'zh'
    班級設定 tclasses.ruby：''＝不標、'py'＝拼音、'zy'＝注音。學生在任何一個班打開了，題目說明、按鈕、標題的中文字就標讀音（只在介面語言是中文時）。
    要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
 function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
-  var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
+  var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;/*RBDEF_V1906 Quinn：「預設是兩個一起出現」*/if(c.ruby===undefined||c.ruby===null)return 'pz';if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
 var RB_SEL='.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.td-t b,.td-t small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
 var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
 var rbLoading=0;
