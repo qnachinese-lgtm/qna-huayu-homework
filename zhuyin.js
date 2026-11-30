@@ -8,7 +8,7 @@
    '@font-face{font-family:"ZYKai";src:local("BiauKai"),local("DFKai-SB"),local("標楷體"),local("BiauKaiTC"),local("TW-Kai"),local("Kaiti TC"),local("STKaiti");unicode-range:U+3100-312F,U+31A0-31BF,U+02C7,U+02C9-02CB,U+02D9}'
    +'.zykb button,.zyout,.sg-zy,.zy,.zyk,.pr-gi em,.pr-tb em,.pr-tone em{font-family:"ZYKai","LXGW WenKai TC","BiauKai","DFKai-SB",serif!important}';
   document.head.appendChild(st);
-  var pre=function(){var b=document.body;if(!b)return;var f=getComputedStyle(b).fontFamily||'serif';if(f.indexOf('ZYKai')<0)b.style.fontFamily='"ZYKai","LXGW WenKai TC",'+f;};
+  var pre=function(){var b=document.body;if(!b)return;var f=getComputedStyle(b).fontFamily||'serif';if(f.indexOf('ZYKai')<0)b.style.fontFamily='"ZYKai",'+f;};
   if(document.body)pre();else document.addEventListener('DOMContentLoaded',pre);}catch(e){}})();
 (function(){
 'use strict';
