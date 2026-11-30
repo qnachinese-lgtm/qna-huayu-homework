@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1943';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1944';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -598,7 +598,16 @@ function kidCls(){var cs=(S.prof&&S.prof.classes||[]).slice();if(S.guest){var g=
 var KID_M={choose:['🔤','選拼音'],tone:['🎵','聲調'],type:['⌨️','打拼音'],listen:['🎧','聽一聽'],pic:['🖼️','看圖選詞'],flip:['🃏','圖片翻牌']};
 /* ENEX_V1941 Quinn：「類似這種問題說明，最好是有英文解釋附上」——題目說明和聲調名稱下面加英文（介面是英文時不重複） */
 (function(){var st=document.createElement('style');st.textContent='.en-ex{display:block;font-size:13.5px;color:#6B7A90;font-style:normal;font-family:"Times New Roman",Tinos,serif;margin-top:2px;line-height:1.3}.tn-o .en-ex{font-size:11.5px;margin-top:1px}body.lg-en .en-ex{display:none}';document.head.appendChild(st)})();
-function hmKid(zy){var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS,WT=weekTopic();
+/* KIDTASK_V1944 Quinn：「國小班有作業的時候，首頁只顯示『今天的任務』，一步一步做，等作業做完或沒有作業時才出現主題」——可以 */
+var KTASK_IC={kfish:'🎣',kbub:'🫧',kfeed:'🐰',kfrog:'🐸',kflip:'🃏',wmole:'🐹',mole:'🔨',flip:'🃏',quiz:'⚡',pic:'🖼️',bingo:'🎯',fw:'🎲',kq:'❓',kblk:'🧱',ktrain:'🚂',listen:'🎧',fill:'✏️',order:'🔀'};
+function kidCode(){var x=kidCls();if(!x||!S.cls)return '';for(var c in S.cls)if(S.cls[c]===x)return c;return ''}
+function hmKidTask(){var x=kidCls(),c=kidCode();if(!x||!c)return '';var TD=(x.todo||[]).slice().reverse();if(!TD.length)return '';var tn=Math.max(x.tn||0,TD.length),dn=tn-TD.length,t=TD[0];
+  var path='<div class="ks-path">'+Array.from({length:tn}).map(function(_,k){return (k?'<span class="ks-ln'+(k<=dn?' on':'')+'"></span>':'')+'<span class="ks-dot'+(k<dn?' done':k===dn?' now':'')+'">'+(k<dn?'✓':k+1)+'</span>'}).join('')+'</div>';
+  var ttl=String(t.title||'作業');
+  return '<div class="kd-h"><h3>📝 今天的任務</h3></div>'+path+'<div class="ks-card"><b class="ks-n">第 '+(dn+1)+' 步</b><i>'+(KTASK_IC[t.game]||(t.kind==='hanzi'?'✍️':'📝'))+'</i><h3>'+esc(ttl)+'</h3>'
+   +(S.preview?'<button type="button" class="ks-go" data-pvtask>開始 ▶</button>':'<a class="ks-go" href="'+hwUrl(c,t)+'" style="text-decoration:none">開始 ▶</a>')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pvtask]');if(b)toast('預覽時不能開始作業（會變成一位學生）。請用手機掃 QR Code 試玩。')});
+function hmKid(zy){var KT=hmKidTask();if(KT)return KT;var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS,WT=weekTopic();
   if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}
   var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
   if(!t)return '<div class="kd-h"><h3>'+(TL!==TOPICS?'📌 今天的主題':'選一個主題')+'</h3><button type="button" class="kd-stk" data-stkbook>★ '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+'</button></div><div class="kd-tp">'
@@ -710,7 +719,7 @@ function pyzy(it){var py=(it.syls||[]).map(function(x){return markSyl(x.base,x.t
 (function(){var st=document.createElement('style');st.textContent='.pz-py{display:block;font-size:14px;color:var(--p);font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;margin-top:2px;text-align:center}.tq-w .zs,.rs-wr .zs{margin-top:2px}';document.head.appendChild(st)})();
 function kidsOn(){return true;/* KIDSALL_V1894 Quinn：「那些國小遊戲我想新增這邊」——每個主題頁都直接有國小遊戲，不用老師打開 */var p=S.prof||{};if(Array.isArray(p.show)&&p.show.indexOf('kids')>=0)return true;var cs=(PV&&PV.pc)?[PV.pc]:(p.classes||[]);
   return cs.some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('kids')>=0})}
-var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖片配對'],['wmole','🐹','詞語打地鼠'],['mole','🔨','聲調打地鼠']];/*MOLE_V1899 Quinn：「打地鼠呢？」*/
+var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖和字配對'],['wmole','🐹','詞語打地鼠'],['mole','🔨','聲調打地鼠']];/*MOLE_V1899 Quinn：「打地鼠呢？」*/
 function kidsRow(tp,pic){/*FEEDONLY_V1897*/var g=KG.filter(function(x){return gameOk(x[0])&&(x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(tp)>=0))});
   var KC={kfish:['#E3F2FD','#1565C0'],kbub:['#E0F7FA','#00838F'],kfeed:['#FFF3E0','#E65100'],kfrog:['#E8F5E9','#2E7D32'],kflip:['#FCE4EC','#AD1457'],wmole:['#EFEBE9','#6D4C41'],mole:['#FFF8E1','#F57F17']};
   if(!g.length)return '';return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="tq-modes kg-modes" style="grid-template-columns:repeat(3,1fr)">'+g.map(function(x){var c=KC[x[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" data-kg="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b></span></button>'}).join('')+'</div>'}
@@ -1229,7 +1238,7 @@ try{document.body.classList.add('lg-'+(localStorage.getItem('qna_ui_lang')||'zh'
    要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
 function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
   var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;/*RBDEF_V1906 Quinn：「預設是兩個一起出現」*/if(c.ruby===undefined||c.ruby===null)return 'pz';if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
-var RB_SEL='.ks-card h3,.ks-tip,.ks-end b,.kd-h h3,.kd-tp b,.kd-g b,.kd-top h2,.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
+var RB_SEL='.ks-card h3,.ks-n,.ks-tip,.ks-end b,.kd-h h3,.kd-tp b,.kd-g b,.kd-top h2,.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
 /* RBTD_V1934 Quinn：「太亂了吧?」——上面「今天的目標」小卡不標讀音（字太小、擠在一起） */
 var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
 var rbLoading=0;
