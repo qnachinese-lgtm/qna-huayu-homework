@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1897';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1898';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -608,12 +608,12 @@ function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
 function hmTopic(zy){try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
   if(!t)return '<div class="hm-ph"><h3>主題生詞</h3><small>選一個主題來練習・全部答對拿貼紙</small><button type="button" class="stk-n" data-stkbook>★ 我的貼紙 '+(TOPICS.filter(function(x){return stickers()[x[1]]}).length+kidStk().length)+' 張 →</button></div><div class="hm-tp">'
-    +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+(topicPic(x[1])?'・有圖':'')+'</small></button>'}).join('')+'</div>';
+    +TOPICS.map(function(x,k){var a=topicItems(x[1]),f=topicPic(x[1])&&a[0];return '<button type="button" data-tp="'+x[1]+'" style="--tb:'+TQ_BG[k%TQ_BG.length]+'">'+(stickers()[x[1]]?'<span class="stk" title="拿到貼紙了">★</span>':'')+(f?'<img class="tp-im" src="'+f.img+'" alt="">':'<i>'+x[0]+'</i>')+'<b>'+x[1]+'</b><small>'+a.length+' 個詞'+'</small></button>'}).join('')+'</div>';
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]),ims=its.filter(function(it){return it.img});
   var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來']];
   M.push(['listen','🎧','聽力練習','聽聲音選詞']);if(pic)M.push(['pic','🖼','看圖選詞','看圖選詞語'],['flip','🃏','圖片翻牌','圖和詞配對']);
   var col=ims.length?[0,Math.floor(ims.length/2),ims.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(n,i){return '<img src="'+ims[n].img+'" alt="" class="c'+i+'">'}).join(''):'<i>'+t[0]+'</i>';
-  return '<div class="tq-top"><button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button><div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+(pic?'<span>有圖</span>':'')+'</div></div><div class="tq-col">'+col+'</div></div>'
+  return '<div class="tq-top"><button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button><div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+'</div></div><div class="tq-col">'+col+'</div></div>'
    +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>'
    +(kidsOn()?kidsRow(t[1],pic):'')+'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws" style="grid-template-columns:repeat('+Math.min(8,Math.max(4,Math.ceil(its.length/2)))+',1fr)">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+tqMean(t[1],it.h)+'</div>'}).join('')+'</div>'}
 /* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
@@ -1024,7 +1024,7 @@ try{document.body.classList.add('lg-'+(localStorage.getItem('qna_ui_lang')||'zh'
    班級設定 tclasses.ruby：''＝不標、'py'＝拼音、'zy'＝注音。學生在任何一個班打開了，題目說明、按鈕、標題的中文字就標讀音（只在介面語言是中文時）。
    要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
 function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
-  var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(c&&(c.ruby==='py'||c.ruby==='zy'))return c.ruby}return ''}
+  var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
 var RB_SEL='.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.td-t b,.td-t small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
 var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
 var rbLoading=0;
@@ -1033,12 +1033,13 @@ function rbRun(r){var D=window.RBD,out=[],i=0;while(i<r.length){var hit=null;for
     if(hit){D.p[hit].split(' ').forEach(function(p,j){out.push([hit.charAt(j),p])});i+=hit.length}else{out.push([r.charAt(i),D.c[r.charAt(i)]||'']);i++}}return out}
 function rbChar(c,p,md){var s=rbSyl(p);if(!s)return esc(c);
   if(md==='py')return '<ruby class="rb">'+esc(c)+'<rt>'+esc(markSyl(s.base,s.tone))+'</rt></ruby>';
+  if(md==='pz')return '<ruby class="rb rbpz">'+rbChar(c,p,'zy')+'<rt>'+esc(markSyl(s.base,s.tone))+'</rt></ruby>';
   if(!window.ZY)return esc(c);var z=ZY.syl(s.base,s.tone),neu=z.charAt(0)==='˙';if(neu)z=z.slice(1);var t='';if(/[ˊˇˋ]$/.test(z)){t=z.slice(-1);z=z.slice(0,-1)}var zs=Array.from(z);
   return '<rb-c class="rbz">'+esc(c)+'<rb-z class="rbz-z">'+(neu?'<rb-i class="n">˙</rb-i>':'')+zs.map(function(x){return '<rb-i>'+x+'</rb-i>'}).join('')+(t?'<rb-i class="t" style="grid-row:'+(zs.length+(neu?1:0))+'">'+t+'</rb-i>':'')+'</rb-z></rb-c>'}
 function rbNode(n,md){var t=n.nodeValue;if(!/[㐀-鿿]/.test(t))return;var h=t.split(/([㐀-鿿]+)/).map(function(x,i){return i%2?rbRun(x).map(function(a){return rbChar(a[0],a[1],md)}).join(''):esc(x)}).join('');
   var sp=document.createElement('rb-w');sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
 function rbApply(){var md=rbMode();document.body.classList.toggle('rb-on',!!md);document.body.classList.toggle('rb-zy',md==='zy');if(!md)return;
-  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1873';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
+  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1898';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
   document.querySelectorAll(RB_SEL).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;
     while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest('rb-w')||p.closest(RB_NO))continue;ns.push(n)}ns.forEach(function(x){rbNode(x,md)})})}
 var rbT=0;function rbSched(){if(rbT)return;rbT=requestAnimationFrame(function(){rbT=0;try{rbApply()}catch(e){}})}
