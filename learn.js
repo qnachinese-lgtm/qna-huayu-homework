@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1922';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1923';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -173,7 +173,7 @@ function entry(msg){hdOutRm();var m=S.mode;
    +'<label class="l">國籍</label><div class="dd" id="dd"><button type="button" class="ddb" id="ddb"><span id="ddv">選你的國籍</span></button><div class="ddp" id="ddp" hidden>'
    +COUNTRIES.map(function(c){return '<button type="button" data-v="'+c+'">'+c+'</button>'}).join('')+'</div></div><input class="t" id="rco" maxlength="40" placeholder="寫你的國籍" style="display:none;margin-top:8px">'
    +'<label class="l">拼音或注音</label><div class="pz2" id="pz"><button type="button" data-z="py">拼音</button><button type="button" data-z="zy">注音</button></div>'
-   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email、不用驗證。換手機、換電腦用帳號和密碼登入就好；之後可以在「我的資料」加 Email</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
+   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email 也能註冊。註冊後請到「我的資料」加 Email 並到信箱確認，忘記帳號或密碼時才找得回來</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
   h+='<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div></div></div>';
   $('stage').innerHTML=h;
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;entry()}});
@@ -359,6 +359,9 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
     S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sid=S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid),sd=await db.collection('tstudents').doc(sid).get();mine=(sd.exists&&sd.data().tasks)||{};/*ROSTER_V1920 Quinn：「一般註冊的學生沒有出現在學生名單」——用帳號加入班級的學生，一登入就放進老師的學生名單*/if(!S.guest&&S.cls[c].owner_uid){var nt=new Date().toISOString();db.collection('tstudents').doc(sid).set(sd.exists?{last_at:nt,name:S.prof.name||'同學'}:{class_code:c,owner_uid:S.cls[c].owner_uid,name:S.prof.name||'同學',dev:'u_'+S.user.uid,joined_at:nt,last_at:nt},{merge:true}).catch(function(){})}}catch(e){}
     S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;S.cls[c].todo=tl.filter(function(t){return !mine[t.id]}).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at))}).map(function(t){return {id:t.id,title:t.title||'作業',kind:t.kind,game:t.game,due:t.due||''}});}catch(e){}}}}
 /* HWHOME_V1917 Quinn：「學生要點擊來去才能看到，對新手非常不友善」——還沒做的作業直接放在首頁最上面，按一下就開始 */
+/* MAILTIP_V1923 Quinn：「學生如果忘記密碼或是忘記帳號的話，請他要自己驗證 email，以免帳號或是密碼無法找回」 */
+function hmMailTip(){if(S.guest||!S.user||!isU(S.user.email))return '';var pend=S.prof&&S.prof.email_pending;return '<div class="mt-tip"><span>🔐</span><div><b>'+(pend?'請到信箱按確認連結':'請加上你的 Email')+'</b><small>'+(pend?'確認信寄到 '+esc(pend)+'，按信裡的連結才算完成。':'沒有 Email，忘記帳號或密碼時就找不回來。')+'</small></div><button type="button" data-mailtip>'+(pend?'重新寄':'加 Email')+' →</button></div>'}
+(function(){var st=document.createElement('style');st.textContent='.mt-tip{display:flex;align-items:center;gap:12px;background:#FFF8E6;border:1px solid #F3D9A4;border-radius:16px;padding:12px 16px;margin-bottom:14px}.mt-tip>span{font-size:22px}.mt-tip>div{flex:1;min-width:0;display:flex;flex-direction:column}.mt-tip b{font-size:15px;color:#7A4A00}.mt-tip small{font-size:13px;color:#8A6A2E}.mt-tip button{flex:none;border:0;background:#E8A317;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}';document.head.appendChild(st)})();
 function hwUrl(c,t){var q='?class='+encodeURIComponent(c)+'&task='+encodeURIComponent(t.id),g=t.game;
   if(t.kind==='hanzi')return 'hanzi.html'+q;if(t.kind==='game'){if(['fill','order','listen'].indexOf(g)>=0)return 'quiz.html'+q;if(['flip','quiz','bingo','fw','mole','wmole','kq','kfish','kbub','kfeed','kflip','kfrog','kblk','ktrain'].indexOf(g)>=0)return 'cgame.html'+q;if(g==='pinyin'||g==='pic')return 'pinyin.html'+q;return 'games.html'+q}return 'pinyin.html'+q}
 function hmHw(){var rows=[];(S.prof&&S.prof.classes||[]).concat(S.guest&&gGet('qna_gcls')&&(S.prof.classes||[]).indexOf(gGet('qna_gcls'))<0?[gGet('qna_gcls')]:[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&x.todo)x.todo.forEach(function(t){rows.push([c,t])})});
@@ -905,7 +908,7 @@ function ftBind(){var em=String(window.TEACHER_EMAIL||'').trim();
 async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
   var tab=S.tab=hmTab();var nd=Object.keys(p.lessons||{}).length;
   var h=''/* HDME_V1850 Quinn：「姓名那些我是希望放在這邊的」——名字移到最上面那一條 */
-   +hmToday(st)+hmHw()
+   +hmToday(st)+hmMailTip()+hmHw()
    +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk pk'+hmShow().length+'" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
    +'<button type="button" data-tab="topic"'+(tab==='topic'?' class="on"':'')+'><em>新</em><i>🍎</i><b>主題生詞</b><small>家庭、食物、動物…</small></button>'
@@ -932,6 +935,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   document.querySelectorAll('[data-src]').forEach(function(b){b.onclick=function(){S.src='t';home()}});
   ['sf-lv','sf-tp'].forEach(function(id){var e=$(id);if(e)e.onchange=function(){var v=this.value;if(!v)return;if(v==='t'){S.src='t'}else if(v.indexOf('lv:')===0){var j=+v.slice(3);if(!lvOpen(j)){home();return askOpen(j)}S.lv=j;S.src=''}else S.src=v;home()}});
   document.querySelectorAll('[data-stp]').forEach(function(b){b.onclick=function(){S.src='tp:'+b.dataset.stp;home()}});document.querySelectorAll('[data-sfpick]').forEach(function(b){b.onclick=sfOpen});
+  document.querySelectorAll('[data-mailtip]').forEach(function(b){b.onclick=function(){profOpen();setTimeout(function(){var e=document.getElementById('pf-em');if(e)e.click()},50)}});
   document.querySelectorAll('[data-sfxback]').forEach(function(b){b.onclick=function(){S.sfx=0;S.prq=null;clearInterval(prqTick);home()}});
   document.querySelectorAll('button.gm[data-mode]').forEach(function(b){b.onclick=function(){if(b.dataset.mode==='exam'){S.sfx=1;S.prq=null;home();return}if(S.src==='t')startRun(b.dataset.mode,null,null,TLIST);else if(S.src&&S.src.indexOf('tp:')===0)startRun(b.dataset.mode,null,null,S.src.slice(3));else startRun(b.dataset.mode,S.lv)}});}
 async function joinClass(){var c=$('jc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return toast('請輸入代碼');
