@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1908';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1909';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -545,7 +545,8 @@ function teacherItems(){var raw=String((S.prof&&S.prof.words)||'');return raw.sp
 /* TWTONE_V1882 Quinn：「zao3 shang4」「wan3 shang4」——主題生詞照臺灣（教育部）念法：八千詞標輕聲、但教育部是本調的詞，改用本調（輕聲的念法還是算對） */
 var TFULL={'早上':1,'晚上':1,'衣服':1,'舒服':1};
 function tFull(it){return Object.assign({},it,{syls:it.syls.map(function(x){return x.alt!=null&&x.tone===5?{base:x.base,tone:x.alt,alt:5}:x})})}
-function topicItems(name){if(name===TLIST)return teacherItems();if(TOPIC_CACHE[name])return TOPIC_CACHE[name];var t=TOPICS.filter(function(x){return x[1]===name})[0];if(!t)return [];var map={};
+/* MIX_V1909 Quinn：「也沒有辦法做一個綜合練習，就什麼都有，不分主題了」 */var MIX='綜合（全部主題）';
+function topicItems(name){if(name===TLIST)return teacherItems();if(name===MIX){if(TOPIC_CACHE[MIX])return TOPIC_CACHE[MIX];var seen={},all=[];TOPICS.forEach(function(t){topicItems(t[1]).forEach(function(it){if(!seen[it.h]){seen[it.h]=1;all.push(it)}})});return TOPIC_CACHE[MIX]=all}if(TOPIC_CACHE[name])return TOPIC_CACHE[name];var t=TOPICS.filter(function(x){return x[1]===name})[0];if(!t)return [];var map={};
   for(var j=0;j<LVS.length;j++)levelItems(j).forEach(function(it){if(!(it.h in map))map[it.h]=it});
   var pf=TIMG[name];return TOPIC_CACHE[name]=t[2].split(' ').map(function(h,i){var it=map[h];if(!it)return null;if(TFULL[h])it=tFull(it);if(Array.isArray(pf))return pf[i]?Object.assign({},it,{img:'topics/'+pf[i]+'.webp'}):it;return pf?Object.assign({},it,{img:'topics/'+pf+'_'+String(i+1).padStart(2,'0')+'.webp'}):it}).filter(Boolean)}
 /* SHOW_V1815 老師可以設定學生首頁出現哪幾塊（pstudents.show），沒設定就全部 */
@@ -577,7 +578,7 @@ function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length
   return '<div class="hm-ph"><h3>自己練習</h3><small>'+(TP?'選一個主題，每次 10 題':'老師幫你挑的詞・每次 10 題')+'</small></div>'
    /* SFSEL_V1862 Quinn：「要一直滾動下去，我不喜歡」——等級和主題改成兩個下拉選單，放同一排 */
    /* SFTOPIC_V1863 Quinn：「等級不要出現給學生，只保留主題生詞」——自己練習只選主題（有老師的詞表也放在這裡） */
-   +'<div class="sf-sel sf-one"><label><span>主題</span><select id="sf-tp">'+(tw.length?'<option value="t"'+(T?' selected':'')+'>📝 老師給你的詞（'+tw.length+'）</option>':'')+TOPICS.map(function(x){return '<option value="tp:'+x[1]+'"'+(TP===x[1]?' selected':'')+'>'+x[0]+' '+x[1]+'（'+topicItems(x[1]).length+' 個詞）</option>'}).join('')+'</select></label></div>'
+   +'<div class="sf-sel sf-one"><label><span>主題</span><select id="sf-tp">'+(tw.length?'<option value="t"'+(T?' selected':'')+'>📝 老師給你的詞（'+tw.length+'）</option>':'')+'<option value="tp:'+MIX+'"'+(TP===MIX?' selected':'')+'>🔀 '+MIX+'（'+topicItems(MIX).length+' 個詞）</option>'+TOPICS.map(function(x){return '<option value="tp:'+x[1]+'"'+(TP===x[1]?' selected':'')+'>'+x[0]+' '+x[1]+'（'+topicItems(x[1]).length+' 個詞）</option>'}).join('')+'</select></label></div>'
    /* NOSFPICS_V1861 Quinn：「這裡不需要出現圖片，練習時出現就好」 */+(T?'<div class="sf-tw">'+tw.slice(0,30).map(function(it){return '<span data-say="'+esc(it.h)+'"><b>'+esc(it.h)+'</b><i class="zhk">'+esc(sylAnswer(it))+'</i></span>'}).join('')+(tw.length>30?'<span><b>…</b><i>還有 '+(tw.length-30)+' 個</i></span>':'')+'</div>':'')
    +(r&&r.status==='pending'?'<div class="reqst">已送出「'+esc(r.lv_name||'')+'」的開通申請，美娟老師看過後會幫你打開。</div>':'')
    +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes sf-modes" style="grid-template-columns:repeat(4,1fr)">'
@@ -717,23 +718,23 @@ function prqSyl(p){var s=parsePinyin(p);return s.length===1&&!s[0].junk?{base:s[
 var PRQ_OK=null;function prqValid(){if(PRQ_OK)return PRQ_OK;PRQ_OK={};try{(window.PY8000||[]).forEach(function(b){b.split('\n').forEach(function(l){var p=l.split(' ')[1];if(!p)return;parsePinyin(p.split('|')[0]).forEach(function(x){if(!x.junk)PRQ_OK[x.base]=1})})})}catch(e){}return PRQ_OK}
 function prqZyOpts(sy){var ok=prqValid(),seen={},out=[];var add=function(b,t){var k=b+t;if(seen[k]||!ok[b])return;seen[k]=1;out.push({b:b,t:t})};add(sy.base,sy.tone);
   shuffle(PRQ_SW).forEach(function(w){if(out.length>=4)return;var i=sy.base.indexOf(w[0]);if(i<0)return;add(sy.base.slice(0,i)+w[1]+sy.base.slice(i+w[0].length),sy.tone)});
-  shuffle([1,2,3,4,5]).forEach(function(t){if(out.length<4)add(sy.base,t)});return out}
+  shuffle([1,2,3,4]).forEach(function(t){if(out.length<4)add(sy.base,t)});/*PRQZY_V1909 Quinn：「注音的輕聲你都亂標」——不拿輕聲當錯的選項*/return out}
 function prqNew(k){var qs=[];
   if(k==='quiz')qs=shuffle(PRQ_BANK).slice(0,10).map(function(x){var o=x[2].map(function(v,i){return {v:v,ok:i===x[3]}});o=shuffle(o);return {tag:x[0],q:x[1],o:o.map(function(y){return y.v}),a:o.findIndex(function(y){return y.ok}),why:x[4],py:1}});
   else qs=shuffle(PRQ_TRICK).slice(0,10).map(function(p,i){var sy=prqSyl(p);if(!sy||!window.ZY)return null;var os=shuffle(prqZyOpts(sy));var a=os.findIndex(function(y){return y.b===sy.base&&y.t===sy.tone});
     var zy=function(y){return ZY.syl(y.b,y.t)},py=function(y){return markSyl(y.b,y.t)};
-    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),a:a,why:py(sy)+' ＝ '+zy(sy)}}).filter(Boolean);
+    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),showZ:1,o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),oZ:1,a:a,why:py(sy)+' ＝ '+zy(sy)}}).filter(Boolean);
   S.prq={k:k,qs:qs,i:0,ok:0,pick:-1};}
 function prqHtml(k){if(!S.prq||S.prq.k!==k)prqNew(k);var R=S.prq;
   if(R.i>=R.qs.length)return '<div class="prq-end"><b>'+R.ok+' / '+R.qs.length+'</b><p>'+(R.ok===R.qs.length?'全部答對！':R.ok>=7?'很不錯，再練一回會更熟。':'看看「書寫規則」再試一次。')+'</p><button type="button" class="btn" data-prq="again">再練 10 題</button></div>';
   var q=R.qs[R.i],done=R.pick>=0;
-  return '<div class="prq"><div class="prq-top"><span class="prq-tag">'+esc(q.tag)+'</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・答對 '+R.ok+'</span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+esc(q.show)+'</div>':'')
-   +'<div class="prq-o">'+q.o.map(function(v,i){return '<button type="button" data-prq="'+i+'" class="zhk'+(done?(i===q.a?' ok':i===R.pick?' no':''):'')+'"'+(done?' disabled':'')+'>'+esc(v)+'</button>'}).join('')+'</div>'
+  return '<div class="prq"><div class="prq-top"><span class="prq-tag">'+esc(q.tag)+'</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・答對 '+R.ok+'</span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</div>':'')
+   +'<div class="prq-o">'+q.o.map(function(v,i){return '<button type="button" data-prq="'+i+'" class="zhk'+(done?(i===q.a?' ok':i===R.pick?' no':''):'')+'"'+(done?' disabled':'')+'>'+(q.oZ?zyV(v):esc(v))+'</button>'}).join('')+'</div>'
    +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+esc(q.why)+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button>':'')+'</div>'}
 function prqBind(){document.querySelectorAll('[data-prq]').forEach(function(b){b.onclick=function(){var v=b.dataset.prq,R=S.prq;if(!R)return;
   if(v==='again'){S.prq=null;home();return}if(v==='next'){R.i++;R.pick=-1;home();return}
   if(R.pick>=0)return;R.pick=+v;if(R.pick===R.qs[R.i].a)R.ok++;home()}})}
-(function(){var st=document.createElement('style');st.textContent='.prq{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}.prq-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}.prq-tag{background:var(--ps);color:var(--p);border-radius:999px;padding:3px 10px;font-weight:700}.prq-q{font-size:19px;margin:14px 0 10px;font-weight:700}.prq-show{font-size:40px;text-align:center;margin:6px 0 14px;color:var(--p)}.prq-o{display:grid;gap:10px}.prq-o button{min-height:52px;border:1px solid var(--line);background:#fff;border-radius:14px;font-size:21px;cursor:pointer;color:var(--ink);font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif}.prq-o button.ok{background:#E8F6EE;border-color:#2E8B57;color:#1E6B42;font-weight:700}.prq-o button.no{background:#FDECEA;border-color:#D9534F;color:#A33}.prq-why{margin-top:12px;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.6}.prq-why.ok{background:#E8F6EE;color:#1E6B42}.prq-why.no{background:#FFF4E5;color:#7A4A00}.prq-nx{margin-top:12px;width:100%}.prq-end{text-align:center;border:1px solid var(--line);border-radius:18px;padding:26px;background:#fff}.prq-end b{font-size:40px;color:var(--p)}.prq-end p{margin:6px 0 14px;color:var(--mut)}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.prq{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}.prq-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}.prq-tag{background:var(--ps);color:var(--p);border-radius:999px;padding:3px 10px;font-weight:700}.prq-q{font-size:19px;margin:14px 0 10px;font-weight:700}.prq-show{font-size:40px;text-align:center;margin:6px 0 14px;color:var(--p)}.prq-o{display:grid;gap:10px}.prq-o button{min-height:52px;border:1px solid var(--line);background:#fff;border-radius:14px;font-size:21px;cursor:pointer;color:var(--ink);font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif}.prq-o button .zv,.prq-show .zv{gap:0}.prq-o button .zv .zs-z i{font-size:22px}.prq-o button .zv .zs-z .zs-t{font-size:18px}.prq-o button .zv .zs-z .zs-n{font-size:22px}.prq-show .zv .zs-z i{font-size:38px}.prq-show .zv .zs-z .zs-t{font-size:30px}.prq-show .zv .zs-z .zs-n{font-size:38px}.prq-o button.ok{background:#E8F6EE;border-color:#2E8B57;color:#1E6B42;font-weight:700}.prq-o button.no{background:#FDECEA;border-color:#D9534F;color:#A33}.prq-why{margin-top:12px;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.6}.prq-why.ok{background:#E8F6EE;color:#1E6B42}.prq-why.no{background:#FFF4E5;color:#7A4A00}.prq-nx{margin-top:12px;width:100%}.prq-end{text-align:center;border:1px solid var(--line);border-radius:18px;padding:26px;background:#fff}.prq-end b{font-size:40px;color:var(--p)}.prq-end p{margin:6px 0 14px;color:var(--mut)}';document.head.appendChild(st)})();
 /* TODAY_V1818 Quinn：「設計排版好看，增加學習者學習中文的興趣」——今天的目標、連續天數、這週每天練了沒、今日一詞 */
 var GOAL=20;
 function hmToday(st){var days=(S.prof&&S.prof.days)||{},td=+days[dayStr(0)]||0,pct=Math.min(100,Math.round(td/GOAL*100));
@@ -1061,7 +1062,7 @@ async function finish(){var r=S.run,mode=r.mode,dur=Math.round((Date.now()-r.t0)
   catch(e){toast('紀錄沒存成功（網路不穩？），成績還是看得到',3500)}
   S.run=null;
   /* RESULT_V1840 Quinn：做完的結果頁——星星、答錯的詞再看一次、再練錯的 */
-  var pct=n?ok/n:0,st=ok===0?0:pct>=0.9?3:pct>=0.6?2:1,stk=r.topic&&r.topic!==TLIST&&n>=5&&ok===n,newStk=false;
+  var pct=n?ok/n:0,st=ok===0?0:pct>=0.9?3:pct>=0.6?2:1,stk=r.topic&&r.topic!==TLIST&&r.topic!==MIX&&n>=5&&ok===n,newStk=false;
   if(stk){var had=stickers()[r.topic];if(!had){newStk=true;try{var FP2=firebase.firestore.FieldPath;await pref().update(new FP2('stickers',r.topic),new Date().toISOString());S.prof.stickers=Object.assign({},S.prof.stickers||{});S.prof.stickers[r.topic]=new Date().toISOString()}catch(e){newStk=false}}}
   var MSG=['別擔心，再試一次就會更好','加油！錯的詞再練一次','很不錯！再練一下就更好了','太棒了！'+(ok===n?'全部答對':'幾乎全對')];
   $('stage').innerHTML='<div class="card narrow rs"><div class="rs-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<st?'on':'')+'" style="animation-delay:'+(i*.18)+'s">★</span>'}).join('')+'</div>'
