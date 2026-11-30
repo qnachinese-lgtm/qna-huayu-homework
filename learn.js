@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1921';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1922';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -602,7 +602,7 @@ function hmCourse(){var mo=maxOpen(),j=S.clv||0,n=lsnCount(j),nx=lsnNext(j),dn=0
    +'<button type="button" class="hm-go co-go" id="cgo">'+(sd?'再學一次 →':'開始這一課 →')+'</button></div>';
   return h}
 /* SFPICK_V1910 Quinn：「現在這樣太醜了」——主題下拉選單換成一個按鈕，按了跳出圖卡選主題 */
-(function(){var st=document.createElement('style');st.textContent='.sf-cards{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px}.sf-c{border:0;border-radius:20px;background:var(--c1);padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s;min-width:0}.sf-c:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(30,60,110,.12)}.sf-c i{font-style:normal;width:60px;height:60px;border-radius:18px;background:#fff;color:var(--c2);display:grid;place-items:center;font-size:28px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.06);margin-bottom:4px}.sf-c b{font-size:18px}.sf-c small{font-size:13px;color:#5F6F86}.sf-c em{font-style:normal;margin-top:6px;font-size:13px;font-weight:700;color:var(--c2);background:#fff;border-radius:999px;padding:4px 14px}@media(max-width:560px){.sf-cards{gap:8px}.sf-c{padding:14px 4px 12px;border-radius:16px}.sf-c i{width:46px;height:46px;font-size:22px;border-radius:14px}.sf-c b{font-size:15px}.sf-c small{display:none}.sf-c em{font-size:12px;padding:3px 10px}}';document.head.appendChild(st)})();
+(function(){var st=document.createElement('style');st.textContent='.sf-xback{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--p);cursor:pointer}.sf-cards{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px}.sf-c{border:0;border-radius:20px;background:var(--c1);padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s;min-width:0}.sf-c:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(30,60,110,.12)}.sf-c i{font-style:normal;width:60px;height:60px;border-radius:18px;background:#fff;color:var(--c2);display:grid;place-items:center;font-size:28px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.06);margin-bottom:4px}.sf-c b{font-size:18px}.sf-c small{font-size:13px;color:#5F6F86}.sf-c em{font-style:normal;margin-top:6px;font-size:13px;font-weight:700;color:var(--c2);background:#fff;border-radius:999px;padding:4px 14px}@media(max-width:560px){.sf-cards{gap:8px}.sf-c{padding:14px 4px 12px;border-radius:16px}.sf-c i{width:46px;height:46px;font-size:22px;border-radius:14px}.sf-c b{font-size:15px}.sf-c small{display:none}.sf-c em{font-size:12px;padding:3px 10px}}';document.head.appendChild(st)})();
 function sfOpts(tw){var o=[];if(tw.length)o.push(['t','📝','老師給你的詞',tw.length]);o.push(['tp:'+MIX,'🔀','綜合',topicItems(MIX).length]);TOPICS.forEach(function(x){o.push(['tp:'+x[1],x[0],x[1],topicItems(x[1]).length])});return o}
 function sfPick(tw,T,TP){var cur=T?'t':'tp:'+TP,c=sfOpts(tw).filter(function(o){return o[0]===cur})[0]||sfOpts(tw)[0];
   return '<button type="button" class="sf-pick" data-sfpick><span class="sf-pi">'+c[1]+'</span><span class="sf-pt"><small>主題</small><b>'+esc(c[2])+'</b></span><em>'+c[3]+' 個詞</em><span class="sf-pc">換主題 ▾</span></button>'}
@@ -615,7 +615,7 @@ function sfOpen(){var tw=teacherItems(),cur=S.src;var m=document.createElement('
  +'.sfm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sfm-g button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:var(--ink)}.sfm-g button:hover{border-color:var(--p)}.sfm-g button.on{background:var(--p);color:#fff;border-color:var(--p)}.sfm-g button.on small{color:#DCE6F5}.sfm-g i{font-style:normal;font-size:28px}.sfm-g b{font-size:15px}.sfm-g small{font-size:12px;color:var(--mut)}@media(max-width:560px){.sfm-g{grid-template-columns:repeat(3,1fr);gap:8px}.sfm-g i{font-size:24px}.sfm-g b{font-size:14px}}';document.head.appendChild(st)})();
 function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length?'t':'';if(S.src==='t'&&!tw.length)S.src='';if(!(S.src==='t'||(S.src&&S.src.indexOf('tp:')===0)))S.src='tp:'+TOPICS[0][1];var T=S.src==='t',TP=S.src&&S.src.indexOf('tp:')===0?S.src.slice(3):'';/* SELFTOPIC_V1832 Quinn：「主題生詞可以放到自己練習這邊一起嗎」 */
   /* SELFUI_V1840 Quinn：自己練習換成跟主題頁一樣的圖卡風，一頁看完 */
-  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];/*NOLISTEN_V1911*/if((S.prof.classes||[]).concat(S.guest?[gGet('qna_gcls')||'']:[]).some(function(c){var x=S.cls&&S.cls[c];return (x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('nolisten')>=0)||(String(c).toUpperCase()==='CUZ2WL'&&!(x&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('listen_on')>=0))}))M=M.filter(function(m){return m[0]!=='listen'});
+  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];/*SFEXAM_V1922 Quinn：「我覺得考試可以放外面這邊欸」——班級有打開拼音表，自己練習就多一張「模擬考」，直接在這裡考*/if(hmShow().indexOf('pyref')>=0)M.push(['exam','📝','模擬考','30 題・15 分鐘']);if(S.sfx)return '<div class="hm-ph"><h3>📝 拼音模擬考</h3><small>規則 20 題＋拼音注音 10 題</small><button type="button" class="sf-xback" data-sfxback>← 回自己練習</button></div>'+prqHtml('exam');/*NOLISTEN_V1911*/if((S.prof.classes||[]).concat(S.guest?[gGet('qna_gcls')||'']:[]).some(function(c){var x=S.cls&&S.cls[c];return (x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('nolisten')>=0)||(String(c).toUpperCase()==='CUZ2WL'&&!(x&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('listen_on')>=0))}))M=M.filter(function(m){return m[0]!=='listen'});
   return '<div class="hm-ph"><h3>自己練習</h3><small>'+(TP?'選一個主題，每次 10 題':'老師幫你挑的詞・每次 10 題')+'</small></div>'
    /* SFSEL_V1862 Quinn：「要一直滾動下去，我不喜歡」——等級和主題改成兩個下拉選單，放同一排 */
    /* SFTOPIC_V1863 Quinn：「等級不要出現給學生，只保留主題生詞」——自己練習只選主題（有老師的詞表也放在這裡） */
@@ -630,7 +630,7 @@ function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length
      +wl.slice(0,8).map(function(w,k){return '<div class="sf-wd" data-say="'+esc(w.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'"><b>'+esc(w.h)+'</b><small>錯 '+w.n+' 次</small></div>'}).join('')+(wl.length>8?'<div class="sf-wd"><b>…</b><small>還有 '+(wl.length-8)+' 個</small></div>':'')+'</div>':'')}
 /* TOPICUI_V1835 Quinn 選了方案 A・圖卡風：上面主題橫幅（三張圖），練習卡片各一個顏色，下面彩色詞卡 */
 var TQ_BG=['#FFF1E0','#FDEBEF','#E6F2FF','#EAF6EE','#F3EEFB','#FFF6DC','#EEF2F7','#FBEFE6'];
-var TQ_M={listen:['#E3F5F6','#1F7A84'],choose:['#E9F0FC','#1E4C86'],tone:['#F1ECFB','#6A4BB0'],type:['#E7F5EE','#2E8B57'],pic:['#FFF1DE','#B36B00'],flip:['#FDEBEF','#B23B5E']};
+var TQ_M={exam:['#FFF1DE','#B36B00'],listen:['#E3F5F6','#1F7A84'],choose:['#E9F0FC','#1E4C86'],tone:['#F1ECFB','#6A4BB0'],type:['#E7F5EE','#2E8B57'],pic:['#FFF1DE','#B36B00'],flip:['#FDEBEF','#B23B5E']};
 function topicPic(name){var a=topicItems(name);return a.length>0&&a.every(function(it){return !!it.img})}
 /* KIDS_V1877 Quinn：「之前不是已經做好了那些國小生的遊戲嗎？……在老師那邊設定可以開放……生詞全部都使用我現在的這些主題生詞」
    老師在班級「學生首頁要放哪些練習」勾「🧒 國小遊戲」，學生的主題頁就多一排國小遊戲，用這個主題的詞（和圖）玩；遊戲在 cgame.html?self=1，不存成績。 */
@@ -919,7 +919,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
   hdOut();$('out').onclick=function(){if(S.guest)return gOut();auth.signOut()};pvBind();
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
-  document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
+  document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;S.sfx=0;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
   if(tab==='course')courseBind();
   document.querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){S.pr=b.dataset.pr;S.prq=null;home()}});prqBind();
   document.querySelectorAll('[data-tp]').forEach(function(b){b.onclick=function(){S.topic=b.dataset.tp;home()}});
@@ -932,7 +932,8 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   document.querySelectorAll('[data-src]').forEach(function(b){b.onclick=function(){S.src='t';home()}});
   ['sf-lv','sf-tp'].forEach(function(id){var e=$(id);if(e)e.onchange=function(){var v=this.value;if(!v)return;if(v==='t'){S.src='t'}else if(v.indexOf('lv:')===0){var j=+v.slice(3);if(!lvOpen(j)){home();return askOpen(j)}S.lv=j;S.src=''}else S.src=v;home()}});
   document.querySelectorAll('[data-stp]').forEach(function(b){b.onclick=function(){S.src='tp:'+b.dataset.stp;home()}});document.querySelectorAll('[data-sfpick]').forEach(function(b){b.onclick=sfOpen});
-  document.querySelectorAll('button.gm[data-mode]').forEach(function(b){b.onclick=function(){if(S.src==='t')startRun(b.dataset.mode,null,null,TLIST);else if(S.src&&S.src.indexOf('tp:')===0)startRun(b.dataset.mode,null,null,S.src.slice(3));else startRun(b.dataset.mode,S.lv)}});}
+  document.querySelectorAll('[data-sfxback]').forEach(function(b){b.onclick=function(){S.sfx=0;S.prq=null;clearInterval(prqTick);home()}});
+  document.querySelectorAll('button.gm[data-mode]').forEach(function(b){b.onclick=function(){if(b.dataset.mode==='exam'){S.sfx=1;S.prq=null;home();return}if(S.src==='t')startRun(b.dataset.mode,null,null,TLIST);else if(S.src&&S.src.indexOf('tp:')===0)startRun(b.dataset.mode,null,null,S.src.slice(3));else startRun(b.dataset.mode,S.lv)}});}
 async function joinClass(){var c=$('jc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return toast('請輸入代碼');
   var d=null;try{d=await db.collection('tclasses').doc(c).get()}catch(e){}if(!d||!d.exists)return toast('找不到這個班級，請再確認代碼');
   var cs=(S.prof.classes||[]).slice();if(cs.indexOf(c)<0)cs.push(c);
