@@ -799,8 +799,16 @@ function studDetail(id){const s=(S.studs||[]).find(x=>x.id===id);if(!s)return;co
       if(last.length)h+='<details class="sdlast"><summary>最近一次每一題的作答（'+last.filter(x=>x.ok).length+'/'+last.length+'）</summary><table><tr><th>題目</th><th>正確</th><th>學生的答案</th></tr>'+last.map(x=>'<tr class="'+(x.ok?'':'bad')+'"><td>'+esc(x.w)+'</td><td>'+esc(x.p)+'</td><td>'+(x.ok?'✓':'✗ '+esc(x.a||'（沒作答）'))+'</td></tr>').join('')+'</table></details>';}
     return h+'</div>';}).join('');
   const w=document.createElement('div');w.className='dlg sdlg';document.body.appendChild(w);
-  w.innerHTML='<div class="dlg-b sbox"><div class="bank-h"><h3>'+esc(s.name)+' <small>做了 '+done+' / '+S.tasks.length+' 份・最後上線 '+esc(ago(s.last_at||s.joined_at))+'</small></h3><button type="button" class="bank-x" aria-label="關閉">×</button></div><div class="sdl">'+(rows||'<p class="empty">還沒有題目</p>')+'</div></div>';
-  const close=()=>w.remove();w.querySelector('.bank-x').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close();});}
+  w.innerHTML='<div class="dlg-b sbox"><div class="bank-h"><h3>'+esc(s.name)+' <small>做了 '+done+' / '+S.tasks.length+' 份・最後上線 '+esc(ago(s.last_at||s.joined_at))+'</small></h3><button type="button" class="bank-x" aria-label="關閉">×</button></div>'+(String(s.dev||'').indexOf('u_')===0?'<div class="sd-acc" id="sd-acc">讀取帳號資料中…</div>':'<div class="sd-acc">用班級代碼進來的學生（沒有帳號），紀錄存在學生自己的裝置。</div>')+'<div class="sdl">'+(rows||'<p class="empty">還沒有題目</p>')+'</div></div>';
+  const close=()=>w.remove();w.querySelector('.bank-x').onclick=close;w.addEventListener('click',e=>{if(e.target===w)close();});
+  /* ACCINFO_V1920 Quinn：「如果學生填寫 email，是否有驗證那些，請提供給我。我後台要看詳細的內容」 */
+  if(String(s.dev||'').indexOf('u_')===0)db.collection('pstudents').doc(String(s.dev).slice(2)).get().then(d=>{const b=w.querySelector('#sd-acc');if(!b)return;if(!d.exists){b.textContent='找不到這位學生的帳號資料';return}const p=d.data();
+    const ver=p.email?(p.email_verified?'<span class="ok">✓ 已驗證</span>':p.t_ok?'<span class="ok">✓ 老師已開通</span>':'<span class="no">還沒驗證</span>'):'<span class="mut">沒填（用帳號登入，不用驗證）</span>';
+    const acc=p.total?Math.round((p.ok||0)/p.total*100)+'%':'—',dt=x=>x?String(x).slice(0,10):'—';
+    b.innerHTML='<div class="sda-g"><div><small>登入方式</small><b>'+(p.uname?'帳號：'+esc(p.uname):'Email')+'</b></div><div><small>Email</small><b>'+(p.email?esc(p.email):'—')+'</b></div><div><small>Email 驗證</small><b>'+ver+'</b></div>'
+      +(p.email_pending&&p.email_pending!==p.email?'<div><small>等學生去信箱確認</small><b>'+esc(p.email_pending)+'</b></div>':'')
+      +'<div><small>註冊日期</small><b>'+dt(p.created_at)+'</b></div><div><small>國籍</small><b>'+esc(p.country||'—')+'</b></div><div><small>自己練習</small><b>'+(p.total||0)+' 題・答對 '+acc+'</b></div><div><small>練習天數</small><b>'+Object.keys(p.days||{}).length+' 天</b></div><div><small>帳號最後上線</small><b>'+dt(p.last_at)+'</b></div></div>';}).catch(e=>{const b=w.querySelector('#sd-acc');if(b)b.textContent='讀不到帳號資料（只有主帳號看得到）';});}
+(function(){const st=document.createElement('style');st.textContent='.sd-acc{background:#F4F7FB;border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:13.5px;color:var(--mut)}.sda-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.sda-g small{display:block;font-size:12px;color:var(--mut)}.sda-g b{font-size:14.5px;color:var(--ink);word-break:break-all}.sda-g .ok{color:#1E6B42}.sda-g .no{color:#C0392B}.sda-g .mut{color:var(--mut);font-weight:400}@media(max-width:560px){.sda-g{grid-template-columns:1fr 1fr}}';document.head.appendChild(st)})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sv]');if(b)studDetail(b.dataset.sv);});
 /* QTYPE_V1784 出題類型分兩組：遊戲／題目 */
 const QK=['kq','fill','order','listen'];

@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1919';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1920';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -241,7 +241,7 @@ async function afterAuth(u){S.user=u;var d=null;
   if(!d.exists){S.user=null;S.mode='reg';S.rd=S.rd||{};S.rd.e=u.email;S.pendMsg='這個 Email 還沒開練習帳號（可能是老師帳號）。填好下面的資料，密碼用同一組，就能開通。';await auth.signOut();return}/* SAMEMAIL_V1806 */
   S.prof=d.data();
   if(!u.emailVerified&&!S.prof.t_ok&&!isU(u.email))return verify();
-  if(S.prof.uname&&!isU(u.email)&&u.email&&S.prof.email!==u.email.toLowerCase()){S.prof.email=u.email.toLowerCase();pref().update({email:S.prof.email,email_verified:true}).catch(function(){})}/* TOK_V1797 老師直接開通的，不用等驗證信 */
+  if(S.prof.uname&&!isU(u.email)&&u.email&&S.prof.email!==u.email.toLowerCase()){S.prof.email=u.email.toLowerCase();pref().update({email:S.prof.email,email_verified:true,email_pending:''}).catch(function(){})}/* TOK_V1797 老師直接開通的，不用等驗證信 */
   var up={last_at:new Date().toISOString()};if(!S.prof.email_verified&&u.emailVerified)up.email_verified=true;pref().update(up).catch(function(){});
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
   S.lv=Math.min(S.lv,maxOpen());
@@ -356,7 +356,7 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
   try{var d=await db.collection('tclasses').doc(c).get();S.cls[c]=d.exists?d.data():{name:'（找不到這個班級）',gone:1}}catch(e){S.cls[c]={name:c}}
   /* CLSUI_V1827 作業數、做了幾份 */
   if(!S.cls[c].gone){try{var ts=await db.collection('ttasks').where('class_code','==',c).get();var tl=ts.docs.map(function(x){return Object.assign({id:x.id},x.data())}).filter(function(t){return !t.deleted_at});S.cls[c].tn=tl.length;
-    S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sd=await db.collection('tstudents').doc(S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid)).get();mine=(sd.exists&&sd.data().tasks)||{}}catch(e){}
+    S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sid=S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid),sd=await db.collection('tstudents').doc(sid).get();mine=(sd.exists&&sd.data().tasks)||{};/*ROSTER_V1920 Quinn：「一般註冊的學生沒有出現在學生名單」——用帳號加入班級的學生，一登入就放進老師的學生名單*/if(!S.guest&&S.cls[c].owner_uid){var nt=new Date().toISOString();db.collection('tstudents').doc(sid).set(sd.exists?{last_at:nt,name:S.prof.name||'同學'}:{class_code:c,owner_uid:S.cls[c].owner_uid,name:S.prof.name||'同學',dev:'u_'+S.user.uid,joined_at:nt,last_at:nt},{merge:true}).catch(function(){})}}catch(e){}
     S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;S.cls[c].todo=tl.filter(function(t){return !mine[t.id]}).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at))}).map(function(t){return {id:t.id,title:t.title||'作業',kind:t.kind,game:t.game,due:t.due||''}});}catch(e){}}}}
 /* HWHOME_V1917 Quinn：「學生要點擊來去才能看到，對新手非常不友善」——還沒做的作業直接放在首頁最上面，按一下就開始 */
 function hwUrl(c,t){var q='?class='+encodeURIComponent(c)+'&task='+encodeURIComponent(t.id),g=t.game;
@@ -936,7 +936,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
 async function joinClass(){var c=$('jc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c)return toast('請輸入代碼');
   var d=null;try{d=await db.collection('tclasses').doc(c).get()}catch(e){}if(!d||!d.exists)return toast('找不到這個班級，請再確認代碼');
   var cs=(S.prof.classes||[]).slice();if(cs.indexOf(c)<0)cs.push(c);
-  try{await pref().update({classes:cs});S.prof.classes=cs;S.cls[c]=d.data();try{localStorage.setItem('qna_guest_name',S.prof.name)}catch(e){}toast('已加入「'+(d.data().name||c)+'」');home()}catch(e){toast('加入失敗，請稍後再試')}}
+  try{await pref().update({classes:cs});S.prof.classes=cs;delete S.cls[c];try{localStorage.setItem('qna_guest_name',S.prof.name)}catch(e){}toast('已加入「'+(d.data().name||c)+'」');home()}catch(e){toast('加入失敗，請稍後再試')}}
 
 /* ====== FREECOURSE_V1796 免費課程 ======
    Quinn：練習帳號首頁的「免費課程」。華語八千詞照順序每 10 個詞一課；
