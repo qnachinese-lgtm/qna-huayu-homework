@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1898';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1899';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -596,9 +596,9 @@ function pyzy(it){var py=(it.syls||[]).map(function(x){return markSyl(x.base,x.t
 (function(){var st=document.createElement('style');st.textContent='.pz-py{display:block;font-size:14px;color:var(--p);font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;margin-top:2px;text-align:center}.tq-w .zs,.rs-wr .zs{margin-top:2px}';document.head.appendChild(st)})();
 function kidsOn(){return true;/* KIDSALL_V1894 Quinn：「那些國小遊戲我想新增這邊」——每個主題頁都直接有國小遊戲，不用老師打開 */var p=S.prof||{};if(Array.isArray(p.show)&&p.show.indexOf('kids')>=0)return true;var cs=(PV&&PV.pc)?[PV.pc]:(p.classes||[]);
   return cs.some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('kids')>=0})}
-var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖片配對']];
+var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖片配對'],['wmole','🐹','詞語打地鼠'],['mole','🔨','聲調打地鼠']];/*MOLE_V1899 Quinn：「打地鼠呢？」*/
 function kidsRow(tp,pic){/*FEEDONLY_V1897*/var g=KG.filter(function(x){return (x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(tp)>=0))});
-  var KC={kfish:['#E3F2FD','#1565C0'],kbub:['#E0F7FA','#00838F'],kfeed:['#FFF3E0','#E65100'],kfrog:['#E8F5E9','#2E7D32'],kflip:['#FCE4EC','#AD1457']};
+  var KC={kfish:['#E3F2FD','#1565C0'],kbub:['#E0F7FA','#00838F'],kfeed:['#FFF3E0','#E65100'],kfrog:['#E8F5E9','#2E7D32'],kflip:['#FCE4EC','#AD1457'],wmole:['#EFEBE9','#6D4C41'],mole:['#FFF8E1','#F57F17']};
   return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="tq-modes kg-modes" style="grid-template-columns:repeat(3,1fr)">'+g.map(function(x){var c=KC[x[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" data-kg="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b></span></button>'}).join('')+'</div>'}
 function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   var items=its.map(function(it){if(VCACHE[it.h])voices[it.h]=VCACHE[it.h];if(it.img)imgs[it.h]=it.img;var m=(TEN_T[tp]&&TEN_T[tp][it.h])||TEN[it.h]||'';return it.h+' '+it.syls.map(function(x){return markSyl(x.base,x.tone)}).join('')+(m?' ＝ '+m:'')});
