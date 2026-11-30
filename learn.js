@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1912';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1913';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -118,7 +118,7 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
   var OPT=function(arr,cur,ph){return (ph?'<option value=""'+(cur?'':' selected')+'>'+ph+'</option>':'')+arr.map(function(x){return '<option value="'+x+'"'+(x===cur?' selected':'')+'>'+x+'</option>'}).join('')};
   var m=document.createElement('div');m.className='mdl a4-m';
   m.innerHTML='<div class="pf2"><button class="pf2-x" type="button" aria-label="關閉">×</button>'
-   +'<aside class="pf2-l"><span class="pf2-av" id="pf-av">'+esc(String(p.name||'?').slice(0,1))+'</span><b class="pf2-nm" id="pf-nm2">'+esc(p.name||'')+'</b><small class="pf2-em">'+(S.guest?'代碼學生・紀錄存在這台裝置':esc((S.user&&S.user.email)||''))+'</small><div class="pf2-acc"><button type="button" id="pf-pw">🔑 改密碼</button><button type="button" id="pf-em">✉️ 要換 Email？</button></div>'
+   +'<aside class="pf2-l"><span class="pf2-av" id="pf-av">'+esc(String(p.name||'?').slice(0,1))+'</span><b class="pf2-nm" id="pf-nm2">'+esc(p.name||'')+'</b><small class="pf2-em">'+(S.guest?'代碼學生・紀錄存在這台裝置':(isU(S.user&&S.user.email)?'帳號：'+esc(uOf(S.user.email)):esc((S.user&&S.user.email)||'')))+'</small><div class="pf2-acc"><button type="button" id="pf-pw">🔑 改密碼</button><button type="button" id="pf-em">'+(isU(S.user&&S.user.email)?'✉️ 加 Email':'✉️ 要換 Email？')+'</button></div>'
    +'<div class="pf2-st"><div><i>📝</i><span>練習題數</span><b>'+(p.total||0)+'</b></div><div><i>🎯</i><span>答對率</span><b>'+(acc!=null?acc+'%':'—')+'</b></div><div><i>📅</i><span>練習天數</span><b>'+days+'</b></div><div data-stkbook style="cursor:pointer"><i>⭐</i><span>貼紙簿 →</span><b>'+(stk+kidStk().length)+'</b></div></div></aside>'
    +'<section class="pf2-r"><h2>我的資料</h2>'
    +'<label class="pf2-f"><span>名字</span><input id="pf-nm" maxlength="40" value="'+esc(p.name||'')+'"></label>'
@@ -133,8 +133,11 @@ function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰�
   if($('jb'))$('jb').onclick=async function(){await joinClass();var o=document.querySelector('.pf2');if(o&&S.prof&&(S.prof.classes||[]).length!==ncls){close();profOpen()}};var ncls=(p.classes||[]).length;
   /* ACCT_V1865 Quinn 同意：Email 不讓學生自己改（要聯絡老師）；加「改密碼」——寄重設密碼的信到學生的信箱 */
   if(S.guest){var ac=m.querySelector('.pf2-acc');if(ac)ac.remove()}
-  if($('pf-em'))$('pf-em').onclick=function(){var b=$('ft-mail');if(b){close();b.click()}else toast('請寫信給美娟老師，告訴老師新的 Email')};
-  if($('pf-pw'))$('pf-pw').onclick=async function(){if(S.preview)return toast('預覽模式不會寄信');var em=S.user&&S.user.email;if(!em)return;var b=this;b.disabled=true;
+  if($('pf-em')&&isU(S.user&&S.user.email))$('pf-em').onclick=async function(){var v=await askBox('加 Email','你的 Email','email','name@example.com','加了以後可以用 Email 登入，忘記密碼也能寄信重設。我們會先寄一封確認信，按信裡的連結才會換好；換好以後請用 Email 登入。');if(!v)return;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return toast('Email 格式不對');
+    try{setMailLang();await S.user.verifyBeforeUpdateEmail(v,{url:location.origin+'/learn.html'});try{await pref().update({email_pending:v.toLowerCase()})}catch(e){}toast('已寄確認信到 '+v+'，請去收信按連結',5000)}catch(e){var c=String(e&&e.code||'');toast(/recent-login/.test(c)?'為了安全，請先登出再登入一次，再加 Email':/email-already/.test(c)?'這個 Email 已經被別的帳號用了':/invalid-email/.test(c)?'Email 格式不對':'加不了：'+(e&&e.message||e),5000)}};
+  else if($('pf-em'))$('pf-em').onclick=function(){var b=$('ft-mail');if(b){close();b.click()}else toast('請寫信給美娟老師，告訴老師新的 Email')};
+  if($('pf-pw')&&isU(S.user&&S.user.email))$('pf-pw').onclick=async function(){var v=await askBox('改密碼','新的密碼（至少 6 個字）','password','');if(!v)return;if(v.length<6)return toast('密碼至少 6 個字');try{await S.user.updatePassword(v);toast('密碼改好了 ✓')}catch(e){toast(/recent-login/.test(String(e&&e.code))?'為了安全，請先登出再登入一次，再改密碼':'改不了，請稍後再試',5000)}};
+  else if($('pf-pw'))$('pf-pw').onclick=async function(){if(S.preview)return toast('預覽模式不會寄信');var em=S.user&&S.user.email;if(!em)return;var b=this;b.disabled=true;
     try{setMailLang();await auth.sendPasswordResetEmail(em);b.textContent='✓ 已寄出';toast('改密碼的信已經寄到 '+em+'，打開信按連結就能設定新密碼',5000)}catch(e){b.disabled=false;toast('寄不出去，請稍後再試')}};
   $('pf-nm').oninput=function(){var v=this.value.trim();$('pf-av').textContent=(v||'?').slice(0,1);$('pf-nm2').textContent=v};
   $('pf-ok').onclick=async function(){var nm=$('pf-nm').value.trim();if(!nm){$('pf-msg').textContent='請寫名字';$('pf-nm').focus();return}
@@ -148,6 +151,11 @@ function pfCls(){var cs=(S.prof&&S.prof.classes)||[];
     return '<div class="pc"><span class="pc-ic" style="background:linear-gradient(135deg,'+col[0]+','+col[1]+')">班</span><div class="pc-t"><b>'+esc(x.name||c)+'</b><small>'+(x.gone?'這個班級已經關閉':tn===0?'老師還沒出作業':left?'還有 '+left+' 份作業':'作業都做完了 🎉')+'</small></div>'+(x.gone?'':'<a class="pc-go'+(left?' hot':'')+'" href="room.html?c='+encodeURIComponent(c)+(S.guest?'&hw=1':'')+'">'+(left?left+' 份作業 →':'進入 →')+'</a>')+'</div>'}).join('')
    +'<div class="pc-join"><input id="jc" maxlength="8" placeholder="輸入老師給的班級代碼" autocomplete="off"><button type="button" id="jb">加入</button></div></div></div>'}
 function hdOutRm(){var o=document.getElementById('out');if(o&&o.closest('header'))o.remove();var me=document.getElementById('hd-me');if(me)me.remove()}
+/* UNAME_V1913 Quinn：「直接有一種是姓名、帳號、密碼。不用 email。但是學生可以透過她的基本資料新增 email」——帳號註冊：登入用的 Email 是「帳號@id.qnachinese.invalid」（不會寄信、不用驗證）；之後在我的資料加 Email，就改成用那個 Email 登入 */
+var UDOM='@id.qnachinese.invalid';function isU(em){return /@id\.qnachinese\.invalid$/i.test(String(em||''))}function uOf(em){return isU(em)?String(em).replace(/@.*/,''):''}
+function askBox(title,label,type,ph,tip){return new Promise(function(res){var w=document.createElement('div');w.className='mdl';w.innerHTML='<div class="ask-b"><h3>'+esc(title)+'</h3>'+(tip?'<p>'+tip+'</p>':'')+'<label>'+esc(label)+'<input type="'+(type||'text')+'" placeholder="'+esc(ph||'')+'"></label><div class="ask-a"><button type="button" class="btn ghost" data-n>取消</button><button type="button" class="btn" data-y>確定</button></div></div>';document.body.appendChild(w);var i=w.querySelector('input');setTimeout(function(){i.focus()},30);
+  var done=function(v){w.remove();res(v)};w.querySelector('[data-n]').onclick=function(){done(null)};w.querySelector('[data-y]').onclick=function(){done(i.value.trim())};i.onkeydown=function(e){if(e.key==='Enter')done(i.value.trim())};w.onclick=function(e){if(e.target===w)done(null)}})}
+(function(){var st=document.createElement('style');st.textContent='.ask-b{background:#fff;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.25)}.ask-b h3{margin:0;font-size:18px}.ask-b p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}.ask-b label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:700;color:#4A5B75}.ask-b input{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;font-weight:400}.ask-a{display:flex;gap:8px;justify-content:flex-end}.ask-a .btn{width:auto;padding:0 18px}.rk{display:flex;gap:6px;margin:2px 0 4px}.rk button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:13.5px;cursor:pointer;color:#4A5B75}.rk button.on{background:var(--ps,#E8F0FA);border-color:var(--p);color:var(--p);font-weight:700}';document.head.appendChild(st)})();
 function entry(msg){hdOutRm();var m=S.mode;
   var h='<div class="card narrow"><span class="chip">學生專區 · For students</span><h2>開始練習</h2><p class="sub">選一種方式進來</p>'
    +'<div class="seg"><button type="button" data-m="code" class="'+(m==='code'?'on':'')+'">用班級代碼</button><button type="button" data-m="acc" class="'+(m==='acc'?'on':'')+'">登入練習帳號</button><button type="button" data-m="reg" class="'+(m==='reg'?'on':'')+'">註冊</button></div>'
@@ -155,23 +163,24 @@ function entry(msg){hdOutRm();var m=S.mode;
   if(m==='code')h+='<label class="l">班級代碼 <span>老師給你的</span></label><input class="t cc" id="cc" maxlength="8" placeholder="輸入代碼" autocomplete="off">'
    +'<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="nm" maxlength="40" placeholder="寫你的名字">'
    +'<div class="rowx">不用帳號，輸入代碼就能做老師的題目</div><button class="btn" id="go" type="button">開始</button>';
-  if(m==='acc')h+='<label class="l">Email</label><input class="t" id="le" type="email" autocomplete="email" placeholder="寫你註冊用的 Email">'
+  if(m==='acc')h+='<label class="l">帳號或 Email</label><input class="t" id="le" type="text" autocomplete="username" autocapitalize="none" placeholder="寫你的帳號或註冊用的 Email">'
    +'<label class="l">密碼</label><input class="t" id="lp" type="password" autocomplete="current-password">'+window.QREM_HTML
    +'<button class="btn" id="go" type="button">登入</button><p class="foot"><button type="button" class="lnk" id="fg">忘記密碼？</button></p>';
-  if(m==='reg')h+='<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
-   +'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">'
+  if(m==='reg'){var RK=(S.rd&&S.rd.k)||'acct';h+='<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'
+   +'<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
+   +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="例如 peishan2026">':'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
    +'<label class="l">密碼 <span>至少 6 個字</span></label><input class="t" id="rp" type="password" autocomplete="new-password">'
    +'<label class="l">國籍</label><div class="dd" id="dd"><button type="button" class="ddb" id="ddb"><span id="ddv">選你的國籍</span></button><div class="ddp" id="ddp" hidden>'
    +COUNTRIES.map(function(c){return '<button type="button" data-v="'+c+'">'+c+'</button>'}).join('')+'</div></div><input class="t" id="rco" maxlength="40" placeholder="寫你的國籍" style="display:none;margin-top:8px">'
    +'<label class="l">拼音或注音</label><div class="pz2" id="pz"><button type="button" data-z="py">拼音</button><button type="button" data-z="zy">注音</button></div>'
-   +window.QREM_HTML+'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>';
+   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email、不用驗證。換手機、換電腦用帳號和密碼登入就好；之後可以在「我的資料」加 Email</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
   h+='<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div></div></div>';
   $('stage').innerHTML=h;
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;entry()}});
   if(m==='code'){try{$('nm').value=localStorage.getItem('qna_guest_name')||''}catch(e){}
     $('cc').onkeydown=$('nm').onkeydown=function(e){if(e.key==='Enter')$('go').click()}}
   if(m==='acc'){$('lp').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
-    $('fg').onclick=async function(){var em=$('le').value.trim();if(!em){say('先填 Email，再按忘記密碼');return}
+    $('fg').onclick=async function(){var em=$('le').value.trim();if(!em){say('先填 Email，再按忘記密碼');return}if(em.indexOf('@')<0){say('用帳號註冊、還沒加 Email 的，沒辦法寄重設密碼的信，請跟老師說');return}
       try{setMailLang();await auth.sendPasswordResetEmail(em);say('已寄出重設密碼的信，請收信',1)}catch(e){say('寄不出去，請確認 Email')}}}
   if(m==='reg')regBind();
   $('go').onclick=function(){({code:goCode,acc:goLogin,reg:goReg})[m]()};}
@@ -187,11 +196,11 @@ async function goCode(){var c=$('cc').value.trim().toUpperCase().replace(/[^A-Z0
     try{await db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:cd.owner_uid,name:n,dev:gDev(),joined_at:new Date().toISOString(),last_at:new Date().toISOString()},{merge:true})}catch(e){}
     gStart();return}
   location.href='room.html?c='+encodeURIComponent(c)+'&join=1'}/* JOIN1_V1785 名字已經在這裡填過了，班級頁不要再問一次 */
-async function goLogin(){var em=$('le').value.trim(),pw=$('lp').value;if(!em||!pw)return say('請填 Email 和密碼');
+async function goLogin(){var em=$('le').value.trim(),pw=$('lp').value;if(!em||!pw)return say('請填帳號或 Email，還有密碼');if(em.indexOf('@')<0)em=em.toLowerCase()+UDOM;
   $('go').disabled=true;say('登入中…',1);
   try{await auth.signInWithEmailAndPassword(em,pw)}
-  catch(e){$('go').disabled=false;var c=String(e&&e.code||'');say(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'Email 或密碼不對':/too-many/.test(c)?'試太多次了，請等一下再試':/invalid-email/.test(c)?'Email 格式不對':'登入失敗，請再試一次')}}
-function regBind(){var R=S.rd;
+  catch(e){$('go').disabled=false;var c=String(e&&e.code||'');say(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'帳號（Email）或密碼不對':/too-many/.test(c)?'試太多次了，請等一下再試':/invalid-email/.test(c)?'Email 格式不對':'登入失敗，請再試一次')}}
+function regBind(){var R=S.rd;R.k=R.k||'acct';document.querySelectorAll('#rk button').forEach(function(b){b.onclick=function(){if(R.k!==b.dataset.k){R.k=b.dataset.k;R.e='';entry()}}});
   ['rn','re','rp','rco'].forEach(function(id){var k={rn:'n',re:'e',rp:'p',rco:'co'}[id];if(R[k]!=null)$(id).value=R[k];$(id).addEventListener('input',function(){R[k]=this.value})});
   function setC(v){R.c=v;$('ddv').textContent=v;$('ddb').classList.add('has');document.querySelectorAll('#ddp button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});$('rco').style.display=v==='其他'?'block':'none'}
   if(R.c)setC(R.c);
@@ -202,18 +211,20 @@ function regBind(){var R=S.rd;
   if(R.z)setZ(R.z);document.querySelectorAll('#pz button').forEach(function(b){b.onclick=function(){setZ(b.dataset.z)}});
   var rb=document.querySelector('#f input.qrem');if(rb){rb.checked=!!R.rem;rb.onchange=function(){R.rem=this.checked}}
   if(S.focusEmail){S.focusEmail=0;setTimeout(function(){$('re').focus();$('re').select()},30)}}
-async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p||'',c=R.c==='其他'?(R.co||'').trim():(R.c||'');
-  if(!n)return say('請寫你的名字');if(!em)return say('請寫 Email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say('Email 格式不對');
+async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p||'',c=R.c==='其他'?(R.co||'').trim():(R.c||''),UA=R.k!=='email',un='';
+  if(!n)return say('請寫你的名字');if(UA){un=em.toLowerCase();if(!un)return say('請寫帳號');if(!/^[a-z0-9_.-]{3,20}$/.test(un))return say('帳號只能用英文、數字、底線，3–20 個字');em=un+UDOM}else{if(!em)return say('請寫 Email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say('Email 格式不對')}
   if(pw.length<6)return say('密碼至少 6 個字');if(!c)return say('請選國籍');if(!R.z)return say('請選拼音或注音');
   $('go').disabled=true;say('註冊中…',1);S.registering=true;
   /* SAMEMAIL_V1806 Quinn：「這兩邊的帳號可以是同一個信箱」——老師帳號的 Email 也能開練習帳號（同一組密碼） */
-  function mkP(uid,ver){return db.collection('pstudents').doc(uid).set({uid:uid,name:n.slice(0,40),email:em.toLowerCase(),country:c.slice(0,40),scr:R.z,
+  function mkP(uid,ver){return db.collection('pstudents').doc(uid).set({uid:uid,name:n.slice(0,40),email:UA?'':em.toLowerCase(),uname:UA?un:'',country:c.slice(0,40),scr:R.z,
       created_at:new Date().toISOString(),last_at:new Date().toISOString(),email_verified:!!ver,total:0,ok:0,days:{},wrong:{},classes:[],ua:String(navigator.userAgent||'').slice(0,160)})}
   try{var cr=await auth.createUserWithEmailAndPassword(em,pw);
     await mkP(cr.user.uid,false);
+    if(UA){S.registering=false;await afterAuth(cr.user);return}
     setMailLang();try{await cr.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e){setMailLang();try{await cr.user.sendEmailVerification()}catch(e2){}}
     S.registering=false;await afterAuth(cr.user)}
   catch(e){var code=String(e&&e.code||'');
+    if(UA){S.registering=false;$('go').disabled=false;return say(/email-already/.test(code)?'這個帳號已經有人用了，請換一個':/weak-password/.test(code)?'密碼太短，至少 6 個字':('註冊失敗：'+(e&&e.message||e)))}
     if(/email-already/.test(code)){var si=null;try{si=await auth.signInWithEmailAndPassword(em,pw)}catch(e2){}
       if(si){try{var ex=await db.collection('pstudents').doc(si.user.uid).get();if(!ex.exists)await mkP(si.user.uid,si.user.emailVerified);
           if(!si.user.emailVerified){setMailLang();try{await si.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e3){}}
@@ -229,7 +240,8 @@ async function afterAuth(u){S.user=u;var d=null;
   try{d=await pref().get()}catch(e){$('stage').innerHTML='<div class="card narrow"><h2>暫時讀不到資料</h2><p class="sub">可能是網路不穩，請重新整理再試一次。</p><button class="btn" onclick="location.reload()">重新整理</button></div>';return}
   if(!d.exists){S.user=null;S.mode='reg';S.rd=S.rd||{};S.rd.e=u.email;S.pendMsg='這個 Email 還沒開練習帳號（可能是老師帳號）。填好下面的資料，密碼用同一組，就能開通。';await auth.signOut();return}/* SAMEMAIL_V1806 */
   S.prof=d.data();
-  if(!u.emailVerified&&!S.prof.t_ok)return verify();/* TOK_V1797 老師直接開通的，不用等驗證信 */
+  if(!u.emailVerified&&!S.prof.t_ok&&!isU(u.email))return verify();
+  if(S.prof.uname&&!isU(u.email)&&u.email&&S.prof.email!==u.email.toLowerCase()){S.prof.email=u.email.toLowerCase();pref().update({email:S.prof.email,email_verified:true}).catch(function(){})}/* TOK_V1797 老師直接開通的，不用等驗證信 */
   var up={last_at:new Date().toISOString()};if(!S.prof.email_verified&&u.emailVerified)up.email_verified=true;pref().update(up).catch(function(){});
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
   S.lv=Math.min(S.lv,maxOpen());

@@ -124,7 +124,7 @@ async function boot(){
      老師設定「一定要登入」的班：沒登入就請他先登入練習帳號。 */
   let acct=null;try{acct=await new Promise(res=>{let done=false;const off=firebase.auth().onAuthStateChanged(u=>{if(done)return;done=true;try{off()}catch(e){}res(u)});setTimeout(()=>{if(!done){done=true;res(null)}},4000);});}catch(e){acct=null}
   let prof=null;if(acct){try{const pd=await db.collection('pstudents').doc(acct.uid).get();prof=pd.exists?pd.data():null}catch(e){}}
-  if(prof&&acct.emailVerified){const cur=ls.get('qna_guest_dev')||'';if(cur&&cur.indexOf('u_')!==0)ls.set('qna_guest_dev_anon',cur);ls.set('qna_guest_dev','u_'+acct.uid);ls.set('qna_cls_name_'+code,prof.name||'同學');ACC=prof;
+  if(prof&&(acct.emailVerified||prof.t_ok||/@id\.qnachinese\.invalid$/i.test(acct.email||''))){/*UNAME_V1913*/const cur=ls.get('qna_guest_dev')||'';if(cur&&cur.indexOf('u_')!==0)ls.set('qna_guest_dev_anon',cur);ls.set('qna_guest_dev','u_'+acct.uid);ls.set('qna_cls_name_'+code,prof.name||'同學');ACC=prof;
     try{const cs=(prof.classes||[]).slice();if(cs.indexOf(code)<0){cs.push(code);db.collection('pstudents').doc(acct.uid).update({classes:cs}).catch(()=>{});}}catch(e){}
     try{const t=new Date().toISOString();db.collection('tstudents').doc(code+'_u_'+acct.uid).set({class_code:code,owner_uid:c.owner_uid,name:prof.name||'同學',dev:'u_'+acct.uid,last_at:t},{merge:true}).catch(()=>{});}catch(e){}}
   else{const cur=ls.get('qna_guest_dev')||'';if(cur.indexOf('u_')===0){ls.set('qna_guest_dev',ls.get('qna_guest_dev_anon')||'');try{localStorage.removeItem('qna_cls_name_'+code)}catch(e){}}
