@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1916';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1917';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -54,7 +54,7 @@ function sylAnswer(it){return showSyls(it.syls)}
 var auth=null,db=null;
 try{if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();}catch(e){}
 var FV=firebase.firestore&&firebase.firestore.FieldValue;
-var S={mode:(location.hash==='#reg'?'reg':location.hash==='#login'?'acc':'code'),rd:{},user:null,prof:null,set:{free_to:FREE_DEFAULT},lv:0,run:null,cls:{}};
+var S={mode:(location.hash==='#reg'||/[?&]c=CUZ2WL\b/i.test(location.search)?'reg':location.hash==='#login'?'acc':'code'),/*UREG2_V1917 這個班的連結直接開註冊頁*/rd:{},user:null,prof:null,set:{free_to:FREE_DEFAULT},lv:0,run:null,cls:{}};
 /* PREVIEW_V1842 Quinn：「老師那邊也可以進去看到學生的畫面」——learn.html?preview=1 老師預覽：不用學生帳號、不存任何紀錄
    &sid=學生 uid：照這位學生的設定（拼音/注音、首頁顯示、老師給的詞）；&pc=班級代碼：照這個班的首頁設定；&scr=zy 看注音 */
 var PV=(function(){try{var q=new URLSearchParams(location.search);if(q.get('preview')!=='1')return null;return {sid:q.get('sid')||'',pc:String(q.get('pc')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),scr:q.get('scr')||''}}catch(e){return null}})();
@@ -160,14 +160,14 @@ function entry(msg){hdOutRm();var m=S.mode;
   var h='<div class="card narrow"><span class="chip">學生專區 · For students</span><h2>開始練習</h2><p class="sub">選一種方式進來</p>'
    +'<div class="seg"><button type="button" data-m="code" class="'+(m==='code'?'on':'')+'">用班級代碼</button><button type="button" data-m="acc" class="'+(m==='acc'?'on':'')+'">登入練習帳號</button><button type="button" data-m="reg" class="'+(m==='reg'?'on':'')+'">註冊</button></div>'
    +'<div class="f" id="f">';
-  if(m==='code')h+='<label class="l">班級代碼 <span>老師給你的</span></label><input class="t cc" id="cc" maxlength="8" placeholder="輸入代碼" autocomplete="off">'
-   +'<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="nm" maxlength="40" placeholder="寫你的名字">'
+  if(m==='code')h+='<label class="l">班級代碼</label><input class="t cc" id="cc" maxlength="8" placeholder="輸入代碼" autocomplete="off">'
+   +'<label class="l">你的名字</label><input class="t" id="nm" maxlength="40" placeholder="寫你的名字">'
    +'<div class="rowx">不用帳號，輸入代碼就能做老師的題目</div><button class="btn" id="go" type="button">開始</button>';
   if(m==='acc')h+='<label class="l">帳號或 Email</label><input class="t" id="le" type="text" autocomplete="username" autocapitalize="none" placeholder="寫你的帳號或註冊用的 Email">'
    +'<label class="l">密碼</label><input class="t" id="lp" type="password" autocomplete="current-password">'+window.QREM_HTML
    +'<button class="btn" id="go" type="button">登入</button><p class="foot"><button type="button" class="lnk" id="fg">忘記密碼？</button></p>';
   if(m==='reg'){S.rd=S.rd||{};var UC=uregCls();if(UC)S.rd.cls=UC;var RK=UC?((S.rd&&S.rd.k)||'acct'):'email';S.rd.k=RK;h+=(UC?'':'<!--')+'<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'+(UC?'<p class="rowx" style="margin:0">班級：'+UC+'（註冊好就會加入這個班）</p>':'-->')
-   +'<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
+   +'<label class="l">你的名字</label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
    +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="例如 peishan2026">':'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
    +'<label class="l">密碼 <span>至少 6 個字</span></label><input class="t" id="rp" type="password" autocomplete="new-password">'
    +'<label class="l">國籍</label><div class="dd" id="dd"><button type="button" class="ddb" id="ddb"><span id="ddv">選你的國籍</span></button><div class="ddp" id="ddp" hidden>'
@@ -177,7 +177,7 @@ function entry(msg){hdOutRm();var m=S.mode;
   h+='<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div></div></div>';
   $('stage').innerHTML=h;
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;entry()}});
-  if(m==='code'){try{$('nm').value=localStorage.getItem('qna_guest_name')||''}catch(e){}
+  if(m==='code'){try{$('nm').value=localStorage.getItem('qna_guest_name')||''}catch(e){}try{var qc=new URLSearchParams(location.search).get('c');if(qc)$('cc').value=qc.toUpperCase()}catch(e){}
     $('cc').onkeydown=$('nm').onkeydown=function(e){if(e.key==='Enter')$('go').click()}}
   if(m==='acc'){$('lp').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
     $('fg').onclick=async function(){var em=$('le').value.trim();if(!em){say('先填 Email，再按忘記密碼');return}if(em.indexOf('@')<0){say('用帳號註冊、還沒加 Email 的，沒辦法寄重設密碼的信，請跟老師說');return}
@@ -357,7 +357,14 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
   /* CLSUI_V1827 作業數、做了幾份 */
   if(!S.cls[c].gone){try{var ts=await db.collection('ttasks').where('class_code','==',c).get();var tl=ts.docs.map(function(x){return Object.assign({id:x.id},x.data())}).filter(function(t){return !t.deleted_at});S.cls[c].tn=tl.length;
     S.cls[c].due=tl.filter(function(t){return t.due}).map(function(t){return t.due}).sort()[0]||'';var mine={};try{var sd=await db.collection('tstudents').doc(S.guest?(c+'_'+S.gdev):(c+'_u_'+S.user.uid)).get();mine=(sd.exists&&sd.data().tasks)||{}}catch(e){}
-    S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;}catch(e){}}}}
+    S.cls[c].dn=tl.filter(function(t){return mine[t.id]}).length;S.cls[c].todo=tl.filter(function(t){return !mine[t.id]}).sort(function(a,b){return String(b.created_at).localeCompare(String(a.created_at))}).map(function(t){return {id:t.id,title:t.title||'作業',kind:t.kind,game:t.game,due:t.due||''}});}catch(e){}}}}
+/* HWHOME_V1917 Quinn：「學生要點擊來去才能看到，對新手非常不友善」——還沒做的作業直接放在首頁最上面，按一下就開始 */
+function hwUrl(c,t){var q='?class='+encodeURIComponent(c)+'&task='+encodeURIComponent(t.id),g=t.game;
+  if(t.kind==='hanzi')return 'hanzi.html'+q;if(t.kind==='game'){if(['fill','order','listen'].indexOf(g)>=0)return 'quiz.html'+q;if(['flip','quiz','bingo','fw','mole','wmole','kq','kfish','kbub','kfeed','kflip','kfrog','kblk','ktrain'].indexOf(g)>=0)return 'cgame.html'+q;if(g==='pinyin'||g==='pic')return 'pinyin.html'+q;return 'games.html'+q}return 'pinyin.html'+q}
+function hmHw(){var rows=[];(S.prof&&S.prof.classes||[]).concat(S.guest&&gGet('qna_gcls')&&(S.prof.classes||[]).indexOf(gGet('qna_gcls'))<0?[gGet('qna_gcls')]:[]).forEach(function(c){var x=S.cls&&S.cls[c];if(x&&!x.gone&&x.todo)x.todo.forEach(function(t){rows.push([c,t])})});
+  if(!rows.length)return '';var IC={hanzi:'字',game:'🎮'};
+  return '<div class="hw-box"><div class="hw-h"><b>📝 老師的作業</b><small>還有 '+rows.length+' 份</small></div>'+rows.slice(0,4).map(function(r){var t=r[1];return '<a class="hw-r" href="'+hwUrl(r[0],t)+'"><i>'+(IC[t.kind]||'ā')+'</i><span><b>'+esc(t.title)+'</b>'+(t.due?'<small>截止 '+esc(t.due.slice(5).replace('-','/'))+'</small>':'')+'</span><em>開始 →</em></a>'}).join('')+(rows.length>4?'<a class="hw-more" href="room.html?c='+encodeURIComponent(rows[0][0])+(S.guest?'&hw=1':'')+'">看全部 '+rows.length+' 份 →</a>':'')+'</div>'}
+(function(){var st=document.createElement('style');st.textContent='.hw-box{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(30,60,110,.07);padding:16px 18px;margin-bottom:14px;border-left:5px solid #E8833A}.hw-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.hw-h b{font-size:17px}.hw-h small{color:#C0601F;font-weight:700}.hw-r{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid #EEF2F8;text-decoration:none;color:var(--ink)}.hw-r:first-of-type{border-top:0}.hw-r i{font-style:normal;width:38px;height:38px;border-radius:11px;background:#FFF1E4;color:#C0601F;display:grid;place-items:center;font-weight:700;flex:none}.hw-r span{flex:1;min-width:0;display:flex;flex-direction:column}.hw-r b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hw-r small{font-size:12px;color:var(--mut)}.hw-r em{font-style:normal;background:#E8833A;color:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;flex:none}.hw-r:hover em{background:#CF6A22}.hw-more{display:block;text-align:right;font-size:13.5px;color:var(--p);text-decoration:none;margin-top:4px}';document.head.appendChild(st)})();
 /* HOME_V1811 Quinn：「學生可以選擇他要學習什麼」「畫面有點醜，重新排版」——先選要學什麼（免費課程／主題生詞／自己練習／老師的班級），下面只顯示那一塊 */
 (function(){var st=document.createElement('style');st.textContent=
  '.hm-me{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}.hm-me .av{width:54px;height:54px;font-size:23px}.hm-me h2{margin:0;font-size:23px;line-height:1.3}.hm-me small{color:var(--mut);font-size:13.5px}.hm-me .grow{flex:1}'
@@ -898,7 +905,7 @@ function ftBind(){var em=String(window.TEACHER_EMAIL||'').trim();
 async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasses();var st=stats(),wl=wrongList(),cs=p.classes||[],zy=isZY(),r=p.req,mo=maxOpen();
   var tab=S.tab=hmTab();var nd=Object.keys(p.lessons||{}).length;
   var h=''/* HDME_V1850 Quinn：「姓名那些我是希望放在這邊的」——名字移到最上面那一條 */
-   +hmToday(st)
+   +hmToday(st)+hmHw()
    +(hmShow().length>1?'<p class="hm-q">選一個開始</p><div class="hm-pk pk'+hmShow().length+'" style="grid-template-columns:repeat('+hmShow().length+',1fr)">':'<div class="hm-pk" hidden>')
    +'<button type="button" data-tab="course"'+(tab==='course'?' class="on"':'')+'><i>📘</i><b>免費課程</b><small>照等級一課一課學，每課 10 個詞</small></button>'
    +'<button type="button" data-tab="topic"'+(tab==='topic'?' class="on"':'')+'><em>新</em><i>🍎</i><b>主題生詞</b><small>家庭、食物、動物…</small></button>'
