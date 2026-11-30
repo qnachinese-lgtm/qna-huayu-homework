@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1944';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1945';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -622,12 +622,26 @@ function hmKid(zy){var KT=hmKidTask();if(KT)return KT;var KP=kidPlan(),TL=KP&&KP
   var cur=kStep(t[1]);if(cur>ST.length)cur=ST.length;
   var path='<div class="ks-path">'+ST.map(function(x,k){return (k?'<span class="ks-ln'+(k<=cur?' on':'')+'"></span>':'')+'<span class="ks-dot'+(k<cur?' done':k===cur?' now':'')+'">'+(k<cur?'✓':x.ic)+'</span>'}).join('')+'</div>';
   var top='<div class="kd-top">'+(WT&&TL.length===1?'':'<button type="button" class="kd-back" id="tp-back">← 回主題</button>')+'<h2>'+t[1]+'</h2></div>'+path;
-  if(cur>=ST.length)return top+'<div class="ks-card ks-end"><i>🎉</i><b>全部完成了！</b><button type="button" class="ks-go" data-kreset="'+esc(t[1])+'">再玩一次 ↻</button></div>';
+  if(cur>=ST.length){setTimeout(function(){kidWin(t[1])},350);return top+'<div class="ks-card ks-end"><i>🎉</i><b>全部完成了！</b><button type="button" class="ks-go" data-kreset="'+esc(t[1])+'">再玩一次 ↻</button></div>';}
   var x=ST[cur];
   if(cur===0)return top+'<div class="ks-card"><b class="ks-n">第 1 步</b><h3>👂 聽一聽</h3><p class="ks-tip">點圖片，聽聽看怎麼說</p></div>'
    +'<div class="kd-ws">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+'</div>'}).join('')+'</div>'
    +'<div class="ks-next"><button type="button" class="ks-go" data-kset="1" data-ktp="'+esc(t[1])+'">'+(ST.length>1?'下一步 →':'完成 ✓')+'</button></div>';
   return top+'<div class="ks-card"><b class="ks-n">第 '+(cur+1)+' 步</b><i>'+x.ic+'</i><h3>'+x.lb+'</h3><button type="button" class="ks-go" '+x.at+' data-kset="'+(cur+1)+'" data-ktp="'+esc(t[1])+'">開始 ▶</button></div>'}
+/* KIDWIN_V1945 Quinn：「出現一張『今天的貼紙』全螢幕動畫，讓他們有完成感」——一個主題的步驟全部做完，跳出全螢幕貼紙（同一個主題一天一次），也收進貼紙本 */
+async function kidWin(tp){var day=new Date().toISOString().slice(0,10),key='qna_kwin_'+tp+'_'+day;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+  if(document.getElementById('kwin'))return;var it=topicItems(tp).filter(function(x){return x.img});var im=it.length?it[Math.floor(Math.random()*it.length)].img:'';var T=TOPICS.filter(function(x){return x[1]===tp})[0];
+  var cf='';for(var i=0;i<36;i++){cf+='<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.4+Math.random()*1.8).toFixed(2)+'s;background:'+['#F2B33D','#E8833A','#4FA872','#3D6FB0','#E06D9C','#8370CF'][i%6]+';transform:rotate('+(Math.random()*360|0)+'deg)"></i>'}
+  var w=document.createElement('div');w.id='kwin';w.innerHTML='<div class="kw-cf">'+cf+'</div><div class="kw-b"><div class="kw-t">🎉 太棒了！</div><div class="kw-st">'+(im?'<img src="'+im+'" alt="">':'<span>'+(T?T[0]:'⭐')+'</span>')+'<em>★</em></div><div class="kw-s">你拿到「<b>'+esc(tp)+'</b>」的貼紙</div><div class="kw-en">You got a sticker!</div><button type="button" class="ks-go" id="kw-ok">好！</button></div>';
+  document.body.appendChild(w);try{speak('太棒了')}catch(e){}
+  $('kw-ok').onclick=function(){w.classList.add('out');setTimeout(function(){w.remove()},300)};
+  if(!stickers()[tp]){try{var FP2=firebase.firestore.FieldPath;await pref().update(new FP2('stickers',tp),new Date().toISOString())}catch(e){}S.prof.stickers=Object.assign({},S.prof.stickers||{});S.prof.stickers[tp]=new Date().toISOString();try{if(S.guest)gPersist(S.prof)}catch(e){}}}
+(function(){var st=document.createElement('style');st.textContent='#kwin{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,rgba(255,244,221,.97),rgba(253,227,232,.97));display:flex;align-items:center;justify-content:center;animation:kwFade .3s ease-out}#kwin.out{opacity:0;transition:opacity .3s}'
+ +'.kw-cf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.kw-cf i{position:absolute;top:-20px;width:14px;height:22px;border-radius:3px;animation:kwFall linear infinite}'
+ +'.kw-b{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px}.kw-t{font-size:clamp(40px,7vw,64px);font-weight:700;color:#C0601F;animation:kwPop .6s cubic-bezier(.2,1.6,.4,1) both}'
+ +'.kw-st{position:relative;width:min(56vw,300px);height:min(56vw,300px);border-radius:50%;background:#fff;border:10px solid #F2B33D;box-shadow:0 14px 40px rgba(192,96,31,.3),0 0 0 8px #fff;display:grid;place-items:center;animation:kwSpin 1s cubic-bezier(.2,1.4,.4,1) .15s both}.kw-st img{width:72%;height:72%;object-fit:contain}.kw-st span{font-size:min(30vw,150px)}.kw-st em{position:absolute;top:-8px;right:-8px;width:72px;height:72px;border-radius:50%;background:#F2B33D;color:#fff;font-style:normal;font-size:44px;display:grid;place-items:center;box-shadow:0 4px 0 #C98A1A;animation:kwPop .5s cubic-bezier(.2,1.8,.4,1) .9s both}'
+ +'.kw-s{font-size:clamp(24px,4vw,34px);color:#3A2A1A}.kw-s b{color:#C0601F}.kw-en{font-size:20px;color:#8A6A4A;font-family:"Times New Roman",Tinos,serif;margin-top:-8px}#kwin .ks-go{animation:kwPop .5s ease-out 1.2s both}'
+ +'@keyframes kwFade{from{opacity:0}}@keyframes kwPop{from{transform:scale(0);opacity:0}}@keyframes kwSpin{from{transform:scale(0) rotate(-200deg);opacity:0}}@keyframes kwFall{to{top:110%;transform:rotate(720deg)}}';document.head.appendChild(st)})();
 function kStep(tp){try{return +(localStorage.getItem('qna_kstep_'+tp)||0)||0}catch(e){return 0}}
 function kStepSet(tp,n){try{localStorage.setItem('qna_kstep_'+tp,String(n))}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kset],[data-kreset]');if(!b)return;
@@ -1238,7 +1252,7 @@ try{document.body.classList.add('lg-'+(localStorage.getItem('qna_ui_lang')||'zh'
    要學的詞（題目的漢字、選項、詞卡）不另外標，免得洩漏答案。 */
 function rbMode(){var L='zh';try{L=localStorage.getItem('qna_ui_lang')||'zh'}catch(e){}if(L!=='zh'||!S.prof)return '';
   var cs=(PV&&PV.pc)?[PV.pc]:(S.prof.classes||[]);for(var i=0;i<cs.length;i++){var c=S.cls&&S.cls[cs[i]];if(!c)continue;/*RBDEF_V1906 Quinn：「預設是兩個一起出現」*/if(c.ruby===undefined||c.ruby===null)return 'pz';if(c.ruby==='py'||c.ruby==='zy'||c.ruby==='pz')return c.ruby}return ''}
-var RB_SEL='.ks-card h3,.ks-n,.ks-tip,.ks-end b,.kd-h h3,.kd-tp b,.kd-g b,.kd-top h2,.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
+var RB_SEL='.kw-t,.kw-s,.ks-card h3,.ks-n,.ks-tip,.ks-end b,.kd-h h3,.kd-tp b,.kd-g b,.kd-top h2,.hm-q,.hm-pk b,.hm-pk small,.hm-ph h3,.hm-ph>small,.hm-tp b,.tq-back,.tq-tt h3,.tq-lab b,.tq-lab small,.tq-m b,.tq-m small,.qt b,.qt small,p.sub,.nav button,.ls-play small,.tn-o small,.rs-msg,.rs-lab,.rs-btns .btn,.sf-again,.fl-tw small';
 /* RBTD_V1934 Quinn：「太亂了吧?」——上面「今天的目標」小卡不標讀音（字太小、擠在一起） */
 var RB_NO='.hz,.tq-w,.pk-o b,.sf-wd,rb-w,svg,input,textarea,select,.zs,.zhk,.py';
 var rbLoading=0;
