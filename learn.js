@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1925';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1927';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -659,7 +659,7 @@ function kidsRow(tp,pic){/*FEEDONLY_V1897*/var g=KG.filter(function(x){return (x
   return '<div class="tq-lab"><b>🧒 國小遊戲</b><small>用這個主題的詞玩</small></div><div class="tq-modes kg-modes" style="grid-template-columns:repeat(3,1fr)">'+g.map(function(x){var c=KC[x[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" data-kg="'+x[0]+'"><i>'+x[1]+'</i><span><b>'+x[2]+'</b></span></button>'}).join('')+'</div>'}
 function kidsGo(g,tp){var its=topicItems(tp),voices={},imgs={};
   var items=its.map(function(it){if(VCACHE[it.h])voices[it.h]=VCACHE[it.h];if(it.img)imgs[it.h]=it.img;var m=(TEN_T[tp]&&TEN_T[tp][it.h])||TEN[it.h]||'';return it.h+' '+it.syls.map(function(x){return markSyl(x.base,x.tone)}).join('')+(m?' ＝ '+m:'')});
-  var K={nosave:!gCan(),g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
+  var K={ruby:(function(){var x=kidCls();if(x)return x.ruby;var m=rbMode();return m||''})(),nosave:!gCan(),g:g,topic:tp,title:(KG.filter(function(x){return x[0]===g})[0]||['','',''])[2]+'・'+tp,items:items,imgs:imgs,voices:voices,scr:isZY()?'zy':'py',at:Date.now()};
   try{localStorage.setItem('qna_kself',JSON.stringify(K));sessionStorage.setItem('qna_kret',tp)}catch(e){return toast('這台裝置不能開遊戲')}
   location.href='cgame.html?self=1&g='+encodeURIComponent(g)}
 (function(){var st=document.createElement('style');st.textContent='.kg-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}.kg-b{border:0;border-radius:16px;background:#FFF4DD;padding:10px 6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;cursor:pointer;color:var(--ink);transition:.15s}.kg-b:nth-child(2){background:#E6F2FF}.kg-b:nth-child(3){background:#FDEBEF}.kg-b:nth-child(4){background:#EAF6EE}.kg-b:nth-child(5){background:#F3EEFB}.kg-b:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(30,60,110,.10)}.kg-b i{font-style:normal;font-size:22px}.kg-b b{font-size:15px}@media(max-width:760px){.kg-row{grid-template-columns:repeat(3,1fr)}.kg-b{flex-direction:column;gap:2px;padding:8px 4px}.kg-b b{font-size:13.5px}}';document.head.appendChild(st)})();
