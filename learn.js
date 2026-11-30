@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1906';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1908';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -475,12 +475,12 @@ async function loadClasses(){var cs=S.prof.classes||[];for(var i=0;i<cs.length;i
 +'.tp-pic{display:flex!important;align-items:center;gap:12px;width:100%;margin-top:10px;text-align:left!important;padding:12px 16px!important}.tp-pic i{margin:0!important}.tp-pic small{margin-left:auto}'
 +'.src-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.src-row button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink)}.src-row button.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}.src-row .tw{border-color:#E8C77A;background:#FFF8E6}.src-row .tw.on{background:#C98A1B;border-color:#C98A1B;color:#fff}'
 +'.pr-hero{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1E4C86,#3D6FB0);color:#fff;border-radius:18px;padding:16px 20px;margin-bottom:14px}.pr-hero h3{margin:0;font-size:21px}.pr-hero small{color:#CFDCEE;font-size:13px}.pr-hero span{font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;font-size:20px;text-align:right;line-height:1.3;opacity:.85;letter-spacing:2px}'
-+'.pr-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.pr-tabs button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 6px;font-family:inherit;font-size:14.5px;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.pr-tabs i{font-style:normal;width:24px;height:24px;border-radius:8px;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:14px}.pr-tabs button.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}.pr-tabs button.on i{background:rgba(255,255,255,.2);color:#fff}'
++'.pr-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.pr-tabs button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 6px;font-family:inherit;font-size:14.5px;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.pr-tabs i{font-style:normal;width:24px;height:24px;border-radius:8px;background:var(--ps);color:var(--p);display:grid;place-items:center;font-size:14px}.pr-tabs button.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}.pr-tabs button.on i{background:rgba(255,255,255,.2);color:#fff}'
 +'.pr-g{background:var(--bg);border-radius:16px;padding:10px 12px 12px;margin-bottom:10px}.pr-gh{font-size:13px;font-weight:700;color:var(--c);margin-bottom:8px}.pr-gi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pr-gi div{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 1px 4px rgba(30,60,110,.06)}.pr-gi b{display:block;font-size:24px;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;color:var(--c)}.pr-gi em{display:block;font-style:normal;font-size:18px}.pr-gi small{color:var(--mut);font-size:12.5px}'
 +'.pr-cv{width:64px;height:60px;margin:2px auto}.pr-tone>div{border-top:4px solid var(--c)!important}.pr-tone b{color:var(--c)!important}.pr-tone .ex{font-size:15px}'
 +'.pr-say{margin-top:14px;background:#F4F7FB;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif}.pr-say span{font-family:inherit;color:var(--mut);font-size:14px}.pr-say b{font-size:26px}'
 +'.pr-ex{display:flex;gap:8px;flex-wrap:wrap}.pr-ex span{border-radius:8px;padding:3px 10px;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;font-size:15px}.pr-ex .ok{background:#EAF6EF;color:#2E7D4F}.pr-ex .no2{background:#FDECEC;color:#B23B2E;text-decoration:line-through;text-decoration-thickness:1px}'
-+'@media(max-width:760px){.pr-tabs{grid-template-columns:repeat(4,1fr);gap:6px}.pr-tabs button{font-size:13px;padding:8px 2px;gap:3px}.pr-tabs i{display:none}.pr-hero span{font-size:16px}}'
++'@media(max-width:760px){.pr-tabs{grid-template-columns:repeat(3,1fr);gap:6px}.pr-tabs button{font-size:13px;padding:8px 2px;gap:3px}.pr-tabs i{display:none}.pr-hero span{font-size:16px}}'
 +'.pr-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.pr-grid div{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}.pr-grid b{display:block;font-size:22px;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;color:var(--p)}.pr-grid em{display:block;font-style:normal;font-size:18px}.pr-grid small{color:var(--mut);font-size:12.5px}'
 +'.pr-tb{border:1px solid var(--line);border-radius:12px;overflow:hidden}.pr-tb>div{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.3fr;padding:8px 12px;border-top:1px solid #EEF2F8;align-items:center}.pr-tb>div:first-child{border-top:0}.pr-hd{background:#F4F7FB;font-size:12.5px;color:var(--mut)}.pr-tb b{font-size:18px;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;color:var(--p);font-weight:700}.pr-tb em{font-style:normal;font-size:17px}.pr-tb .zhk span{font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;font-size:16px}.pr-tb small{font-size:14px}'
 +'.pr-tone{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.pr-tone>div{border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center;display:flex;flex-direction:column;gap:4px}.pr-tone .tn{font-weight:700}.pr-tone b{font-size:34px;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif;color:var(--p)}.pr-tone em{font-style:normal;font-size:14px}.pr-tone small{color:var(--mut)}'
@@ -655,8 +655,8 @@ var PR_RULE=[
  ['兒化','在音節後面加 r。','huār（花兒）'],
  ['詞要連寫','以「詞」為單位連在一起寫，詞和詞之間空一格。','wǒ xǐhuan hē chá','wǒ xǐ huan hē chá'],
  ['大寫','句子第一個字母、人名地名的第一個字母大寫；姓和名分開寫。','Wáng Xiǎomíng zhù zài Táiběi.','wáng xiǎomíng zhù zài táiběi.']];
-function hmPyref(){var k=S.pr||'init';var tabs=[['init','聲母'],['fin','韻母'],['tone','聲調'],['rule','書寫規則']];
-  var IC={init:'ㄅ',fin:'ㄚ',tone:'ˇ',rule:'✎'};
+function hmPyref(){var k=S.pr||'init';var tabs=[['init','聲母'],['fin','韻母'],['tone','聲調'],['rule','書寫規則'],['quiz','規則練習'],['zyq','拼音↔注音']];
+  var IC={init:'ㄅ',fin:'ㄚ',tone:'ˇ',rule:'✎',quiz:'✓',zyq:'⇄'};
   var h='<div class="pr-hero"><div><h3>拼音表</h3><small>拼音、注音對照和書寫規則</small></div><span class="zhk">b p m f<br>ㄅㄆㄇㄈ</span></div><div class="pr-tabs">'+tabs.map(function(t){return '<button type="button" data-pr="'+t[0]+'" class="'+(k===t[0]?'on':'')+'"><i>'+IC[t[0]]+'</i>'+t[1]+'</button>'}).join('')+'</div>';
   /* PYREF2_V1857 Quinn：「不用這樣分，但是可以按照順序做；韻母不是這樣顯示」——聲母、韻母都用一樣的卡片，照順序排，不分組 */
   if(k==='init')h+='<p class="hm-sub">一共 21 個聲母・按一下可以聽例字</p><div class="pr-cards zhk">'+PR_INIT.map(function(x){return '<div data-say="'+esc(x[2])+'"><b>'+x[0]+'</b><em>'+x[1]+'</em><small>'+x[2]+' '+x[3]+'</small></div>'}).join('')+'</div>';
@@ -667,7 +667,73 @@ function hmPyref(){var k=S.pr||'init';var tabs=[['init','聲母'],['fin','韻母
       return '<div style="--c:'+TC[i]+'"><span class="tn">'+x[0]+'</span><svg viewBox="0 0 64 60" class="pr-cv"><path d="M4 8H60M4 30H60M4 52H60" stroke="#EEF2F8" stroke-width="1.5"/>'+(TP[i]?'<path d="'+TP[i]+'" fill="none" stroke="'+TC[i]+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="32" cy="40" r="6" fill="'+TC[i]+'"/>')+'</svg><b class="zhk">'+x[1]+'</b><em>'+x[2]+'</em><span class="zhk ex">'+x[3]+'</span><small>'+x[4]+'</small></div>'}).join('')+'</div>'
      +'<div class="pr-say zhk"><span>唸唸看：</span><b style="color:#E0533C">mā</b><b style="color:#E8A317">má</b><b style="color:#2E8B57">mǎ</b><b style="color:#2F6FD6">mà</b><b style="color:#8A97AB">ma</b></div>'}
   if(k==='rule')h+='<p class="hm-sub">綠色是對的寫法，紅色是常見的錯</p><div class="pr-rule">'+PR_RULE.map(function(x,i){return '<div><span class="no">'+(i+1)+'</span><div><b>'+x[0]+'</b><p>'+x[1]+'</p><div class="pr-ex zhk"><span class="ok">✓ '+esc(x[2])+'</span>'+(x[3]?'<span class="no2">✗ '+esc(x[3])+'</span>':'')+'</div></div></div>'}).join('')+'</div>';
+  if(k==='quiz'||k==='zyq')h+='<p class="hm-sub">'+(k==='quiz'?'拼音書寫規則，每回 10 題，答完會說明規則':'容易混的音節，看拼音選注音、看注音選拼音')+'</p>'+prqHtml(k);
   return h+'<p class="hm-sub" style="margin-top:16px;font-size:12.5px">依《漢語拼音方案》和教育部注音符號；本站拼音照華語八千詞和教育部《重編國語辭典》。</p>'}
+/* PRQ_V1908 Quinn：「這個班是想要給我的朋友練習漢語拼音，他主要想要練習拼音怎麼書寫，然後看拼音以及注音的規則，還有一些練習。因為他明年要考教育部認證考試」
+   拼音表裡多兩個練習：「規則練習」（標調位置、ü 省略、y／w、iu ui un、隔音號、變調、輕聲兒化、大寫連寫）和「拼音↔注音」（容易混的音節）。每回 10 題，答完附規則說明。 */
+var PRQ_BANK=[
+ ['標調','「六」的拼音怎麼寫？',['liù','lìu'],0,'iu、ui 的聲調標在後面那個字母上。'],
+ ['標調','「貴」的拼音怎麼寫？',['guì','gùi'],0,'iu、ui 的聲調標在後面那個字母上。'],
+ ['標調','「球」的拼音怎麼寫？',['qiú','qíu'],0,'iu、ui 的聲調標在後面那個字母上。'],
+ ['標調','「水」的拼音怎麼寫？',['shuǐ','shǔi'],0,'iu、ui 的聲調標在後面那個字母上。'],
+ ['標調','「好」的拼音怎麼寫？',['hǎo','haǒ'],0,'有 a 就標在 a 上。'],
+ ['標調','「狗」的拼音怎麼寫？',['gǒu','goǔ'],0,'沒有 a，有 o 或 e 就標在 o、e 上。'],
+ ['標調','「學」的拼音怎麼寫？',['xué','xúe'],0,'üe（寫成 ue）的聲調標在 e 上。'],
+ ['標調','「家」的拼音怎麼寫？',['jiā','jīa'],0,'有 a 就標在 a 上。'],
+ ['ü','「去」的拼音怎麼寫？',['qù','qǜ'],0,'j、q、x 和 y 後面的 ü 省略兩點，寫成 u。'],
+ ['ü','「魚」的拼音怎麼寫？',['yú','yǘ'],0,'j、q、x 和 y 後面的 ü 省略兩點，寫成 u。'],
+ ['ü','「女」的拼音怎麼寫？',['nǚ','nǔ'],0,'n、l 後面的 ü 要留兩點，不然會變成 nu、lu。'],
+ ['ü','「綠」的拼音怎麼寫？',['lǜ','lù'],0,'n、l 後面的 ü 要留兩點，不然會變成 nu、lu。'],
+ ['ü','「雪」的拼音怎麼寫？',['xuě','xüě'],0,'j、q、x 和 y 後面的 ü 省略兩點，寫成 u。'],
+ ['y／w','「衣」的拼音怎麼寫？',['yī','ī'],0,'i 自己成一個音節時寫成 yi。'],
+ ['y／w','「五」的拼音怎麼寫？',['wǔ','ǔ'],0,'u 自己成一個音節時寫成 wu。'],
+ ['y／w','「我」的拼音怎麼寫？',['wǒ','uǒ'],0,'u 開頭的韻母前面沒有聲母時，u 改成 w。'],
+ ['y／w','「也」的拼音怎麼寫？',['yě','iě'],0,'i 開頭的韻母前面沒有聲母時，i 改成 y。'],
+ ['y／w','「月」的拼音怎麼寫？',['yuè','üè'],0,'ü 開頭的韻母前面沒有聲母時，加 y、去兩點：yue。'],
+ ['y／w','「音」的拼音怎麼寫？',['yīn','īn'],0,'in、ing 自己成音節時前面加 y：yin、ying。'],
+ ['y／w','「問」的拼音怎麼寫？',['wèn','uèn'],0,'uen 前面沒有聲母時寫成 wen。'],
+ ['省寫','「論」的拼音怎麼寫？',['lùn','luèn'],0,'uen 前面有聲母時省寫成 un。'],
+ ['省寫','「有」的拼音怎麼寫？',['yǒu','yǐu'],0,'iou 前面沒有聲母時寫成 you；有聲母才省寫成 iu。'],
+ ['省寫','「為」的拼音怎麼寫？',['wèi','wuì'],0,'uei 前面沒有聲母時寫成 wei；有聲母才省寫成 ui。'],
+ ['隔音號','「西安」的拼音怎麼寫？',['Xī\'ān','Xīān'],0,'a、o、e 開頭的音節接在別的音節後面，中間要加隔音號 \'，不然會讀成 xiān。'],
+ ['隔音號','「可愛」的拼音怎麼寫？',['kě\'ài','kěài'],0,'a、o、e 開頭的音節接在別的音節後面，中間要加隔音號 \'。'],
+ ['隔音號','「平安」的拼音怎麼寫？',['píng\'ān','píngān'],0,'加隔音號，才不會讀成 pín gān。'],
+ ['隔音號','「天安門」的拼音怎麼寫？',['Tiān\'ānmén','Tiānānmén'],0,'a、o、e 開頭的音節前面要加隔音號 \'。'],
+ ['變調','「不要」的「不」讀幾聲？',['二聲 bú','四聲 bù'],0,'「不」在四聲前面讀二聲。'],
+ ['變調','「一個」的「一」讀幾聲？',['二聲 yí','四聲 yì'],0,'「一」在四聲前面讀二聲。'],
+ ['變調','「一起」的「一」讀幾聲？',['四聲 yì','二聲 yí'],0,'「一」在一、二、三聲前面讀四聲。'],
+ ['變調','「你好」的拼音怎麼寫？',['nǐ hǎo','ní hǎo'],0,'兩個三聲連在一起，第一個讀成二聲，但是拼音照原調寫。'],
+ ['輕聲','拼音的輕聲怎麼標？',['不標調號','在前面加 ˙'],0,'拼音的輕聲不標調號；注音的輕聲才在前面加 ˙。'],
+ ['輕聲','注音的輕聲怎麼標？',['在前面加 ˙','不標'],0,'注音的輕聲在前面加 ˙；一聲才不標。'],
+ ['兒化','「花兒」的拼音怎麼寫？',['huār','huāer'],0,'兒化在音節後面直接加 r。'],
+ ['大寫','人名「王小明」怎麼寫？',['Wáng Xiǎomíng','Wángxiǎomíng','wáng xiǎomíng'],0,'姓和名分開寫，第一個字母都大寫。'],
+ ['大寫','地名「臺北」怎麼寫？',['Táiběi','Tái Běi','táiběi'],0,'地名連寫，第一個字母大寫。'],
+ ['連寫','「我喜歡喝茶。」怎麼寫？',['Wǒ xǐhuan hē chá.','wǒ xǐ huan hē chá.'],0,'以詞為單位連寫，詞和詞之間空一格；句子第一個字母大寫。'],
+ ['空韻','「是」的拼音怎麼寫？',['shì','shìh'],0,'zhi、chi、shi、ri、zi、ci、si 的 i 不念 i，但拼音就寫 i；注音只寫聲母 ㄕˋ。']
+];
+var PRQ_TRICK=['zhī','chī','shí','rì','zì','cí','sì','yú','jù','qù','xū','yuán','yún','yuè','xué','ér','wén','wēng','zhōng','yǒu','liù','guì','lùn','xióng','yòng','nǚ','lǜ','yīn','yīng','wǒ','yě','duō','gěi','xiè','huā','kuài','jiǔ','qún','juǎn','cóng','sēn','shēng','zhuāng','chuán','rè','zǒu','cài','suì','niú','lüè'];
+var PRQ_SW=[['zh','z'],['ch','c'],['sh','s'],['z','zh'],['c','ch'],['s','sh'],['j','zh'],['q','ch'],['x','sh'],['n','l'],['l','n'],['f','h'],['h','f'],['ong','eng'],['eng','ong'],['eng','en'],['en','eng'],['ang','an'],['an','ang'],['ing','in'],['in','ing'],['iu','ui'],['ui','iu'],['uo','ou'],['ou','uo'],['ü','u'],['u','ü'],['ie','ei'],['ei','ie'],['un','ong'],['ian','iang'],['uan','uang'],['üe','ue'],['er','e'],['r','l']];
+function prqSyl(p){var s=parsePinyin(p);return s.length===1&&!s[0].junk?{base:s[0].base,tone:s[0].tone,b:s[0].base,t:s[0].tone}:null}
+var PRQ_OK=null;function prqValid(){if(PRQ_OK)return PRQ_OK;PRQ_OK={};try{(window.PY8000||[]).forEach(function(b){b.split('\n').forEach(function(l){var p=l.split(' ')[1];if(!p)return;parsePinyin(p.split('|')[0]).forEach(function(x){if(!x.junk)PRQ_OK[x.base]=1})})})}catch(e){}return PRQ_OK}
+function prqZyOpts(sy){var ok=prqValid(),seen={},out=[];var add=function(b,t){var k=b+t;if(seen[k]||!ok[b])return;seen[k]=1;out.push({b:b,t:t})};add(sy.base,sy.tone);
+  shuffle(PRQ_SW).forEach(function(w){if(out.length>=4)return;var i=sy.base.indexOf(w[0]);if(i<0)return;add(sy.base.slice(0,i)+w[1]+sy.base.slice(i+w[0].length),sy.tone)});
+  shuffle([1,2,3,4,5]).forEach(function(t){if(out.length<4)add(sy.base,t)});return out}
+function prqNew(k){var qs=[];
+  if(k==='quiz')qs=shuffle(PRQ_BANK).slice(0,10).map(function(x){var o=x[2].map(function(v,i){return {v:v,ok:i===x[3]}});o=shuffle(o);return {tag:x[0],q:x[1],o:o.map(function(y){return y.v}),a:o.findIndex(function(y){return y.ok}),why:x[4],py:1}});
+  else qs=shuffle(PRQ_TRICK).slice(0,10).map(function(p,i){var sy=prqSyl(p);if(!sy||!window.ZY)return null;var os=shuffle(prqZyOpts(sy));var a=os.findIndex(function(y){return y.b===sy.base&&y.t===sy.tone});
+    var zy=function(y){return ZY.syl(y.b,y.t)},py=function(y){return markSyl(y.b,y.t)};
+    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),a:a,why:py(sy)+' ＝ '+zy(sy)}}).filter(Boolean);
+  S.prq={k:k,qs:qs,i:0,ok:0,pick:-1};}
+function prqHtml(k){if(!S.prq||S.prq.k!==k)prqNew(k);var R=S.prq;
+  if(R.i>=R.qs.length)return '<div class="prq-end"><b>'+R.ok+' / '+R.qs.length+'</b><p>'+(R.ok===R.qs.length?'全部答對！':R.ok>=7?'很不錯，再練一回會更熟。':'看看「書寫規則」再試一次。')+'</p><button type="button" class="btn" data-prq="again">再練 10 題</button></div>';
+  var q=R.qs[R.i],done=R.pick>=0;
+  return '<div class="prq"><div class="prq-top"><span class="prq-tag">'+esc(q.tag)+'</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・答對 '+R.ok+'</span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+esc(q.show)+'</div>':'')
+   +'<div class="prq-o">'+q.o.map(function(v,i){return '<button type="button" data-prq="'+i+'" class="zhk'+(done?(i===q.a?' ok':i===R.pick?' no':''):'')+'"'+(done?' disabled':'')+'>'+esc(v)+'</button>'}).join('')+'</div>'
+   +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+esc(q.why)+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button>':'')+'</div>'}
+function prqBind(){document.querySelectorAll('[data-prq]').forEach(function(b){b.onclick=function(){var v=b.dataset.prq,R=S.prq;if(!R)return;
+  if(v==='again'){S.prq=null;home();return}if(v==='next'){R.i++;R.pick=-1;home();return}
+  if(R.pick>=0)return;R.pick=+v;if(R.pick===R.qs[R.i].a)R.ok++;home()}})}
+(function(){var st=document.createElement('style');st.textContent='.prq{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}.prq-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}.prq-tag{background:var(--ps);color:var(--p);border-radius:999px;padding:3px 10px;font-weight:700}.prq-q{font-size:19px;margin:14px 0 10px;font-weight:700}.prq-show{font-size:40px;text-align:center;margin:6px 0 14px;color:var(--p)}.prq-o{display:grid;gap:10px}.prq-o button{min-height:52px;border:1px solid var(--line);background:#fff;border-radius:14px;font-size:21px;cursor:pointer;color:var(--ink);font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif}.prq-o button.ok{background:#E8F6EE;border-color:#2E8B57;color:#1E6B42;font-weight:700}.prq-o button.no{background:#FDECEA;border-color:#D9534F;color:#A33}.prq-why{margin-top:12px;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.6}.prq-why.ok{background:#E8F6EE;color:#1E6B42}.prq-why.no{background:#FFF4E5;color:#7A4A00}.prq-nx{margin-top:12px;width:100%}.prq-end{text-align:center;border:1px solid var(--line);border-radius:18px;padding:26px;background:#fff}.prq-end b{font-size:40px;color:var(--p)}.prq-end p{margin:6px 0 14px;color:var(--mut)}';document.head.appendChild(st)})();
 /* TODAY_V1818 Quinn：「設計排版好看，增加學習者學習中文的興趣」——今天的目標、連續天數、這週每天練了沒、今日一詞 */
 var GOAL=20;
 function hmToday(st){var days=(S.prof&&S.prof.days)||{},td=+days[dayStr(0)]||0,pct=Math.min(100,Math.round(td/GOAL*100));
@@ -791,7 +857,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
   if(tab==='course')courseBind();
-  document.querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){S.pr=b.dataset.pr;home()}});
+  document.querySelectorAll('[data-pr]').forEach(function(b){b.onclick=function(){S.pr=b.dataset.pr;S.prq=null;home()}});prqBind();
   document.querySelectorAll('[data-tp]').forEach(function(b){b.onclick=function(){S.topic=b.dataset.tp;home()}});
   if($('tp-back'))$('tp-back').onclick=function(){S.topic='';home()};
   document.querySelectorAll('[data-tmode]').forEach(function(b){b.onclick=function(){startRun(b.dataset.tmode,null,null,S.topic)}});
