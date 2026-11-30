@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1913';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1914';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -152,7 +152,7 @@ function pfCls(){var cs=(S.prof&&S.prof.classes)||[];
    +'<div class="pc-join"><input id="jc" maxlength="8" placeholder="輸入老師給的班級代碼" autocomplete="off"><button type="button" id="jb">加入</button></div></div></div>'}
 function hdOutRm(){var o=document.getElementById('out');if(o&&o.closest('header'))o.remove();var me=document.getElementById('hd-me');if(me)me.remove()}
 /* UNAME_V1913 Quinn：「直接有一種是姓名、帳號、密碼。不用 email。但是學生可以透過她的基本資料新增 email」——帳號註冊：登入用的 Email 是「帳號@id.qnachinese.invalid」（不會寄信、不用驗證）；之後在我的資料加 Email，就改成用那個 Email 登入 */
-var UDOM='@id.qnachinese.invalid';function isU(em){return /@id\.qnachinese\.invalid$/i.test(String(em||''))}function uOf(em){return isU(em)?String(em).replace(/@.*/,''):''}
+var UDOM='@id.qnachinese.invalid';/*UREG_V1914 Quinn：「目前先限定這個班，其他班級不要影響」——只有這些班的學生看得到「用帳號註冊」*/var UREG=['CUZ2WL'];function uregCls(){var c='';try{c=(new URLSearchParams(location.search).get('c')||'').toUpperCase()}catch(e){}if(UREG.indexOf(c)<0){c=String(gGet('qna_gcls')||'').toUpperCase()}if(UREG.indexOf(c)<0&&S.rd&&S.rd.cls)c=S.rd.cls;return UREG.indexOf(c)>=0?c:''}function isU(em){return /@id\.qnachinese\.invalid$/i.test(String(em||''))}function uOf(em){return isU(em)?String(em).replace(/@.*/,''):''}
 function askBox(title,label,type,ph,tip){return new Promise(function(res){var w=document.createElement('div');w.className='mdl';w.innerHTML='<div class="ask-b"><h3>'+esc(title)+'</h3>'+(tip?'<p>'+tip+'</p>':'')+'<label>'+esc(label)+'<input type="'+(type||'text')+'" placeholder="'+esc(ph||'')+'"></label><div class="ask-a"><button type="button" class="btn ghost" data-n>取消</button><button type="button" class="btn" data-y>確定</button></div></div>';document.body.appendChild(w);var i=w.querySelector('input');setTimeout(function(){i.focus()},30);
   var done=function(v){w.remove();res(v)};w.querySelector('[data-n]').onclick=function(){done(null)};w.querySelector('[data-y]').onclick=function(){done(i.value.trim())};i.onkeydown=function(e){if(e.key==='Enter')done(i.value.trim())};w.onclick=function(e){if(e.target===w)done(null)}})}
 (function(){var st=document.createElement('style');st.textContent='.ask-b{background:#fff;border-radius:20px;padding:22px;width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.25)}.ask-b h3{margin:0;font-size:18px}.ask-b p{margin:0;color:var(--mut);font-size:14px;line-height:1.6}.ask-b label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:700;color:#4A5B75}.ask-b input{height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;font-weight:400}.ask-a{display:flex;gap:8px;justify-content:flex-end}.ask-a .btn{width:auto;padding:0 18px}.rk{display:flex;gap:6px;margin:2px 0 4px}.rk button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:13.5px;cursor:pointer;color:#4A5B75}.rk button.on{background:var(--ps,#E8F0FA);border-color:var(--p);color:var(--p);font-weight:700}';document.head.appendChild(st)})();
@@ -166,7 +166,7 @@ function entry(msg){hdOutRm();var m=S.mode;
   if(m==='acc')h+='<label class="l">帳號或 Email</label><input class="t" id="le" type="text" autocomplete="username" autocapitalize="none" placeholder="寫你的帳號或註冊用的 Email">'
    +'<label class="l">密碼</label><input class="t" id="lp" type="password" autocomplete="current-password">'+window.QREM_HTML
    +'<button class="btn" id="go" type="button">登入</button><p class="foot"><button type="button" class="lnk" id="fg">忘記密碼？</button></p>';
-  if(m==='reg'){var RK=(S.rd&&S.rd.k)||'acct';h+='<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'
+  if(m==='reg'){S.rd=S.rd||{};var UC=uregCls();if(UC)S.rd.cls=UC;var RK=UC?((S.rd&&S.rd.k)||'acct'):'email';S.rd.k=RK;h+=(UC?'':'<!--')+'<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'+(UC?'<p class="rowx" style="margin:0">班級：'+UC+'（註冊好就會加入這個班）</p>':'-->')
    +'<label class="l">你的名字 <span>老師會看到</span></label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
    +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="例如 peishan2026">':'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
    +'<label class="l">密碼 <span>至少 6 個字</span></label><input class="t" id="rp" type="password" autocomplete="new-password">'
@@ -200,7 +200,7 @@ async function goLogin(){var em=$('le').value.trim(),pw=$('lp').value;if(!em||!p
   $('go').disabled=true;say('登入中…',1);
   try{await auth.signInWithEmailAndPassword(em,pw)}
   catch(e){$('go').disabled=false;var c=String(e&&e.code||'');say(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)?'帳號（Email）或密碼不對':/too-many/.test(c)?'試太多次了，請等一下再試':/invalid-email/.test(c)?'Email 格式不對':'登入失敗，請再試一次')}}
-function regBind(){var R=S.rd;R.k=R.k||'acct';document.querySelectorAll('#rk button').forEach(function(b){b.onclick=function(){if(R.k!==b.dataset.k){R.k=b.dataset.k;R.e='';entry()}}});
+function regBind(){var R=S.rd;R.k=R.k||'email';document.querySelectorAll('#rk button').forEach(function(b){b.onclick=function(){if(R.k!==b.dataset.k){R.k=b.dataset.k;R.e='';entry()}}});
   ['rn','re','rp','rco'].forEach(function(id){var k={rn:'n',re:'e',rp:'p',rco:'co'}[id];if(R[k]!=null)$(id).value=R[k];$(id).addEventListener('input',function(){R[k]=this.value})});
   function setC(v){R.c=v;$('ddv').textContent=v;$('ddb').classList.add('has');document.querySelectorAll('#ddp button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});$('rco').style.display=v==='其他'?'block':'none'}
   if(R.c)setC(R.c);
@@ -211,13 +211,13 @@ function regBind(){var R=S.rd;R.k=R.k||'acct';document.querySelectorAll('#rk but
   if(R.z)setZ(R.z);document.querySelectorAll('#pz button').forEach(function(b){b.onclick=function(){setZ(b.dataset.z)}});
   var rb=document.querySelector('#f input.qrem');if(rb){rb.checked=!!R.rem;rb.onchange=function(){R.rem=this.checked}}
   if(S.focusEmail){S.focusEmail=0;setTimeout(function(){$('re').focus();$('re').select()},30)}}
-async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p||'',c=R.c==='其他'?(R.co||'').trim():(R.c||''),UA=R.k!=='email',un='';
+async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p||'',c=R.c==='其他'?(R.co||'').trim():(R.c||''),UC=uregCls(),UA=!!UC&&R.k==='acct',un='';
   if(!n)return say('請寫你的名字');if(UA){un=em.toLowerCase();if(!un)return say('請寫帳號');if(!/^[a-z0-9_.-]{3,20}$/.test(un))return say('帳號只能用英文、數字、底線，3–20 個字');em=un+UDOM}else{if(!em)return say('請寫 Email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say('Email 格式不對')}
   if(pw.length<6)return say('密碼至少 6 個字');if(!c)return say('請選國籍');if(!R.z)return say('請選拼音或注音');
   $('go').disabled=true;say('註冊中…',1);S.registering=true;
   /* SAMEMAIL_V1806 Quinn：「這兩邊的帳號可以是同一個信箱」——老師帳號的 Email 也能開練習帳號（同一組密碼） */
   function mkP(uid,ver){return db.collection('pstudents').doc(uid).set({uid:uid,name:n.slice(0,40),email:UA?'':em.toLowerCase(),uname:UA?un:'',country:c.slice(0,40),scr:R.z,
-      created_at:new Date().toISOString(),last_at:new Date().toISOString(),email_verified:!!ver,total:0,ok:0,days:{},wrong:{},classes:[],ua:String(navigator.userAgent||'').slice(0,160)})}
+      created_at:new Date().toISOString(),last_at:new Date().toISOString(),email_verified:!!ver,total:0,ok:0,days:{},wrong:{},classes:(UA&&UC)?[UC]:[],ua:String(navigator.userAgent||'').slice(0,160)})}
   try{var cr=await auth.createUserWithEmailAndPassword(em,pw);
     await mkP(cr.user.uid,false);
     if(UA){S.registering=false;await afterAuth(cr.user);return}
@@ -607,7 +607,7 @@ function sfOpen(){var tw=teacherItems(),cur=S.src;var m=document.createElement('
  +'.sfm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sfm-g button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:var(--ink)}.sfm-g button:hover{border-color:var(--p)}.sfm-g button.on{background:var(--p);color:#fff;border-color:var(--p)}.sfm-g button.on small{color:#DCE6F5}.sfm-g i{font-style:normal;font-size:28px}.sfm-g b{font-size:15px}.sfm-g small{font-size:12px;color:var(--mut)}@media(max-width:560px){.sfm-g{grid-template-columns:repeat(3,1fr);gap:8px}.sfm-g i{font-size:24px}.sfm-g b{font-size:14px}}';document.head.appendChild(st)})();
 function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length?'t':'';if(S.src==='t'&&!tw.length)S.src='';if(!(S.src==='t'||(S.src&&S.src.indexOf('tp:')===0)))S.src='tp:'+TOPICS[0][1];var T=S.src==='t',TP=S.src&&S.src.indexOf('tp:')===0?S.src.slice(3):'';/* SELFTOPIC_V1832 Quinn：「主題生詞可以放到自己練習這邊一起嗎」 */
   /* SELFUI_V1840 Quinn：自己練習換成跟主題頁一樣的圖卡風，一頁看完 */
-  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];/*NOLISTEN_V1911*/if((S.prof.classes||[]).some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('nolisten')>=0}))M=M.filter(function(m){return m[0]!=='listen'});
+  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];/*NOLISTEN_V1911*/if((S.prof.classes||[]).concat(S.guest?[gGet('qna_gcls')||'']:[]).some(function(c){var x=S.cls&&S.cls[c];return (x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('nolisten')>=0)||(String(c).toUpperCase()==='CUZ2WL'&&!(x&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('listen_on')>=0))}))M=M.filter(function(m){return m[0]!=='listen'});
   return '<div class="hm-ph"><h3>自己練習</h3><small>'+(TP?'選一個主題，每次 10 題':'老師幫你挑的詞・每次 10 題')+'</small></div>'
    /* SFSEL_V1862 Quinn：「要一直滾動下去，我不喜歡」——等級和主題改成兩個下拉選單，放同一排 */
    /* SFTOPIC_V1863 Quinn：「等級不要出現給學生，只保留主題生詞」——自己練習只選主題（有老師的詞表也放在這裡） */
