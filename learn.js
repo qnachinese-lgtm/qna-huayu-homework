@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1945';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1946';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -110,7 +110,7 @@ function pref(){if(S.preview)return PVREF;if(S.guest)return GREF;return db.colle
 /* ====== ① 入口：班級代碼／登入／註冊 ====== */
 /* HDOUT_V1843 Quinn：「登出可以放在上面，這裡太醜了」——登出移到最上面那條，跟語言、官網放一起 */
 function hdOut(){var bar=document.querySelector('header.bar');if(!bar)return;var old=document.getElementById('out');if(old)old.remove();var b=document.createElement('button');b.type='button';b.id='out';b.className='home2 hd-out';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span>登出</span>';bar.appendChild(b);
-  var om=document.getElementById('hd-me');if(om)om.remove();var p=S.prof||{};var me=document.createElement('button');me.type='button';me.title='我的資料';me.onclick=profOpen;me.id='hd-me';me.className='hd-me';var cl=clsLeft();me.innerHTML='<span class="hd-av">'+esc(String(p.name||'?').slice(0,1))+(cl?'<i class="hd-dot">'+cl+'</i>':'')+'</span><span class="hd-nm"><b>'+esc(p.name||'')+'</b><small>'+(S.guest?'代碼學生':'練習帳號')+'・'+(isZY()?'注音':'拼音')+'</small></span>';var sw=bar.querySelector('.lg-sw')||bar.querySelector('.home2');bar.insertBefore(me,sw)}
+  var om=document.getElementById('hd-me');if(om)om.remove();var p=S.prof||{};var me=document.createElement('button');me.type='button';me.title='我的資料';me.onclick=profOpen;me.id='hd-me';me.className='hd-me';var cl=clsLeft();me.innerHTML='<span class="hd-av">'+esc(String(p.name||'?').slice(0,1))+(cl?'<i class="hd-dot">'+cl+'</i>':'')+'</span><span class="hd-nm"><b>'+(function(){try{var b=badgeNow();return b?'<i class="hd-bd" title="'+b[2]+'">'+b[1]+'</i>':''}catch(e){return ''}})()+esc(p.name||'')+'</b><small>'+(S.guest?'代碼學生':'練習帳號')+'・'+(isZY()?'注音':'拼音')+'</small></span>';var sw=bar.querySelector('.lg-sw')||bar.querySelector('.home2');bar.insertBefore(me,sw)}
 /* PROF_V1852 Quinn：「我覺得這裡設計得不好」——我的資料改成左右兩欄：左邊頭像、名字和學習成績，右邊是一行一行的設定（下拉選單，不用一整排按鈕） */
 function profOpen(){var p=S.prof||{},zy=isZY(),LG=['越南語','印尼語','泰語','菲律賓語','英語','日語','韓語','其他'];
   var ct=String(p.contact||''),ci=ct.indexOf('：'),ctT=ci>0?ct.slice(0,ci):'LINE',ctV=ci>0?ct.slice(ci+1):ct;
@@ -634,7 +634,7 @@ async function kidWin(tp){var day=new Date().toISOString().slice(0,10),key='qna_
   var cf='';for(var i=0;i<36;i++){cf+='<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.4+Math.random()*1.8).toFixed(2)+'s;background:'+['#F2B33D','#E8833A','#4FA872','#3D6FB0','#E06D9C','#8370CF'][i%6]+';transform:rotate('+(Math.random()*360|0)+'deg)"></i>'}
   var w=document.createElement('div');w.id='kwin';w.innerHTML='<div class="kw-cf">'+cf+'</div><div class="kw-b"><div class="kw-t">🎉 太棒了！</div><div class="kw-st">'+(im?'<img src="'+im+'" alt="">':'<span>'+(T?T[0]:'⭐')+'</span>')+'<em>★</em></div><div class="kw-s">你拿到「<b>'+esc(tp)+'</b>」的貼紙</div><div class="kw-en">You got a sticker!</div><button type="button" class="ks-go" id="kw-ok">好！</button></div>';
   document.body.appendChild(w);try{speak('太棒了')}catch(e){}
-  $('kw-ok').onclick=function(){w.classList.add('out');setTimeout(function(){w.remove()},300)};
+  $('kw-ok').onclick=function(){w.classList.add('out');setTimeout(function(){w.remove();try{badgeCheck()}catch(e){}},300)};
   if(!stickers()[tp]){try{var FP2=firebase.firestore.FieldPath;await pref().update(new FP2('stickers',tp),new Date().toISOString())}catch(e){}S.prof.stickers=Object.assign({},S.prof.stickers||{});S.prof.stickers[tp]=new Date().toISOString();try{if(S.guest)gPersist(S.prof)}catch(e){}}}
 (function(){var st=document.createElement('style');st.textContent='#kwin{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 40%,rgba(255,244,221,.97),rgba(253,227,232,.97));display:flex;align-items:center;justify-content:center;animation:kwFade .3s ease-out}#kwin.out{opacity:0;transition:opacity .3s}'
  +'.kw-cf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.kw-cf i{position:absolute;top:-20px;width:14px;height:22px;border-radius:3px;animation:kwFall linear infinite}'
@@ -964,10 +964,20 @@ function stickers(){return (S.prof&&S.prof.stickers)||{}}
    貼紙簿：主題貼紙（主題全部答對）＋國小遊戲貼紙（七種遊戲過關，用 kids/ 的貼紙圖；七種都有拿到獎盃）。還沒拿到的是灰色。 */
 var KSTK2=[['kfish','sticker_fish','釣魚'],['kbub','sticker_bubble','戳泡泡'],['kfeed','sticker_feed','餵小動物'],['kflip','sticker_flip','圖片翻牌'],['kfrog','sticker_frog','青蛙過河'],['kblk','sticker_blocks','拼字積木'],['ktrain','sticker_train','詞語接龍火車']];
 function kidStk(){var g={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('qna_kid_stk_')===0){var a=JSON.parse(localStorage.getItem(k)||'[]');(a||[]).forEach(function(x){if(x&&x.g)g[x.g]=1})}}}catch(e){}return Object.keys(g)}
+/* BADGE_V1946 Quinn 選「5」：貼紙本升級——集滿 5、10、15、20、30 張貼紙換徽章，放在名字旁邊；拿到新徽章跳出慶祝畫面 */
+var BADGES=[[5,'🌱','小小學習家','Little Learner'],[10,'⭐','華語小達人','Chinese Star'],[15,'🏅','學習之星','Super Learner'],[20,'🏆','華語小冠軍','Chinese Champion'],[30,'👑','華語大王','Chinese King']];
+function stkCount(){var st=stickers(),kg=kidStk(),all=KSTK2.every(function(x){return kg.indexOf(x[0])>=0});return TOPICS.filter(function(x){return st[x[1]]}).length+kg.length+(all?1:0)}
+function badgeNow(){var n=stkCount(),b=null;BADGES.forEach(function(x){if(n>=x[0])b=x});return b}
+function badgeNext(){var n=stkCount();for(var i=0;i<BADGES.length;i++)if(n<BADGES[i][0])return BADGES[i];return null}
+function badgeCheck(){if(!S.prof||document.getElementById('kwin'))return;var b=badgeNow();if(!b)return;var key='qna_badge_seen_'+((S.user&&S.user.uid)||'g');var seen=0;try{seen=+(localStorage.getItem(key)||0)}catch(e){}if(b[0]<=seen)return;try{localStorage.setItem(key,String(b[0]))}catch(e){}
+  var cf='';for(var i=0;i<36;i++){cf+='<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*1.6).toFixed(2)+'s;animation-duration:'+(2.4+Math.random()*1.8).toFixed(2)+'s;background:'+['#F2B33D','#E8833A','#4FA872','#3D6FB0','#E06D9C','#8370CF'][i%6]+'"></i>'}
+  var w=document.createElement('div');w.id='kwin';w.innerHTML='<div class="kw-cf">'+cf+'</div><div class="kw-b"><div class="kw-t">🎊 新徽章！</div><div class="kw-st kw-bd"><span>'+b[1]+'</span></div><div class="kw-s">你是「<b>'+b[2]+'</b>」了！</div><div class="kw-en">'+b[3]+' · '+b[0]+' stickers</div><button type="button" class="ks-go" id="kw-ok">好！</button></div>';
+  document.body.appendChild(w);try{speak(b[2])}catch(e){}$('kw-ok').onclick=function(){w.classList.add('out');setTimeout(function(){w.remove();try{home()}catch(e){}},300)}}
+(function(){var st=document.createElement('style');st.textContent='.kw-bd{border-color:#8370CF!important;background:radial-gradient(circle,#fff 55%,#F3EEFB)!important}.hd-bd{margin-right:3px}.sb-bdg{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}.sb-bdg div{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;opacity:.35;filter:grayscale(1)}.sb-bdg div.on{opacity:1;filter:none}.sb-bdg i{font-style:normal;font-size:34px;width:60px;height:60px;border-radius:50%;background:#FFF4DD;display:grid;place-items:center;border:3px solid #F2B33D}.sb-bdg b{font-size:13px}.sb-bdg small{font-size:11.5px;color:var(--mut)}.sb-nx{text-align:center;color:#8A6A4A;font-size:14px;margin:0 0 8px}';document.head.appendChild(st)})();
 function stkBook(){var st=stickers(),kg=kidStk(),nT=TOPICS.filter(function(x){return st[x[1]]}).length,all=KSTK2.every(function(x){return kg.indexOf(x[0])>=0});
   var m=document.createElement('div');m.className='mdl sb-m';
-  m.innerHTML='<div class="sb"><button class="sb-x" type="button" aria-label="關閉">×</button><div class="sb-hd"><h2>⭐ 我的貼紙簿</h2><p>一共拿到 <b>'+(nT+kg.length+(all?1:0))+'</b> 張</p></div><div class="sb-bd">'+regNote('沒有註冊，貼紙不會留下來。')
-    +'<div class="sb-lab"><b>主題貼紙</b><small>主題的練習全部答對就拿到・'+nT+' / '+TOPICS.length+'</small></div><div class="sb-g">'+TOPICS.map(function(x){var on=!!st[x[1]];return '<div class="sb-s'+(on?' on':'')+'" style="--sb:'+TQ_BG[TOPICS.indexOf(x)%TQ_BG.length]+'"><span class="sb-c">'+stkImg(x[1])+'</span><b>'+esc(x[1])+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')+'</div>'
+  m.innerHTML='<div class="sb"><button class="sb-x" type="button" aria-label="關閉">×</button><div class="sb-hd"><h2>⭐ 我的貼紙簿</h2><p>一共拿到 <b>'+(nT+kg.length+(all?1:0))+'</b> 張</p></div><div class="sb-bd">'+regNote('沒有註冊，貼紙不會留下來。')+(function(){var n=stkCount(),nx=badgeNext();return '<div class="sb-lab"><b>🏅 我的徽章</b><small>集貼紙換徽章</small></div><div class="sb-bdg">'+BADGES.map(function(x){return '<div class="'+(n>=x[0]?'on':'')+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+x[0]+' 張</small></div>'}).join('')+'</div>'+(nx?'<p class="sb-nx">再 '+(nx[0]-n)+' 張貼紙，就能拿到 '+nx[1]+' '+nx[2]+'</p>':'<p class="sb-nx">全部徽章都拿到了！</p>')})()
+    +'<div class="sb-lab"><b>主題貼紙</b><small>'+(kidCls()?'走完一個主題就拿到':'主題的練習全部答對就拿到')+'・'+nT+' / '+TOPICS.length+'</small></div><div class="sb-g">'+TOPICS.map(function(x){var on=!!st[x[1]];return '<div class="sb-s'+(on?' on':'')+'" style="--sb:'+TQ_BG[TOPICS.indexOf(x)%TQ_BG.length]+'"><span class="sb-c">'+stkImg(x[1])+'</span><b>'+esc(x[1])+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')+'</div>'
     +'<div class="sb-lab"><b>遊戲貼紙</b><small>國小遊戲過關就拿到・'+kg.length+' / 7</small></div><div class="sb-g">'+KSTK2.map(function(x){var on=kg.indexOf(x[0])>=0;return '<div class="sb-s k'+(on?' on':'')+'"><span class="sb-c"><img src="kids/'+x[1]+'.webp" alt=""></span><b>'+x[2]+'</b>'+(on?'':'<small>還沒拿到</small>')+'</div>'}).join('')
     +'<div class="sb-s k tr'+(all?' on':'')+'"><span class="sb-c"><img src="kids/trophy.webp" alt=""></span><b>獎盃</b><small>'+(all?'七種都拿到了！':'七種遊戲貼紙都拿到')+'</small></div></div></div></div>';
   document.body.appendChild(m);var close=function(){m.remove()};m.querySelector('.sb-x').onclick=close;m.onclick=function(e){if(e.target===m)close()}}
@@ -1010,7 +1020,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
    +(tab==='course'?hmCourse():tab==='topic'?hmTopic(zy)
      :tab==='self'?hmSelf(zy,mo,r,wl):tab==='pyref'?hmPyref():hmClass(cs))
    +'</section>'+hmFoot();
-  $('stage').innerHTML=h;ftBind();try{localStorage.setItem('qna_from_learn','1')}catch(e){}
+  $('stage').innerHTML=h;ftBind();setTimeout(function(){try{badgeCheck()}catch(e){}},700);try{localStorage.setItem('qna_from_learn','1')}catch(e){}
   hdOut();$('out').onclick=function(){if(S.guest)return gOut();auth.signOut()};pvBind();
   var okT=hmShow();document.querySelectorAll('.hm-pk button').forEach(function(b){if(okT.indexOf(b.dataset.tab)<0)b.remove()});
   document.querySelectorAll('.hm-pk button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;S.sfx=0;try{localStorage.setItem('qna_learn_tab',S.tab)}catch(e){}home()}});
