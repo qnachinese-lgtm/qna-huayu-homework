@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1914';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1915';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -595,6 +595,7 @@ function hmCourse(){var mo=maxOpen(),j=S.clv||0,n=lsnCount(j),nx=lsnNext(j),dn=0
    +'<button type="button" class="hm-go co-go" id="cgo">'+(sd?'再學一次 →':'開始這一課 →')+'</button></div>';
   return h}
 /* SFPICK_V1910 Quinn：「現在這樣太醜了」——主題下拉選單換成一個按鈕，按了跳出圖卡選主題 */
+(function(){var st=document.createElement('style');st.textContent='.sf-cards{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:12px}.sf-c{border:0;border-radius:20px;background:var(--c1);padding:20px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s;min-width:0}.sf-c:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(30,60,110,.12)}.sf-c i{font-style:normal;width:60px;height:60px;border-radius:18px;background:#fff;color:var(--c2);display:grid;place-items:center;font-size:28px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.06);margin-bottom:4px}.sf-c b{font-size:18px}.sf-c small{font-size:13px;color:#5F6F86}.sf-c em{font-style:normal;margin-top:6px;font-size:13px;font-weight:700;color:var(--c2);background:#fff;border-radius:999px;padding:4px 14px}@media(max-width:560px){.sf-cards{gap:8px}.sf-c{padding:14px 4px 12px;border-radius:16px}.sf-c i{width:46px;height:46px;font-size:22px;border-radius:14px}.sf-c b{font-size:15px}.sf-c small{display:none}.sf-c em{font-size:12px;padding:3px 10px}}';document.head.appendChild(st)})();
 function sfOpts(tw){var o=[];if(tw.length)o.push(['t','📝','老師給你的詞',tw.length]);o.push(['tp:'+MIX,'🔀','綜合',topicItems(MIX).length]);TOPICS.forEach(function(x){o.push(['tp:'+x[1],x[0],x[1],topicItems(x[1]).length])});return o}
 function sfPick(tw,T,TP){var cur=T?'t':'tp:'+TP,c=sfOpts(tw).filter(function(o){return o[0]===cur})[0]||sfOpts(tw)[0];
   return '<button type="button" class="sf-pick" data-sfpick><span class="sf-pi">'+c[1]+'</span><span class="sf-pt"><small>主題</small><b>'+esc(c[2])+'</b></span><em>'+c[3]+' 個詞</em><span class="sf-pc">換主題 ▾</span></button>'}
@@ -614,8 +615,9 @@ function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length
    +sfPick(tw,T,TP)
    /* NOSFPICS_V1861 Quinn：「這裡不需要出現圖片，練習時出現就好」 */+(T?'<div class="sf-tw">'+tw.slice(0,30).map(function(it){return '<span data-say="'+esc(it.h)+'"><b>'+esc(it.h)+'</b><i class="zhk">'+esc(sylAnswer(it))+'</i></span>'}).join('')+(tw.length>30?'<span><b>…</b><i>還有 '+(tw.length-30)+' 個</i></span>':'')+'</div>':'')
    +(r&&r.status==='pending'?'<div class="reqst">已送出「'+esc(r.lv_name||'')+'」的開通申請，美娟老師看過後會幫你打開。</div>':'')
-   +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes sf-modes" style="grid-template-columns:repeat(4,1fr)">'
-   +M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="gm tq-m" data-mode="'+m[0]+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>'
+   /* SFCARD_V1915 Quinn：「重新設計這邊」——練習方式改成一樣寬的大卡片，有幾種就分幾欄，不留空位 */
+   +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="sf-cards" style="--n:'+M.length+'">'
+   +M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="gm sf-c" data-mode="'+m[0]+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><i>'+m[1]+'</i><b>'+m[2]+'</b><small>'+m[3]+'</small><em>開始 →</em></button>'}).join('')+'</div>'
    /* NOHZ_V1813 Quinn：「練習拼音只要選拼音、聲調練習、打拼音」——漢字闖關先拿掉 */
    +(wl.length?'<div class="tq-lab"><b>錯題本</b><small>答對 2 次就會自動移出・按一下可以聽</small><button type="button" class="sf-again" id="wr">再練錯的詞 →</button></div><div class="sf-wrong">'
      +wl.slice(0,8).map(function(w,k){return '<div class="sf-wd" data-say="'+esc(w.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'"><b>'+esc(w.h)+'</b><small>錯 '+w.n+' 次</small></div>'}).join('')+(wl.length>8?'<div class="sf-wd"><b>…</b><small>還有 '+(wl.length-8)+' 個</small></div>':'')+'</div>':'')}
