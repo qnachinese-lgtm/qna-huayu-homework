@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1910';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1911';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -585,7 +585,7 @@ function sfOpen(){var tw=teacherItems(),cur=S.src;var m=document.createElement('
  +'.sfm-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sfm-g button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:inherit;color:var(--ink)}.sfm-g button:hover{border-color:var(--p)}.sfm-g button.on{background:var(--p);color:#fff;border-color:var(--p)}.sfm-g button.on small{color:#DCE6F5}.sfm-g i{font-style:normal;font-size:28px}.sfm-g b{font-size:15px}.sfm-g small{font-size:12px;color:var(--mut)}@media(max-width:560px){.sfm-g{grid-template-columns:repeat(3,1fr);gap:8px}.sfm-g i{font-size:24px}.sfm-g b{font-size:14px}}';document.head.appendChild(st)})();
 function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length?'t':'';if(S.src==='t'&&!tw.length)S.src='';if(!(S.src==='t'||(S.src&&S.src.indexOf('tp:')===0)))S.src='tp:'+TOPICS[0][1];var T=S.src==='t',TP=S.src&&S.src.indexOf('tp:')===0?S.src.slice(3):'';/* SELFTOPIC_V1832 Quinn：「主題生詞可以放到自己練習這邊一起嗎」 */
   /* SELFUI_V1840 Quinn：自己練習換成跟主題頁一樣的圖卡風，一頁看完 */
-  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];
+  var M=[['choose',zy?'ㄅ':'ā',zy?'選注音':'選拼音','看字選讀音'],['tone','ˇ','聲調練習','選出聲調'],['type','⌨',zy?'打注音':'打拼音','自己打出來'],['listen','🎧','聽力練習','聽聲音選詞']];/*NOLISTEN_V1911*/if((S.prof.classes||[]).some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('nolisten')>=0}))M=M.filter(function(m){return m[0]!=='listen'});
   return '<div class="hm-ph"><h3>自己練習</h3><small>'+(TP?'選一個主題，每次 10 題':'老師幫你挑的詞・每次 10 題')+'</small></div>'
    /* SFSEL_V1862 Quinn：「要一直滾動下去，我不喜歡」——等級和主題改成兩個下拉選單，放同一排 */
    /* SFTOPIC_V1863 Quinn：「等級不要出現給學生，只保留主題生詞」——自己練習只選主題（有老師的詞表也放在這裡） */
