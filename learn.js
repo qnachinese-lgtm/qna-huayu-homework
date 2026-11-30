@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1927';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1928';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -778,7 +778,7 @@ function prqZyOpts(sy){var ok=prqValid(),seen={},out=[];var add=function(b,t){va
 function prqRuleQs(n){return shuffle(PRQ_BANK).slice(0,n).map(function(x){var o=x[2].map(function(v,i){return {v:v,ok:i===x[3]}});o=shuffle(o);return {tag:x[0],q:x[1],o:o.map(function(y){return y.v}),a:o.findIndex(function(y){return y.ok}),why:x[4],py:1}})}
 function prqZyQs(n){return shuffle(PRQ_TRICK).slice(0,n).map(function(p,i){var sy=prqSyl(p);if(!sy||!window.ZY)return null;var os=shuffle(prqZyOpts(sy));var a=os.findIndex(function(y){return y.b===sy.base&&y.t===sy.tone});
     var zy=function(y){return ZY.syl(y.b,y.t)},py=function(y){return markSyl(y.b,y.t)};
-    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),showZ:1,o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),oZ:1,a:a,why:py(sy)+' ＝ '+zy(sy)}}).filter(Boolean)}
+    return i%2?{tag:'注音→拼音',q:'這個注音的拼音是哪一個？',show:zy(sy),showZ:1,o:os.map(py),a:a,why:zy(sy)+' ＝ '+py(sy),whyH:zyV(zy(sy))+' ＝ '+esc(py(sy)),py:1}:{tag:'拼音→注音',q:'這個拼音的注音是哪一個？',show:py(sy),o:os.map(zy),oZ:1,a:a,why:py(sy)+' ＝ '+zy(sy),whyH:esc(py(sy))+' ＝ '+zyV(zy(sy))}}).filter(Boolean)}
 /* EXAM_V1912 Quinn 選「3 沛珊的模擬考」——規則 20 題＋拼音注音 10 題，限時 15 分鐘，作答時不給答案，交卷後才看分數和錯題說明 */
 var PRQ_EXAM_N=[20,10],PRQ_EXAM_MIN=15,prqTick=0;
 function prqNew(k){var qs=k==='quiz'?prqRuleQs(10):k==='zyq'?prqZyQs(10):shuffle(prqRuleQs(PRQ_EXAM_N[0]).concat(prqZyQs(PRQ_EXAM_N[1])));
@@ -790,7 +790,7 @@ function prqExamHtml(R){
   if(!R.started)return '<div class="prq-end"><b style="font-size:26px">📝 拼音模擬考</b><p>規則 '+PRQ_EXAM_N[0]+' 題＋拼音注音 '+PRQ_EXAM_N[1]+' 題，一共 '+R.qs.length+' 題・限時 '+PRQ_EXAM_MIN+' 分鐘<br>作答時不會告訴你對錯，交卷後才看分數和每題說明。</p><button type="button" class="btn pri" data-prq="start">開始考試</button></div>';
   if(R.i>=R.qs.length){var wr=R.qs.map(function(q,i){return [q,R.ans[i]]}).filter(function(x){return x[1]!==x[0].a}),pct=Math.round(R.ok/R.qs.length*100);
     return '<div class="prq-end prq-rep"><b>'+R.ok+' / '+R.qs.length+'</b><p>'+pct+' 分・用了 '+prqMMSS(R.used||0)+'</p>'
-     +(wr.length?'<div class="prq-wl"><p class="hm-sub">錯的題目（'+wr.length+'）</p>'+wr.map(function(x){var q=x[0],an=x[1];return '<div><span class="prq-tag">'+esc(q.tag)+'</span><b>'+esc(q.q)+'</b>'+(q.show?' <span class="zhk">'+esc(q.show)+'</span>':'')+'<p class="zhk">你選：'+(an==null?'沒作答':esc(q.o[an]))+'・正確：<b>'+esc(q.o[q.a])+'</b></p><small class="zhk">'+esc(q.why)+'</small></div>'}).join('')+'</div>':'<p>全部答對！</p>')
+     +(wr.length?'<div class="prq-wl"><p class="hm-sub">錯的題目（'+wr.length+'）</p>'+wr.map(function(x){var q=x[0],an=x[1];return '<div><span class="prq-tag">'+esc(q.tag)+'</span><b>'+esc(q.q)+'</b>'+(q.show?' <span class="zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</span>':'')+'<p class="zhk">你選：'+(an==null?'沒作答':(q.oZ?zyV(q.o[an]):esc(q.o[an])))+'・正確：<b>'+(q.oZ?zyV(q.o[q.a]):esc(q.o[q.a]))+'</b></p><small class="zhk">'+(q.whyH||esc(q.why))+'</small></div>'}).join('')+'</div>':'<p>全部答對！</p>')
      +'<button type="button" class="btn pri" data-prq="again">再考一次</button></div>'}
   var q=R.qs[R.i],left=prqLeft(R);
   return '<div class="prq"><div class="prq-top"><span class="prq-tag">模擬考</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・剩 <b id="prq-tm">'+prqMMSS(left)+'</b></span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</div>':'')
@@ -801,7 +801,7 @@ function prqHtml(k){if(!S.prq||S.prq.k!==k)prqNew(k);var R=S.prq;if(R.exam)retur
   var q=R.qs[R.i],done=R.pick>=0;
   return '<div class="prq"><div class="prq-top"><span class="prq-tag">'+esc(q.tag)+'</span><span>第 '+(R.i+1)+' / '+R.qs.length+' 題・答對 '+R.ok+'</span></div><p class="prq-q">'+esc(q.q)+'</p>'+(q.show?'<div class="prq-show zhk">'+(q.showZ?zyV(q.show):esc(q.show))+'</div>':'')
    +'<div class="prq-o">'+q.o.map(function(v,i){return '<button type="button" data-prq="'+i+'" class="zhk'+(done?(i===q.a?' ok':i===R.pick?' no':''):'')+'"'+(done?' disabled':'')+'>'+(q.oZ?zyV(v):esc(v))+'</button>'}).join('')+'</div>'
-   +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><div><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+esc(q.why)+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button></div>':'')+'</div>'}
+   +(done?'<div class="prq-why '+(R.pick===q.a?'ok':'no')+'"><div><b>'+(R.pick===q.a?'答對了！':'答錯了')+'</b><span class="zhk">'+(q.whyH||esc(q.why))+'</span></div><button type="button" class="btn prq-nx" data-prq="next">'+(R.i+1<R.qs.length?'下一題 →':'看結果')+'</button></div>':'')+'</div>'}
 /* PRQFIX_V1910 Quinn：「我不喜歡一直捲動，有沒有辦法讓它固定，不要動來動去」——換題時畫面不跳回最上面；選項兩個一排，一頁看得完 */
 function prqRe(){var sc=[],e=document.querySelector('.prq,.prq-end');while(e&&e!==document.body){if(e.scrollHeight>e.clientHeight+2)sc.push([e.className,e.scrollTop]);e=e.parentElement}var wy=window.scrollY;
   Promise.resolve(home()).then(function(){var x=document.querySelector('.prq,.prq-end');while(x&&x!==document.body){var m=sc.filter(function(k){return k[0]===x.className})[0];if(m)x.scrollTop=m[1];x=x.parentElement}window.scrollTo(0,wy);var q=document.querySelector('.prq,.prq-end');if(q){var r=q.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)q.scrollIntoView({block:'nearest'})}})}
