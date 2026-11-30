@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1928';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1929';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -765,7 +765,7 @@ var PRQ_BANK=[
  ['兒化','「花兒」的拼音怎麼寫？',['huār','huāer'],0,'兒化在音節後面直接加 r。'],
  ['大寫','人名「王小明」怎麼寫？',['Wáng Xiǎomíng','Wángxiǎomíng','wáng xiǎomíng'],0,'姓和名分開寫，第一個字母都大寫。'],
  ['大寫','地名「臺北」怎麼寫？',['Táiběi','Tái Běi','táiběi'],0,'地名連寫，第一個字母大寫。'],
- ['連寫','「我喜歡喝茶。」怎麼寫？',['Wǒ xǐhuan hē chá.','wǒ xǐ huan hē chá.'],0,'以詞為單位連寫，詞和詞之間空一格；句子第一個字母大寫。'],
+ ['連寫','「我喜歡喝茶。」怎麼寫？',['Wǒ xǐhuān hē chá.','wǒ xǐ huān hē chá.'],0,'以詞為單位連寫，詞和詞之間空一格；句子第一個字母大寫。'],
  ['空韻','「是」的拼音怎麼寫？',['shì','shìh'],0,'zhi、chi、shi、ri、zi、ci、si 的 i 不念 i，但拼音就寫 i；注音只寫聲母 ㄕˋ。']
 ];
 var PRQ_TRICK=['zhī','chī','shí','rì','zì','cí','sì','yú','jù','qù','xū','yuán','yún','yuè','xué','ér','wén','wēng','zhōng','yǒu','liù','guì','lùn','xióng','yòng','nǚ','lǜ','yīn','yīng','wǒ','yě','duō','gěi','xiè','huā','kuài','jiǔ','qún','juǎn','cóng','sēn','shēng','zhuāng','chuán','rè','zǒu','cài','suì','niú','lüè'];
