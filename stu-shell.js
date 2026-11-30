@@ -22,7 +22,7 @@
   var ls = function(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
   var norm = Q.norm = function(t){ return String(t || '').replace(/[\s，。！？、；：,.!?;:「」『』（）()／\/…—\-·]/g, '').replace(/臺/g, '台'); };
   document.documentElement.classList.add('qsh');
-  var F = '"Noto Serif","Noto Serif TC","Songti TC",serif';
+  var F = '"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif';
   var css = ''
    + '.qsh body>header,.qsh header.bar,.qsh header.top,.qsh header.gbar,.qsh #gbar{display:none!important}'
    + '.qsh-bar{position:fixed;top:0;left:0;right:0;z-index:60;background:#fff;border-bottom:1px solid #DCE4EF;font-family:' + F + '}'
