@@ -20,7 +20,7 @@ var need=[];function load(src,ok){if(document.querySelector('script[data-rb="'+s
 function mode(v){return v===undefined||v===null?'pz':(v==='py'||v==='zy'||v==='pz'?v:'')}
 function fit(root,fs0){if(!fs0)return;root.querySelectorAll(fs0).forEach(function(el){el.style.whiteSpace='nowrap';el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize)||16;var k=0;while(el.scrollWidth>el.clientWidth+1&&f>11&&k<40){f-=.5;k++;el.style.fontSize=f+'px'}})}
 function apply(root,sel,v,fs0){var md=mode(v);if(!md||!root)return;
-  if(!window.RBD){load('ruby-dict.js?v=1898',function(){apply(root,sel,v,fs0)});return}
+  if(!window.RBD){load('ruby-dict.js?v=1904',function(){apply(root,sel,v,fs0)});return}
   if(md!=='py'&&!window.ZY){load('zhuyin.js?v=1901',function(){apply(root,sel,v,fs0)});return}
   root.querySelectorAll(sel).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest('rb-w'))continue;ns.push(n)}ns.forEach(function(x){node(x,md)})});
   root.classList.add('rb-on');/*FIT1_V1903 Quinn：「每個格子都是2行、好醜」——標題排成一行，太長就把字縮小*/if(fs0){fit(root,fs0);if(!root.__fitR){root.__fitR=1;var tm=0;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){fit(root,fs0)},150)})}}}

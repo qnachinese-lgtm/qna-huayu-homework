@@ -206,10 +206,11 @@ function markSyl(s,t){s=s.replace(/v/g,'ü').replace(/u:/g,'ü');if(!(t>=1&&t<=4
 function normPy(p){return String(p||'').trim().replace(/([a-zA-Züv:]+)([1-5])/g,(m,b,t)=>markSyl(b,+t)).replace(/\s+/g,'');}
 const INI=['zh','ch','sh','b','p','m','f','d','t','n','l','g','k','h','j','q','x','r','z','c','s','y','w',''];
 const FIN=['iang','iong','uang','ueng','ang','eng','ing','ong','ian','iao','uai','uan','üan','ai','ei','ao','ou','an','en','er','ia','ie','io','iu','in','ua','uo','ui','un','üe','ue','ün','a','o','e','i','u','ü','ê'];
-function sylls(p){const n=String(p||'').toLowerCase().normalize('NFD').replace(/[’'·\-]/g,'');let base='',tones=[];
-  for(const ch of n){if(/[\u0304]/.test(ch)){tones[base.length-1]=1;continue}if(/[\u0301]/.test(ch)){tones[base.length-1]=2;continue}if(/[\u030c]/.test(ch)){tones[base.length-1]=3;continue}if(/[\u0300]/.test(ch)){tones[base.length-1]=4;continue}if(/[\u0308]/.test(ch)){base=base.slice(0,-1)+'ü';continue}if(/[a-zü]/.test(ch))base+=ch;}
+/* SYLFIX_V1904 Quinn：「蛋糕的注音是寫錯的」——dàngāo 會被切成 dang＋ao。母音開頭的音節只能在詞頭或隔音號後面 */
+function sylls(p){const n=String(p||'').toLowerCase().normalize('NFD');let base='',tones=[];const AP={};
+  for(const ch of n){if(/[’'·\-]/.test(ch)){AP[base.length]=1;continue}if(/[\u0304]/.test(ch)){tones[base.length-1]=1;continue}if(/[\u0301]/.test(ch)){tones[base.length-1]=2;continue}if(/[\u030c]/.test(ch)){tones[base.length-1]=3;continue}if(/[\u0300]/.test(ch)){tones[base.length-1]=4;continue}if(/[\u0308]/.test(ch)){base=base.slice(0,-1)+'ü';continue}if(/[a-zü]/.test(ch))base+=ch;}
   const memo={};const go=i=>{if(i===base.length)return [];if(i in memo)return memo[i];let best=null;
-    for(const a of INI){if(!base.startsWith(a,i))continue;for(const f of FIN){const j=i+a.length;if(!base.startsWith(f,j))continue;const e=j+f.length;const r=go(e);if(r){best=[[i,e]].concat(r);break}}if(best)break;}
+    for(const a of INI){if(!base.startsWith(a,i))continue;if(a===''&&i>0&&!AP[i])continue;for(const f of FIN){const j=i+a.length;if(!base.startsWith(f,j))continue;const e=j+f.length;const r=go(e);if(r){best=[[i,e]].concat(r);break}}if(best)break;}
     memo[i]=best;return best;};
   const segs=go(0);if(!segs)return null;return segs.map(([a,b])=>{let t=5;for(let k=a;k<b;k++)if(tones[k])t=tones[k];return {b:base.slice(a,b),t};});}
 function toZy(p){const s=sylls(p);if(!s||!window.ZY)return p;return s.map(x=>ZY.syl(x.b,x.t)).join(' ');}
