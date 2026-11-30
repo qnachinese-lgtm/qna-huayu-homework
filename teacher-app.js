@@ -27767,7 +27767,7 @@ async function psDetail(id){setTimeout(()=>psClassRecs(id),50);const box=documen
 /* TWAUTO_V1818 Quinn：「我是否可以直接打漢字，然後自動出現對應的拼音，我只要檢查就好」——先查華語八千詞（跟網站練習同一套），查不到才用拼音元件 */
 let PY8K=null;
 function py8kLoad(){if(PY8K)return Promise.resolve(PY8K);return new Promise(res=>{const done=()=>{PY8K={};(window.PY8000||[]).forEach(raw=>String(raw||'').split('\n').forEach(l=>{l=l.trim();if(!l||l[0]==='#')return;const i=l.indexOf(' ');if(i<1)return;const h=l.slice(0,i),p=l.slice(i+1).split('|')[0].trim();if(!(h in PY8K))PY8K[h]=p;}));res(PY8K);};
-  if(window.PY8000)return done();const sc=document.createElement('script');sc.src='pinyin-words.js?v=1904';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);});}
+  if(window.PY8000)return done();const sc=document.createElement('script');sc.src='pinyin-words.js?v=1905';sc.onload=done;sc.onerror=done;document.head.appendChild(sc);});}
 H.pstudWordsAuto=async(id)=>{const t=document.getElementById('psw-'+id);if(!t)return;const M=await py8kLoad();let a=0,b=0;const LAT=/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/;
   const out=[];t.value.split('\n').forEach(line=>{const L=line.trim();if(!L)return;if(LAT.test(L.replace(/[=＝].*$/,''))){out.push(L);return;}
     L.split(/[\s,，、;；]+/).filter(Boolean).forEach(h=>{h=h.replace(/[^\u3400-\u9fff]/g,'');if(!h)return;if(M[h]){out.push(h+' '+M[h]);a++;}else{const p=window.pinyinPro?twPyT(h).replace(/\s+/g,''):'';out.push(p?h+' '+p+'   ← 請檢查':h);b++;}});});

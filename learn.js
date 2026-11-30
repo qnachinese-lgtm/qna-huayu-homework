@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1904';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1905';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -1039,7 +1039,7 @@ function rbChar(c,p,md){var s=rbSyl(p);if(!s)return esc(c);
 function rbNode(n,md){var t=n.nodeValue;if(!/[㐀-鿿]/.test(t))return;var h=t.split(/([㐀-鿿]+)/).map(function(x,i){return i%2?rbRun(x).map(function(a){return rbChar(a[0],a[1],md)}).join(''):(md==='pz'&&x.trim()?'<rb-p class="rbpz"><rb-y><rb-s>&nbsp;</rb-s></rb-y><rb-c class="rbz">'+esc(x)+'</rb-c></rb-p>':esc(x))}).join('');
   var sp=document.createElement('rb-w');sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
 function rbApply(){var md=rbMode();document.body.classList.toggle('rb-on',!!md);document.body.classList.toggle('rb-zy',md==='zy');if(!md)return;
-  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1904';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
+  if(!window.RBD){if(!rbLoading){rbLoading=1;var sc=document.createElement('script');sc.src='ruby-dict.js?v=1905';sc.onload=function(){rbSched()};document.head.appendChild(sc)}return}
   document.querySelectorAll(RB_SEL).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;
     while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest('rb-w')||p.closest(RB_NO))continue;ns.push(n)}ns.forEach(function(x){rbNode(x,md)})})}
 var rbT=0;function rbSched(){if(rbT)return;rbT=requestAnimationFrame(function(){rbT=0;try{rbApply()}catch(e){}})}
