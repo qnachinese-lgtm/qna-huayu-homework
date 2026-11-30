@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1918';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1919';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -166,7 +166,7 @@ function entry(msg){hdOutRm();var m=S.mode;
   if(m==='acc')h+='<label class="l">帳號或 Email</label><input class="t" id="le" type="text" autocomplete="username" autocapitalize="none" placeholder="請填寫你的帳號或 Email">'
    +'<label class="l">密碼</label><input class="t" id="lp" type="password" autocomplete="current-password">'+window.QREM_HTML
    +'<button class="btn" id="go" type="button">登入</button><p class="foot"><button type="button" class="lnk" id="fg">忘記密碼？</button></p>';
-  if(m==='reg'){S.rd=S.rd||{};var UC=uregCls();if(UC)S.rd.cls=UC;var RK=UC?((S.rd&&S.rd.k)||'acct'):'email';S.rd.k=RK;h+=(UC?'':'<!--')+'<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'+(UC?'<p class="rowx" style="margin:0">班級：'+UC+'（註冊好就會加入這個班）</p>':'-->')
+  if(m==='reg'){S.rd=S.rd||{};var UC=uregCls();if(UC)S.rd.cls=UC;var RK=UC?((S.rd&&S.rd.k)||'acct'):'email';S.rd.k=RK;h+=(UC?'':'<!--')+'<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'+(UC?'':'-->')
    +'<label class="l">你的名字</label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
    +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="請填寫你的帳號名稱">':'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
    +'<label class="l">密碼 <span>至少 6 個字</span></label><input class="t" id="rp" type="password" autocomplete="new-password">'
