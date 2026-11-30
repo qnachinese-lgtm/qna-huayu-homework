@@ -628,7 +628,7 @@ async function classView(code){bar();
   if(!c||c.deleted_at||c.owner_uid!==S.user.uid){app.innerHTML='<div class="card"><p>找不到這個班級。</p><button class="btn" onclick="location.hash=\'\'">← 回我的班級</button></div>';return}
   S.cur=c;
   try{const t=await db.collection('ttasks').where('class_code','==',code).get();S.tasks=t.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>!x.deleted_at).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));}catch(e){S.tasks=[]}
-  try{const s=await db.collection('tstudents').where('owner_uid','==',S.user.uid).where('class_code','==',code).get();S.studs=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));}catch(e){S.studs=[];S.studErr=String(e&&e.message||e)}
+  try{const s=await db.collection('tstudents').where('owner_uid','==',S.user.uid).where('class_code','==',code).get();S.studs=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.dev!=='u___preview__')/*NOPV_V1937 「用學生的角度看」留下的假學生不列出*/.sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));}catch(e){S.studs=[];S.studErr=String(e&&e.message||e)}
   S.info=await getInfo(code);/* CINFO_V1794 */
   try{await vLoad(true);}catch(e){}/* VOICE_V1788 */
   const link=location.origin+'/room.html?c='+code;
@@ -701,7 +701,7 @@ async function classView(code){bar();
   /* LIVE_V1785 學生做完，老師這頁不用重新整理就看得到（學生名單、成績、幾位做過） */
   if(window.__sunsub)try{window.__sunsub()}catch(e){}
   try{let first=true;window.__sunsub=db.collection('tstudents').where('owner_uid','==',S.user.uid).where('class_code','==',code).onSnapshot(sn=>{if(first){first=false;return}if(!S.cur||S.cur.id!==code||!document.getElementById('studbox')){try{window.__sunsub()}catch(e){}return}
-    S.studs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));S.studErr='';
+    S.studs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.dev!=='u___preview__').sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));S.studErr='';
     const sb=document.getElementById('studbox');if(sb)sb.innerHTML=studHtml();const tc=app.querySelector('.tcards');if(tc){tc.innerHTML=S.tasks.slice().reverse().map(t=>taskCard(t,done(t))).join('');wt();}
     const em=app.querySelectorAll('.ctabs em');if(em[1])em[1].textContent=S.studs.length;},()=>{});}catch(e){}
   wireForm(code);wizInit(code);}
