@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1939';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1940';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -604,6 +604,8 @@ function hmKid(zy){var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]);
   var M=['choose','tone','type','listen'].concat(pic?['pic','flip']:[]).filter(gameOk);
   var G=KG.filter(function(x){return gameOk(x[0])&&(x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(t[1])>=0))});
+  /* KIDDEF_V1940 Quinn：「切換時，畫面很奇怪」——老師沒勾遊戲時，國小班只走 4 個步驟，不會一長串 */
+  if(!KP||!KP.gs){var DEF=pic?['pic','kflip','kfish','kbub']:['choose','kfish','kbub','mole'];M=M.filter(function(m){return DEF.indexOf(m)>=0});G=G.filter(function(x){return DEF.indexOf(x[0])>=0})}
   /* KIDSTEP_V1939 Quinn：「希望是讓他們一步一步地來，不要太多選擇給他們去選」——主題頁變成一步一步：先聽詞，再照順序玩老師勾的遊戲，畫面上只有一個大按鈕 */
   var ST=[{ic:'👂',lb:'聽一聽'}].concat(M.map(function(m){return {ic:KID_M[m][0],lb:m==='choose'&&zy?'選注音':m==='type'&&zy?'打注音':KID_M[m][1],at:m==='flip'?'id="tp-flip"':'data-tmode="'+m+'"'}}),G.map(function(x){return {ic:x[1],lb:x[2],at:'data-kg="'+x[0]+'"'}}));
   var cur=kStep(t[1]);if(cur>ST.length)cur=ST.length;
@@ -619,10 +621,15 @@ function kStep(tp){try{return +(localStorage.getItem('qna_kstep_'+tp)||0)||0}cat
 function kStepSet(tp,n){try{localStorage.setItem('qna_kstep_'+tp,String(n))}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kset],[data-kreset]');if(!b)return;
   if(b.hasAttribute('data-kreset')){kStepSet(b.getAttribute('data-kreset'),0);home();return}
-  kStepSet(b.getAttribute('data-ktp'),+b.getAttribute('data-kset'));if(!b.hasAttribute('data-tmode')&&!b.hasAttribute('data-kg')&&b.id!=='tp-flip'){home();try{window.scrollTo(0,0)}catch(e){}}},true);
-(function(){var st=document.createElement('style');st.textContent='.ks-path{display:flex;align-items:center;justify-content:center;margin:4px 0 18px;flex-wrap:wrap;row-gap:8px}.ks-dot{width:54px;height:54px;border-radius:50%;background:#EEF2F8;display:grid;place-items:center;font-size:26px;flex:none;opacity:.55}.ks-dot.done{background:#2E8B57;color:#fff;opacity:1;font-weight:700}.ks-dot.now{background:#FFE7B8;opacity:1;box-shadow:0 0 0 5px #F2B33D;transform:scale(1.12)}.ks-ln{width:28px;height:6px;border-radius:3px;background:#E4EAF3}.ks-ln.on{background:#2E8B57}'
+  kStepSet(b.getAttribute('data-ktp'),+b.getAttribute('data-kset'));setTimeout(function(){try{window.scrollTo(0,0)}catch(e){}},30);if(!b.hasAttribute('data-tmode')&&!b.hasAttribute('data-kg')&&b.id!=='tp-flip'){home();try{window.scrollTo(0,0)}catch(e){}}},true);
+(function(){var st=document.createElement('style');st.textContent='.ks-path{display:flex;align-items:center;justify-content:center;margin:4px 0 18px;flex-wrap:nowrap;padding:8px 4px}.ks-dot{width:54px;height:54px;border-radius:50%;background:#EEF2F8;display:grid;place-items:center;font-size:26px;flex:none;opacity:.55}.ks-dot.done{background:#2E8B57;color:#fff;opacity:1;font-weight:700}.ks-dot.now{background:#FFE7B8;opacity:1;box-shadow:0 0 0 5px #F2B33D;transform:scale(1.12)}.ks-ln{width:28px;height:6px;border-radius:3px;background:#E4EAF3}.ks-ln.on{background:#2E8B57}'
  +'.ks-card{background:linear-gradient(135deg,#FFF4DD,#FDE3E8);border-radius:30px;padding:26px 20px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;text-align:center}.ks-card i{font-style:normal;font-size:110px;line-height:1.1}.ks-card h3{margin:0;font-size:40px}.ks-n{background:#fff;color:#C0601F;border-radius:999px;padding:6px 18px;font-size:22px}.ks-tip{margin:0;font-size:22px;color:#6B5A4A}'
  +'.ks-go{border:0;background:#E8833A;color:#fff;border-radius:999px;padding:18px 54px;font:inherit;font-size:32px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #C0601F;margin-top:8px;-webkit-tap-highlight-color:transparent}.ks-go:active{transform:translateY(4px);box-shadow:0 2px 0 #C0601F}.ks-next{display:flex;justify-content:center;margin:22px 0 6px}.ks-end b{font-size:40px}'
+ +'body.kid .card.narrow{max-width:860px}body.kid .qt small,body.kid .dots{display:none!important}body.kid .qt b{font-size:28px}body.kid .qn{font-size:20px}body.kid .qx{width:56px;height:56px;font-size:24px}body.kid .prog{height:12px}'
+ +'body.kid p.sub{font-size:28px!important;margin:6px 0!important}body.kid .hz{font-size:96px!important}body.kid .qimg img,body.kid .qpic img{width:220px!important;height:220px!important}'
+ +'body.kid .opts button{min-height:84px;font-size:32px;border-radius:20px;border-width:2px}body.kid .pk-o b{font-size:36px!important}body.kid .pk-o small{font-size:22px!important}body.kid .tn-o b{font-size:34px!important}body.kid .tn-o small{font-size:18px}body.kid .tn-o svg{width:56px;height:32px}'
+ +'body.kid .nav button{min-height:68px;font-size:26px!important;border-radius:999px!important}body.kid .msg{font-size:26px}body.kid .tin,body.kid input.t{font-size:30px;min-height:64px}'
+ +'@media(max-width:600px){body.kid .hz{font-size:72px!important}body.kid .opts button{font-size:26px;min-height:70px}}'
  +'@media(max-width:600px){.ks-dot{width:42px;height:42px;font-size:20px}.ks-ln{width:14px}.ks-card i{font-size:80px}.ks-card h3{font-size:30px}.ks-go{font-size:26px;padding:14px 40px}}';document.head.appendChild(st)})();
 (function(){var st=document.createElement('style');st.textContent=
  'body.kid .lg-sw,body.kid .home2:not(#out),body.kid .hm-ft,body.kid .ver,body.kid .hm-pk{display:none!important}body.kid #out span{display:none}'
