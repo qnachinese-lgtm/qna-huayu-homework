@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1894';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1895';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -591,6 +591,9 @@ var TQ_M={listen:['#E3F5F6','#1F7A84'],choose:['#E9F0FC','#1E4C86'],tone:['#F1EC
 function topicPic(name){var a=topicItems(name);return a.length>0&&a.every(function(it){return !!it.img})}
 /* KIDS_V1877 Quinn：「之前不是已經做好了那些國小生的遊戲嗎？……在老師那邊設定可以開放……生詞全部都使用我現在的這些主題生詞」
    老師在班級「學生首頁要放哪些練習」勾「🧒 國小遊戲」，學生的主題頁就多一排國小遊戲，用這個主題的詞（和圖）玩；遊戲在 cgame.html?self=1，不存成績。 */
+/* PYZY_V1895 Quinn：「我想要拼音跟注音一起出現」——主題詞卡、結果頁的詞：注音直排在字旁邊，拼音在下面 */
+function pyzy(it){var py=(it.syls||[]).map(function(x){return markSyl(x.base,x.tone)}).join('');return (window.ZY?zySide(it,'zs-tp'):'<b>'+esc(it.h)+'</b>')+'<span class="zhk pz-py">'+esc(py||it.p||'')+'</span>'}
+(function(){var st=document.createElement('style');st.textContent='.pz-py{display:block;font-size:14px;color:var(--p);font-family:"Times New Roman",serif;margin-top:2px;text-align:center}.tq-w .zs,.rs-wr .zs{margin-top:2px}';document.head.appendChild(st)})();
 function kidsOn(){return true;/* KIDSALL_V1894 Quinn：「那些國小遊戲我想新增這邊」——每個主題頁都直接有國小遊戲，不用老師打開 */var p=S.prof||{};if(Array.isArray(p.show)&&p.show.indexOf('kids')>=0)return true;var cs=(PV&&PV.pc)?[PV.pc]:(p.classes||[]);
   return cs.some(function(c){var x=S.cls&&S.cls[c];return x&&!x.gone&&Array.isArray(x.learn_show)&&x.learn_show.indexOf('kids')>=0})}
 var KG=[['kfish','🎣','釣魚'],['kbub','🫧','戳泡泡'],['kfeed','🐰','餵小動物'],['kfrog','🐸','青蛙過河'],['kflip','🃏','圖片配對']];
@@ -612,7 +615,7 @@ function hmTopic(zy){try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');
   var col=ims.length?[0,Math.floor(ims.length/2),ims.length-1].filter(function(v,i,a){return a.indexOf(v)===i}).map(function(n,i){return '<img src="'+ims[n].img+'" alt="" class="c'+i+'">'}).join(''):'<i>'+t[0]+'</i>';
   return '<div class="tq-top"><button type="button" class="tp-back tq-back" id="tp-back">← 全部主題</button><div class="tq-tt"><h3>'+t[1]+'</h3><div class="tq-chips"><span>'+its.length+' 個詞</span>'+(pic?'<span>有圖</span>':'')+'</div></div><div class="tq-col">'+col+'</div></div>'
    +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="tq-modes" style="grid-template-columns:repeat('+M.length+',1fr)">'+M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="tq-m" style="--c1:'+c[0]+';--c2:'+c[1]+'" '+(m[0]==='flip'?'id="tp-flip"':'data-tmode="'+m[0]+'"')+'><i>'+m[1]+'</i><span><b>'+m[2]+'</b><small>'+m[3]+'</small></span></button>'}).join('')+'</div>'
-   +(kidsOn()?kidsRow(t[1],pic):'')+'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws" style="grid-template-columns:repeat('+Math.min(8,Math.max(4,Math.ceil(its.length/2)))+',1fr)">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+(isZY()?zySide(it,'zs-tp'):'<b>'+esc(it.h)+'</b><span class="zhk">'+esc(sylAnswer(it))+'</span>')+tqMean(t[1],it.h)+'</div>'}).join('')+'</div>'}
+   +(kidsOn()?kidsRow(t[1],pic):'')+'<div class="tq-lab"><b>這個主題的詞</b><small>'+its.length+' 個詞</small></div><div class="tq-ws" style="grid-template-columns:repeat('+Math.min(8,Math.max(4,Math.ceil(its.length/2)))+',1fr)">'+its.map(function(it,k){return '<div class="tq-w'+(it.img?'':' noimg')+'" data-say="'+esc(it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(it.img?'<img src="'+it.img+'" alt="" loading="lazy">':'')+pyzy(it)+tqMean(t[1],it.h)+'</div>'}).join('')+'</div>'}
 /* CLSUI_V1827 Quinn：「這裡設計很醜欸」——班級做成卡片：上面班名和代碼，下面作業進度；加入新班級也是一張卡 */
 var CLS_C=[['#1E4C86','#3D6FB0'],['#2E7D4F','#4FA872'],['#B36B00','#D99A2B'],['#5B46A8','#8370CF'],['#1F7A84','#3EA5AF']];
 function hmClass(cs){
@@ -998,7 +1001,7 @@ async function finish(){var r=S.run,mode=r.mode,dur=Math.round((Date.now()-r.t0)
   $('stage').innerHTML='<div class="card narrow rs"><div class="rs-stars">'+[0,1,2].map(function(i){return '<span class="'+(i<st?'on':'')+'" style="animation-delay:'+(i*.18)+'s">★</span>'}).join('')+'</div>'
    +'<div class="rs-score"><b>'+ok+'</b><span>/ '+n+'</span></div><p class="rs-msg">'+MSG[st]+'</p>'+regNote()
    +(newStk?'<div class="rs-stk"><div class="rs-si">'+stkImg(r.topic)+'</div><div><b>拿到「'+esc(r.topic)+'」貼紙！</b><small>到「主題生詞」看你收集的貼紙</small></div></div>':'')
-   +(wrong.length?'<div class="rs-lab">這些詞再看一次<small>按一下可以聽・已經收進錯題本</small></div><div class="rs-wr">'+wrong.map(function(q,k){return '<div data-say="'+esc(q.it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(q.it.img?'<img src="'+q.it.img+'" alt="">':'')+(zy?zySide(q.it,'zs-tp'):'<b>'+esc(q.it.h)+'</b><span class="zhk">'+esc(sylAnswer(q.it))+'</span>')+tqMean(r.topic,q.it.h)+'</div>'}).join('')+'</div>':'')
+   +(wrong.length?'<div class="rs-lab">這些詞再看一次<small>按一下可以聽・已經收進錯題本</small></div><div class="rs-wr">'+wrong.map(function(q,k){return '<div data-say="'+esc(q.it.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'">'+(q.it.img?'<img src="'+q.it.img+'" alt="">':'')+pyzy(q.it)+tqMean(r.topic,q.it.h)+'</div>'}).join('')+'</div>':'')
    +'<div class="rs-btns">'+(wrong.length?'<button class="btn" id="rs-wr" type="button">再練錯的 '+wrong.length+' 個</button>':'')+'<button class="btn'+(wrong.length?' ghost':'')+'" id="again" type="button">再練一次</button><button class="btn ghost" id="hm" type="button">回首頁</button></div></div>';
   if(wrong.length)preVoices(wrong.map(function(q){return q.it}));
   if($('rs-wr'))$('rs-wr').onclick=function(){var m2=(mode==='pic'||mode==='listen')&&wrong.length<4?'choose':mode;startRun(m2,null,wrong.map(function(q){return {h:q.it.h,p:q.it.p}}))};
