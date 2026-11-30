@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1920';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1921';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -626,7 +626,7 @@ function hmSelf(zy,mo,r,wl){var tw=teacherItems();if(S.src==null)S.src=tw.length
    +'<div class="tq-lab"><b>選一種練習</b><small>每次 10 題</small></div><div class="sf-cards" style="--n:'+M.length+'">'
    +M.map(function(m){var c=TQ_M[m[0]];return '<button type="button" class="gm sf-c" data-mode="'+m[0]+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><i>'+m[1]+'</i><b>'+m[2]+'</b><small>'+m[3]+'</small><em>開始 →</em></button>'}).join('')+'</div>'
    /* NOHZ_V1813 Quinn：「練習拼音只要選拼音、聲調練習、打拼音」——漢字闖關先拿掉 */
-   +(wl.length?'<div class="tq-lab"><b>錯題本</b><small>答對 2 次就會自動移出・按一下可以聽</small><button type="button" class="sf-again" id="wr">再練錯的詞 →</button></div><div class="sf-wrong">'
+   +(wl.length?'<div class="tq-lab"><b>錯題本</b><small>答對 2 次就會自動移出・按一下可以聽</small><button type="button" class="sf-again" id="wr">'+(zy?'打注音':'打拼音')+'再練錯的詞 →</button></div><div class="sf-wrong">'
      +wl.slice(0,8).map(function(w,k){return '<div class="sf-wd" data-say="'+esc(w.h)+'" style="--wb:'+TQ_BG[k%TQ_BG.length]+'"><b>'+esc(w.h)+'</b><small>錯 '+w.n+' 次</small></div>'}).join('')+(wl.length>8?'<div class="sf-wd"><b>…</b><small>還有 '+(wl.length-8)+' 個</small></div>':'')+'</div>':'')}
 /* TOPICUI_V1835 Quinn 選了方案 A・圖卡風：上面主題橫幅（三張圖），練習卡片各一個顏色，下面彩色詞卡 */
 var TQ_BG=['#FFF1E0','#FDEBEF','#E6F2FF','#EAF6EE','#F3EEFB','#FFF6DC','#EEF2F7','#FBEFE6'];
@@ -927,7 +927,7 @@ async function home(){clearInterval(vt);S.run=null;var p=S.prof;await loadClasse
   document.querySelectorAll('[data-tmode]').forEach(function(b){b.onclick=function(){startRun(b.dataset.tmode,null,null,S.topic)}});
   if($('tp-flip'))$('tp-flip').onclick=function(){flipStart(S.topic)};document.querySelectorAll('[data-kg]').forEach(function(b){b.onclick=function(){kidsGo(b.dataset.kg,S.topic)}});
   if($('jb'))$('jb').onclick=joinClass;if($('jc'))$('jc').onkeydown=function(e){if(e.key==='Enter')joinClass()};
-  if($('wr'))$('wr').onclick=function(){startRun('choose',null,wrongList().slice(0,10))};
+  if($('wr'))$('wr').onclick=function(){startRun('type',null,wrongList().slice(0,10))};/*WRTYPE_V1921 Quinn：「錯的話，要不要直接給他再打拼音而不是選擇？」*/
   document.querySelectorAll('.lv:not(.clv)').forEach(function(b){b.onclick=function(){var j=+b.dataset.j;if(!lvOpen(j))return askOpen(j);S.lv=j;S.src='';home()}});
   document.querySelectorAll('[data-src]').forEach(function(b){b.onclick=function(){S.src='t';home()}});
   ['sf-lv','sf-tp'].forEach(function(id){var e=$(id);if(e)e.onchange=function(){var v=this.value;if(!v)return;if(v==='t'){S.src='t'}else if(v.indexOf('lv:')===0){var j=+v.slice(3);if(!lvOpen(j)){home();return askOpen(j)}S.lv=j;S.src=''}else S.src=v;home()}});
