@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1902';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1903';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -1044,7 +1044,7 @@ function rbApply(){var md=rbMode();document.body.classList.toggle('rb-on',!!md);
     while((n=w.nextNode())){var p=n.parentElement;if(!p||p.closest('rb-w')||p.closest(RB_NO))continue;ns.push(n)}ns.forEach(function(x){rbNode(x,md)})})}
 var rbT=0;function rbSched(){if(rbT)return;rbT=requestAnimationFrame(function(){rbT=0;try{rbApply()}catch(e){}})}
 try{new MutationObserver(rbSched).observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
-(function(){var st=document.createElement('style');st.textContent='rb-p.rbpz{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;margin:0 .22em;line-height:1.15}rb-p.rbpz>rb-y{display:flex;justify-content:center;width:1em;margin-bottom:.1em;white-space:nowrap;overflow:visible}rb-p.rbpz rb-s{display:block;font-size:max(9px,.42em);line-height:1.2;opacity:.7;font-weight:400;letter-spacing:0;font-family:"Times New Roman",Tinos,serif}rb-p.rbpz .rbz{margin-right:0;height:1.6em;align-items:center}rb-p.rbpz .rbz-z{line-height:.98;margin-left:.08em}'+
+(function(){var st=document.createElement('style');st.textContent='rb-p.rbpz{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;margin:0 .12em;line-height:1.15}rb-p.rbpz>rb-y{display:flex;justify-content:center;width:1em;margin-bottom:.1em;white-space:nowrap;overflow:visible}rb-p.rbpz rb-s{display:block;font-size:max(9px,.42em);line-height:1.2;opacity:.7;font-weight:400;letter-spacing:0;font-family:"Times New Roman",Tinos,serif}rb-p.rbpz .rbz{margin-right:0;height:1.6em;align-items:center}rb-p.rbpz .rbz-z{line-height:.98;margin-left:.08em}'+
  'ruby.rb{ruby-position:over;ruby-align:center;margin:0 .12em}ruby.rb rt{font-size:max(9px,.5em);color:inherit;opacity:.7;font-weight:400;font-style:normal;letter-spacing:0;line-height:1.1;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif}'
  +'.rbz{display:inline-flex;align-items:center;vertical-align:middle;margin-right:1px}.rbz-z{display:inline-grid;grid-template-columns:auto auto;align-items:center;margin-left:1px;font-size:max(9px,.46em);line-height:1.02;color:inherit;opacity:.75;font-weight:400;font-family:"Times New Roman",Tinos,"BiauKai","DFKai-SB","標楷體","TW-Kai","LXGW WenKai TC","Kaiti TC",serif}.rbz-z rb-i{display:block;font-style:normal;grid-column:1;text-align:center}.rbz-z rb-i.t{grid-column:2;align-self:end;margin-left:1px}.rbz-z rb-i.n{line-height:.6}'
  /* 標了讀音，字會變高：原本「一行、超出就省略」的地方放開 */

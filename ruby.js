@@ -18,14 +18,15 @@ function node(n,md){var t=n.nodeValue;if(!/[㐀-鿿]/.test(t))return;var h=t.spl
   var sp=document.createElement('rb-w');sp.innerHTML=h;n.parentNode.replaceChild(sp,n)}
 var need=[];function load(src,ok){if(document.querySelector('script[data-rb="'+src+'"]')){need.push(ok);return}var s=document.createElement('script');s.src=src;s.setAttribute('data-rb',src);s.onload=function(){ok();need.splice(0).forEach(function(f){f()})};document.head.appendChild(s)}
 function mode(v){return v===undefined||v===null?'pz':(v==='py'||v==='zy'||v==='pz'?v:'')}
-function apply(root,sel,v){var md=mode(v);if(!md||!root)return;
-  if(!window.RBD){load('ruby-dict.js?v=1898',function(){apply(root,sel,v)});return}
-  if(md!=='py'&&!window.ZY){load('zhuyin.js?v=1901',function(){apply(root,sel,v)});return}
+function fit(root,fs0){if(!fs0)return;root.querySelectorAll(fs0).forEach(function(el){el.style.whiteSpace='nowrap';el.style.fontSize='';var f=parseFloat(getComputedStyle(el).fontSize)||16;var k=0;while(el.scrollWidth>el.clientWidth+1&&f>11&&k<40){f-=.5;k++;el.style.fontSize=f+'px'}})}
+function apply(root,sel,v,fs0){var md=mode(v);if(!md||!root)return;
+  if(!window.RBD){load('ruby-dict.js?v=1898',function(){apply(root,sel,v,fs0)});return}
+  if(md!=='py'&&!window.ZY){load('zhuyin.js?v=1901',function(){apply(root,sel,v,fs0)});return}
   root.querySelectorAll(sel).forEach(function(el){if(el.closest('rb-w'))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),ns=[],n;while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest('rb-w'))continue;ns.push(n)}ns.forEach(function(x){node(x,md)})});
-  root.classList.add('rb-on')}
+  root.classList.add('rb-on');/*FIT1_V1903 Quinn：「每個格子都是2行、好醜」——標題排成一行，太長就把字縮小*/if(fs0){fit(root,fs0);if(!root.__fitR){root.__fitR=1;var tm=0;window.addEventListener('resize',function(){clearTimeout(tm);tm=setTimeout(function(){fit(root,fs0)},150)})}}}
 var st=document.createElement('style');st.textContent='ruby.rb{ruby-position:over;ruby-align:center;margin:0 .1em}ruby.rb rt{font-size:max(9px,.48em);opacity:.7;font-weight:400;line-height:1.1;letter-spacing:0;font-family:"Times New Roman",Tinos,serif}'
  +'.rbz{display:inline-flex;align-items:center;vertical-align:middle;margin-right:1px}.rbz-z{display:inline-grid;grid-template-columns:auto auto;align-items:center;margin-left:1px;font-size:max(9px,.5em);line-height:1.02;opacity:.75;font-weight:400;font-family:"BiauKai","DFKai-SB","標楷體","LXGW WenKai TC","Kaiti TC",serif}.rbz-z rb-i{display:block;grid-column:1;text-align:center}.rbz-z rb-i.rbt{grid-column:2;align-self:end;margin-left:1px}.rbz-z rb-i.rbn{line-height:.5}'
- +'.rb-on b,.rb-on small{line-height:2}rb-p.rbpz{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;margin:0 .22em;line-height:1.15}rb-p.rbpz>rb-y{display:flex;justify-content:center;width:1em;margin-bottom:.1em;white-space:nowrap;overflow:visible}rb-p.rbpz rb-s{display:block;font-size:max(9px,.42em);line-height:1.2;opacity:.7;font-weight:400;letter-spacing:0;font-family:"Times New Roman",Tinos,serif}rb-p.rbpz .rbz{margin-right:0;height:1.6em;align-items:center}rb-p.rbpz .rbz-z{line-height:.98;margin-left:.08em}';
+ +'.rb-on b,.rb-on small{line-height:2}rb-p.rbpz{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;margin:0 .12em;line-height:1.15}rb-p.rbpz>rb-y{display:flex;justify-content:center;width:1em;margin-bottom:.1em;white-space:nowrap;overflow:visible}rb-p.rbpz rb-s{display:block;font-size:max(9px,.42em);line-height:1.2;opacity:.7;font-weight:400;letter-spacing:0;font-family:"Times New Roman",Tinos,serif}rb-p.rbpz .rbz{margin-right:0;height:1.6em;align-items:center}rb-p.rbpz .rbz-z{line-height:.98;margin-left:.08em}';
 document.head.appendChild(st);
 window.QRB={apply:apply,mode:mode,char:ch,run:run};
 })();
