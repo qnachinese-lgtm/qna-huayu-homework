@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1939';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1941';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -596,6 +596,8 @@ function topicItems(name){if(name===TLIST)return teacherItems();if(name===MIX){i
 function kidCls(){var cs=(S.prof&&S.prof.classes||[]).slice();if(S.guest){var g=gGet('qna_gcls');if(g&&cs.indexOf(g)<0)cs.push(g)}for(var i=0;i<cs.length;i++){var x=S.cls&&S.cls[cs[i]];if(x&&!x.gone&&(x.kidmode===true||(cs[i]==='TELRUG'&&x.kidmode!==false)))return x}return null}
 /* KIDUI_V1938 Quinn：「國小班……字體大一點，按鈕跟成人的不一樣……他們通常會使用 IPAD」「可以。我想要這樣」——國小生模式的班級：大圖卡、大按鈕；主題頁只留「今天的遊戲」和詞卡；頂端只留回主題和名字 */
 var KID_M={choose:['🔤','選拼音'],tone:['🎵','聲調'],type:['⌨️','打拼音'],listen:['🎧','聽一聽'],pic:['🖼️','看圖選詞'],flip:['🃏','圖片翻牌']};
+/* ENEX_V1941 Quinn：「類似這種問題說明，最好是有英文解釋附上」——題目說明和聲調名稱下面加英文（介面是英文時不重複） */
+(function(){var st=document.createElement('style');st.textContent='.en-ex{display:block;font-size:13.5px;color:#6B7A90;font-style:normal;font-family:"Times New Roman",Tinos,serif;margin-top:2px;line-height:1.3}.tn-o .en-ex{font-size:11.5px;margin-top:1px}body.lg-en .en-ex{display:none}';document.head.appendChild(st)})();
 function hmKid(zy){var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS,WT=weekTopic();
   if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}
   var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
@@ -604,6 +606,8 @@ function hmKid(zy){var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(
   var its=topicItems(t[1]);preVoices(its);var pic=topicPic(t[1]);
   var M=['choose','tone','type','listen'].concat(pic?['pic','flip']:[]).filter(gameOk);
   var G=KG.filter(function(x){return gameOk(x[0])&&(x[0]!=='kflip'||pic)&&(x[0]!=='kfeed'||(pic&&['食物','水果','飲料'].indexOf(t[1])>=0))});
+  /* KIDDEF_V1940 Quinn：「切換時，畫面很奇怪」——老師沒勾遊戲時，國小班只走 4 個步驟，不會一長串 */
+  if(!KP||!KP.gs){var DEF=pic?['pic','kflip','kfish','kbub']:['choose','kfish','kbub','mole'];M=M.filter(function(m){return DEF.indexOf(m)>=0});G=G.filter(function(x){return DEF.indexOf(x[0])>=0})}
   /* KIDSTEP_V1939 Quinn：「希望是讓他們一步一步地來，不要太多選擇給他們去選」——主題頁變成一步一步：先聽詞，再照順序玩老師勾的遊戲，畫面上只有一個大按鈕 */
   var ST=[{ic:'👂',lb:'聽一聽'}].concat(M.map(function(m){return {ic:KID_M[m][0],lb:m==='choose'&&zy?'選注音':m==='type'&&zy?'打注音':KID_M[m][1],at:m==='flip'?'id="tp-flip"':'data-tmode="'+m+'"'}}),G.map(function(x){return {ic:x[1],lb:x[2],at:'data-kg="'+x[0]+'"'}}));
   var cur=kStep(t[1]);if(cur>ST.length)cur=ST.length;
@@ -619,10 +623,15 @@ function kStep(tp){try{return +(localStorage.getItem('qna_kstep_'+tp)||0)||0}cat
 function kStepSet(tp,n){try{localStorage.setItem('qna_kstep_'+tp,String(n))}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-kset],[data-kreset]');if(!b)return;
   if(b.hasAttribute('data-kreset')){kStepSet(b.getAttribute('data-kreset'),0);home();return}
-  kStepSet(b.getAttribute('data-ktp'),+b.getAttribute('data-kset'));if(!b.hasAttribute('data-tmode')&&!b.hasAttribute('data-kg')&&b.id!=='tp-flip'){home();try{window.scrollTo(0,0)}catch(e){}}},true);
-(function(){var st=document.createElement('style');st.textContent='.ks-path{display:flex;align-items:center;justify-content:center;margin:4px 0 18px;flex-wrap:wrap;row-gap:8px}.ks-dot{width:54px;height:54px;border-radius:50%;background:#EEF2F8;display:grid;place-items:center;font-size:26px;flex:none;opacity:.55}.ks-dot.done{background:#2E8B57;color:#fff;opacity:1;font-weight:700}.ks-dot.now{background:#FFE7B8;opacity:1;box-shadow:0 0 0 5px #F2B33D;transform:scale(1.12)}.ks-ln{width:28px;height:6px;border-radius:3px;background:#E4EAF3}.ks-ln.on{background:#2E8B57}'
+  kStepSet(b.getAttribute('data-ktp'),+b.getAttribute('data-kset'));setTimeout(function(){try{window.scrollTo(0,0)}catch(e){}},30);if(!b.hasAttribute('data-tmode')&&!b.hasAttribute('data-kg')&&b.id!=='tp-flip'){home();try{window.scrollTo(0,0)}catch(e){}}},true);
+(function(){var st=document.createElement('style');st.textContent='.ks-path{display:flex;align-items:center;justify-content:center;margin:4px 0 18px;flex-wrap:nowrap;padding:8px 4px}.ks-dot{width:54px;height:54px;border-radius:50%;background:#EEF2F8;display:grid;place-items:center;font-size:26px;flex:none;opacity:.55}.ks-dot.done{background:#2E8B57;color:#fff;opacity:1;font-weight:700}.ks-dot.now{background:#FFE7B8;opacity:1;box-shadow:0 0 0 5px #F2B33D;transform:scale(1.12)}.ks-ln{width:28px;height:6px;border-radius:3px;background:#E4EAF3}.ks-ln.on{background:#2E8B57}'
  +'.ks-card{background:linear-gradient(135deg,#FFF4DD,#FDE3E8);border-radius:30px;padding:26px 20px 30px;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;text-align:center}.ks-card i{font-style:normal;font-size:110px;line-height:1.1}.ks-card h3{margin:0;font-size:40px}.ks-n{background:#fff;color:#C0601F;border-radius:999px;padding:6px 18px;font-size:22px}.ks-tip{margin:0;font-size:22px;color:#6B5A4A}'
  +'.ks-go{border:0;background:#E8833A;color:#fff;border-radius:999px;padding:18px 54px;font:inherit;font-size:32px;font-weight:700;cursor:pointer;box-shadow:0 6px 0 #C0601F;margin-top:8px;-webkit-tap-highlight-color:transparent}.ks-go:active{transform:translateY(4px);box-shadow:0 2px 0 #C0601F}.ks-next{display:flex;justify-content:center;margin:22px 0 6px}.ks-end b{font-size:40px}'
+ +'body.kid .card.narrow{max-width:860px}body.kid .en-ex{font-size:20px!important}body.kid .qt small,body.kid .dots{display:none!important}body.kid .qt b{font-size:28px}body.kid .qn{font-size:20px}body.kid .qx{width:56px;height:56px;font-size:24px}body.kid .prog{height:12px}'
+ +'body.kid p.sub{font-size:28px!important;margin:6px 0!important}body.kid .hz{font-size:96px!important}body.kid .qimg img,body.kid .qpic img{width:220px!important;height:220px!important}'
+ +'body.kid .opts button{min-height:84px;font-size:32px;border-radius:20px;border-width:2px}body.kid .pk-o b{font-size:36px!important}body.kid .pk-o small{font-size:22px!important}body.kid .tn-o b{font-size:34px!important}body.kid .tn-o small{font-size:18px}body.kid .tn-o svg{width:56px;height:32px}'
+ +'body.kid .nav button{min-height:68px;font-size:26px!important;border-radius:999px!important}body.kid .msg{font-size:26px}body.kid .tin,body.kid input.t{font-size:30px;min-height:64px}'
+ +'@media(max-width:600px){body.kid .hz{font-size:72px!important}body.kid .opts button{font-size:26px;min-height:70px}}'
  +'@media(max-width:600px){.ks-dot{width:42px;height:42px;font-size:20px}.ks-ln{width:14px}.ks-card i{font-size:80px}.ks-card h3{font-size:30px}.ks-go{font-size:26px;padding:14px 40px}}';document.head.appendChild(st)})();
 (function(){var st=document.createElement('style');st.textContent=
  'body.kid .lg-sw,body.kid .home2:not(#out),body.kid .hm-ft,body.kid .ver,body.kid .hm-pk{display:none!important}body.kid #out span{display:none}'
@@ -1134,19 +1143,19 @@ function quiz(){qPreload(S.run);var r=S.run,q=r.qs[r.i],it=q.it,n=r.qs.length,la
   var title=r.topic?topicTitle(r.topic):r.wrongMode?'錯題本':LVS[r.lv],mname={choose:zy?'選注音':'選拼音',tone:'聲調練習',type:zy?'打注音':'打拼音',pic:'看圖選詞',listen:'聽力練習'}[r.mode];
   var h='<div class="card narrow"'+(r.mode==='type'&&zy?' style="max-width:620px"':'')+'><div class="qtop"><button type="button" class="qx" id="back" aria-label="離開" title="離開">✕</button><div class="qt"><b>'+mname+'</b><small>'+esc(title)+'</small></div><span class="qn">'+(r.i+1)+' / '+n+'</span></div><div class="prog"><i style="width:'+(done/n*100)+'%"></i></div>'
    +(r.mode==='type'?'':'<div class="dots">'+r.qs.map(function(x,j){return '<button type="button" class="'+(j===r.i?'cur ':'')+(r.ans[j]!=null?'done':'')+'" data-j="'+j+'">'+(j+1)+'</button>'}).join('')+'</div>');
-  if(r.mode==='choose'){h+='<p class="sub" style="margin:0">選出正確的'+(zy?'注音':'拼音')+'</p>'+QIMG(it)+'<div class="hz">'+esc(it.h)+'</div><div class="opts">'+q.opts.map(function(o,j){return '<button type="button" data-o="'+j+'" class="'+(r.ans[r.i]===o?'sel':'')+'">'+(zy?zyV(o):esc(o))+'</button>'}).join('')+'</div>'}
-  if(r.mode==='pic'){h+='<p class="sub" style="margin:0">這是什麼？選出正確的詞</p><div class="qimg"><img src="'+esc(it.img||'')+'" alt=""></div><div class="opts">'+q.opts.map(function(o,j){var oi=(r.topic?topicItems(r.topic):[]).filter(function(x){return x.h===o})[0];/* PICPY_V1829 Quinn：國小學生漢字不熟，選項下面加拼音或注音 */
+  if(r.mode==='choose'){h+='<p class="sub" style="margin:0">選出正確的'+(zy?'注音':'拼音')+'<span class="en-ex">Choose the correct '+(zy?'zhuyin':'pinyin')+'</span></p>'+QIMG(it)+'<div class="hz">'+esc(it.h)+'</div><div class="opts">'+q.opts.map(function(o,j){return '<button type="button" data-o="'+j+'" class="'+(r.ans[r.i]===o?'sel':'')+'">'+(zy?zyV(o):esc(o))+'</button>'}).join('')+'</div>'}
+  if(r.mode==='pic'){h+='<p class="sub" style="margin:0">這是什麼？選出正確的詞<span class="en-ex">What is this? Choose the right word</span></p><div class="qimg"><img src="'+esc(it.img||'')+'" alt=""></div><div class="opts">'+q.opts.map(function(o,j){var oi=(r.topic?topicItems(r.topic):[]).filter(function(x){return x.h===o})[0];/* PICPY_V1829 Quinn：國小學生漢字不熟，選項下面加拼音或注音 */
     var R=rdOn();return '<button type="button" data-o="'+j+'" class="pk-o'+(r.ans[r.i]===o?' sel':'')+'">'+(oi&&R&&isZY()?zySide(oi,'zhk'):'<b>'+esc(o)+'</b>'+(oi&&R?'<small class="zhk">'+esc(sylAnswer(oi))+'</small>':''))+'</button>'}).join('')+'</div>'+rdBtn()+'<div style="display:none">'+'</div>'}
   /* LISTEN_V1858 Quinn 選了「聽力練習」——念一個詞，學生選出聽到的是哪一個；主題有圖就選圖 */
   if(r.mode==='listen'){var LI=r.qs.map(function(x){return x.it}),fi=function(h){return LI.filter(function(x){return x.h===h})[0]||(r.topic?topicItems(r.topic):[]).filter(function(x){return x.h===h})[0]};var lp=q.opts.every(function(o){var x=fi(o);return x&&x.img});
-    h+='<p class="sub" style="margin:0">聽一聽，選出你聽到的詞</p><div class="ls-play"><button type="button" class="ls-btn" id="ls-pl" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><small>再聽一次</small></div>'
+    h+='<p class="sub" style="margin:0">聽一聽，選出你聽到的詞<span class="en-ex">Listen and choose the word you hear</span></p><div class="ls-play"><button type="button" class="ls-btn" id="ls-pl" aria-label="再聽一次"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><small>再聽一次</small></div>'
      +'<div class="opts ls-o'+(lp?' ls-pic':'')+'">'+q.opts.map(function(o,j){var x=fi(o);return '<button type="button" data-o="'+j+'" class="pk-o'+(r.ans[r.i]===o?' sel':'')+'">'+(lp?'<img src="'+esc(x.img)+'" alt="">':'<b>'+esc(o)+'</b>')+'</button>'}).join('')+'</div>'}
   if(r.mode==='tone'){var chars=Array.from(it.h);
-    h+='<p class="sub" style="margin:0">畫線的字是第幾聲？</p>'+QIMG(it)+'<div class="hz">'+chars.map(function(c,j){return j===q.k?'<span class="k">'+esc(c)+'</span>':esc(c)}).join('')+'</div>'
+    h+='<p class="sub" style="margin:0">畫線的字是第幾聲？<span class="en-ex">Which tone is the underlined character?</span></p>'+QIMG(it)+'<div class="hz">'+chars.map(function(c,j){return j===q.k?'<span class="k">'+esc(c)+'</span>':esc(c)}).join('')+'</div>'
      +'<div class="py">'+it.syls.map(function(s,j){var t=j===q.k?(zy?ZY.body(s.base):s.base.replace(/^([nl])u$/,'$1u')):(zy?ZY.syl(s.base,s.tone):markSyl(s.base,s.tone));return j===q.k?'<span class="k">'+esc(t)+'</span>':esc(t)}).join(zy?' ':' ')+'</div>'
-     +'<div class="opts t5 tn-row'+(zy?' tn-zy':'')+'">'+[1,2,3,4,5].map(function(t){var sy=it.syls[q.k];return '<button type="button" data-t="'+t+'" class="tn-o tn'+t+(r.ans[r.i]===t?' sel':'')+'">'+TN_SVG[t-1]+'<b class="zhk">'+(zy?zyV(ZY.syl(sy.base,t)):esc(markSyl(sy.base,t)))+'</b><small>'+['一聲','二聲','三聲','四聲','輕聲'][t-1]+'</small></button>'}).join('')+'</div>'}
+     +'<div class="opts t5 tn-row'+(zy?' tn-zy':'')+'">'+[1,2,3,4,5].map(function(t){var sy=it.syls[q.k];return '<button type="button" data-t="'+t+'" class="tn-o tn'+t+(r.ans[r.i]===t?' sel':'')+'">'+TN_SVG[t-1]+'<b class="zhk">'+(zy?zyV(ZY.syl(sy.base,t)):esc(markSyl(sy.base,t)))+'</b><small>'+['一聲','二聲','三聲','四聲','輕聲'][t-1]+'<em class="en-ex">'+['1st tone','2nd tone','3rd tone','4th tone','neutral'][t-1]+'</em></small></button>'}).join('')+'</div>'}
   if(r.mode==='type'){var a=r.ans[r.i];
-    h+='<p class="sub" style="margin:0">'+(zy?'用下面的注音鍵盤打出讀音':'打出拼音（可以用數字標聲調，例如 ni3hao3）')+'</p>'+QIMG(it)+'<div class="hz">'+esc(it.h)+'</div>'
+    h+='<p class="sub" style="margin:0">'+(zy?'用下面的注音鍵盤打出讀音':'打出拼音（可以用數字標聲調，例如 ni3hao3）')+'<span class="en-ex">'+(zy?'Type the zhuyin with the keyboard below':'Type the pinyin (you can use numbers for tones, e.g. ni3hao3)')+'</span></p>'+QIMG(it)+'<div class="hz">'+esc(it.h)+'</div>'
      +(zy?'<div id="zyb"><div class="zyout"></div>'+ZY.kbHTML()+'</div>':'<input class="t tin" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="打拼音">')
      +'<div id="tres" class="msg" style="text-align:center"></div>'}
   h+='<div class="nav">'+(r.mode==='type'?'<button type="button" class="pv" id="quit">結束</button><button type="button" class="nx" id="chk">確定</button>'
