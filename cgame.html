@@ -547,8 +547,11 @@ function kflipPlay(){clearT();const ws=shuffle(W.filter(x=>T.imgs&&T.imgs[x.w]))
 function kfrogHome(){if(!need(3,'青蛙過河'))return;intro('🐸 青蛙過河','答對一題，青蛙就往前跳一片荷葉，跳到對岸就過關。',['上面是'+(SCR==='zy'?'注音':'拼音')+'，有 🔈 可以聽老師念。','從下面三個詞裡選出對的那一個。','選錯了青蛙會等你，再選一次就好。'],kfrogPlay);}
 function kfrogPlay(){clearT();const qs=kPick(0,6),N=qs.length;let i=0,ok=0,miss=[];/* 0 在左岸，1～N-1 在荷葉上，N 是右岸（旗子） */const pos=k=>k<=0?9:k>=N?88:(23+(k-1)*(54/Math.max(1,N-2)));const fy=k=>(k<=0||k>=N)?'kbank':'kon';
   const q=jump=>{clearT();const x=qs[i],opts=shuffle([x,...kOthers(x,2)]);let tried=false,fin=false;
-    G.innerHTML='<div class="panel kpanel">'+kHead('🐸 青蛙過河',i,N)+'<div class="kriver" style="background-image:url('+KI('bg_river')+')">'+[...Array(Math.max(0,N-1))].map((_,k)=>'<img class="kpad" src="'+KI('lilypad')+'" alt="" style="left:calc('+pos(k+1)+'% - 30px)">').join('')+'<img class="kgoal" src="'+KI('flag')+'" alt=""><img class="kfrog '+fy(jump?i-1:i)+'" id="fr" src="'+KI('frog_sit')+'" alt="" style="left:calc('+pos(jump?i-1:i)+'% - 30px)"></div>'
-      +(T.imgs&&T.imgs[x.w]?'<div class="kpic"><img src="'+esc(T.imgs[x.w])+'" alt=""></div>':'')+kPrompt(x)+'<p class="ktip" id="tp">這是哪一個詞？選對了，青蛙就往前跳</p><div class="kopt3">'+opts.map((o,k)=>'<button class="kob zhk" data-k="'+k+'">'+esc(o.w)+'</button>').join('')+'</div></div>';
+    /* FROGFIX_V1896 Quinn：「青蛙跳的畫面會閃一下」——以前每一題整個畫面重畫、河和青蛙的圖重新載入；改成河只畫一次，每題只換下面的題目，圖片一開始就先載好 */
+    if(!$('#fr')||!document.getElementById('kfq')){[KI('frog_sit'),KI('frog_jump'),KI('lilypad'),KI('flag'),KI('bg_river')].concat(qs.map(y=>T.imgs&&T.imgs[y.w]).filter(Boolean)).forEach(u=>{const im=new Image();im.src=u;});
+      G.innerHTML='<div class="panel kpanel"><div id="kfh"></div><div class="kriver" style="background-image:url('+KI('bg_river')+')">'+[...Array(Math.max(0,N-1))].map((_,k)=>'<img class="kpad" src="'+KI('lilypad')+'" alt="" style="left:calc('+pos(k+1)+'% - 30px)">').join('')+'<img class="kgoal" src="'+KI('flag')+'" alt=""><img class="kfrog '+fy(i)+'" id="fr" src="'+KI('frog_sit')+'" alt="" style="left:calc('+pos(i)+'% - 30px)"></div><div id="kfq"></div></div>';}
+    $('#kfh').innerHTML=kHead('🐸 青蛙過河',i,N);
+    $('#kfq').innerHTML=(T.imgs&&T.imgs[x.w]?'<div class="kpic"><img src="'+esc(T.imgs[x.w])+'" alt=""></div>':'')+kPrompt(x)+'<p class="ktip" id="tp">這是哪一個詞？選對了，青蛙就往前跳</p><div class="kopt3">'+opts.map((o,k)=>'<button class="kob zhk" data-k="'+k+'">'+esc(o.w)+'</button>').join('')+'</div>';
     const fr=$('#fr');
     const hop=to=>{fr.src=KI('frog_jump');fr.classList.add('jump');requestAnimationFrame(()=>{fr.style.left='calc('+pos(to)+'% - 30px)';fr.classList.remove('kbank','kon');fr.classList.add(fy(to));});later(()=>{fr.src=KI('frog_sit');fr.classList.remove('jump');},650);};
     if(jump)requestAnimationFrame(()=>hop(i));
@@ -556,7 +559,7 @@ function kfrogPlay(){clearT();const qs=kPick(0,6),N=qs.length;let i=0,ok=0,miss=
       if(o===x){fin=true;if(!tried)ok++;b.classList.add('right');$('#tp').className='ktip ok';$('#tp').textContent=pick(KCHEER)+' '+x.w;hop(i+1);later(()=>{i++;if(i<N)q(false);else kWin('🐸 青蛙過河',ok,N,miss,kfrogPlay,'frog_jump');},1300);}
       else{if(!tried){tried=true;miss.push(x.w);}b.classList.remove('wrong');b.offsetWidth;b.classList.add('wrong');$('#tp').className='ktip no';$('#tp').textContent=pick(KTRY);}});
     kSay(x);};
-  q(false);}
+  G.innerHTML='';q(false);}
 
 /* ---------- 🧱 拼字積木 ---------- */
 const KBX=['口','土','火','手','目','心','山','水','人','木','日','月','女','子','田','力','大','小','禾','言','王','立','門','又'];
@@ -668,6 +671,8 @@ async function boot(){
   const TS=((C.scripts||{})[code+'_'+DEV])||C.script_default||'';const MY=lsg('qna_cls_scr_'+code);SCR=(C.scr_free&&MY)?MY:(TS||'py');if(T.zy&&!TS)SCR='zy';}
   const seen=new Set();String(T.items||'').split('\n').forEach(l=>{const m=/^([㐀-鿿豈-﫿]+)\s*([^=＝]*)(?:[=＝]\s*(.*))?$/.exec(l.trim());if(!m)return;const w=m[1],p=normPy(m[2]);if(!p||seen.has(w))return;seen.add(w);W.push({w,p,m:(m[3]||'').trim()});});/* MEAN_V1794 「＝」後面是意思 */
   try{await withT(QSH.ready,6000)}catch(e){}/* 老師的錄音等不到就先開始，不要卡住 */
+  /* NOFLASH_V1896 Quinn：「能不能不要一直閃」——遊戲用到的圖一開始就全部先載好、解碼好，換題時不會閃 */
+  window.__PRE=[];if(/^k/.test(T.game||'')){["bear_happy", "bear_hungry", "bg_meadow", "bg_pond", "bg_river", "bg_sky", "bg_track", "block_blue", "block_green", "block_pink", "block_purple", "block_red", "block_yellow", "bubble", "bucket", "card_back", "castle", "cat_happy", "cat_hungry", "fish_green", "fish_orange", "fish_pink", "fish_purple", "flag", "frog_jump", "frog_sit", "lilypad", "monkey_happy", "monkey_hungry", "panda_happy", "panda_hungry", "rabbit_happy", "rabbit_hungry", "star_reward", "sticker_blocks", "sticker_bubble", "sticker_feed", "sticker_fish", "sticker_flip", "sticker_frog", "sticker_train", "train_car_blue", "train_car_red", "train_car_yellow", "train_engine", "trophy"].map(KI).concat(Object.values(T.imgs||{})).forEach(u=>{const im=new Image();im.decoding='async';im.src=u;try{im.decode().catch(()=>{})}catch(e){}window.__PRE.push(im);});}
   ({flip:flipHome,bingo:bingoHome,fw:fwHome,mole:moleToneHome,wmole:moleWordHome,quiz:quizHome,kq:kqHome,kfish:kfishHome,kbub:kbubHome,kfeed:kfeedHome,kflip:kflipHome,kfrog:kfrogHome,kblk:kblkHome,ktrain:ktrainHome}[T.game]||(()=>bad('找不到這份題目')))();}
 boot();
 })();
