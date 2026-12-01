@@ -6,7 +6,7 @@
    - 每一次練習存在 pstudents/{uid}/sessions；錯的詞記在 pstudents.wrong（錯題本）。 */
 (function(){
 'use strict';
-var VER='V1946';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
+var VER='V1947';/* VERNUM_V1888 Quinn：「我希望是以版本放上來而不是寫日期」——跟 learn.js?v= 同一個號碼，每次更新都加一 */
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var tt=null;function toast(s,ms){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2400)}
@@ -605,8 +605,8 @@ function hmKidTask(){var x=kidCls(),c=kidCode();if(!x||!c)return '';var TD=(x.to
   var path='<div class="ks-path">'+Array.from({length:tn}).map(function(_,k){return (k?'<span class="ks-ln'+(k<=dn?' on':'')+'"></span>':'')+'<span class="ks-dot'+(k<dn?' done':k===dn?' now':'')+'">'+(k<dn?'✓':k+1)+'</span>'}).join('')+'</div>';
   var ttl=String(t.title||'作業');
   return '<div class="kd-h"><h3>📝 今天的任務</h3></div>'+path+'<div class="ks-card"><b class="ks-n">第 '+(dn+1)+' 步</b><i>'+(KTASK_IC[t.game]||(t.kind==='hanzi'?'✍️':'📝'))+'</i><h3>'+esc(ttl)+'</h3>'
-   +(S.preview?'<button type="button" class="ks-go" data-pvtask>開始 ▶</button>':'<a class="ks-go" href="'+hwUrl(c,t)+'" style="text-decoration:none">開始 ▶</a>')+'</div>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pvtask]');if(b)toast('預覽時不能開始作業（會變成一位學生）。請用手機掃 QR Code 試玩。')});
+   +(S.preview&&hwUrl(c,t).indexOf('cgame.html')!==0?'<button type="button" class="ks-go" data-pvtask>開始 ▶</button>':'<a class="ks-go" href="'+hwUrl(c,t)+(S.preview?'&pv=1':'')+'" style="text-decoration:none">開始 ▶</a>')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pvtask]');if(b)toast('這種作業預覽時不能開始。請用手機掃 QR Code 試玩。')});
 function hmKid(zy){var KT=hmKidTask();if(KT)return KT;var KP=kidPlan(),TL=KP&&KP.tps.length?TOPICS.filter(function(x){return KP.tps.indexOf(x[1])>=0}):TOPICS,WT=weekTopic();
   if(WT&&!S.topic&&!S.wtSeen){S.topic=WT;S.wtSeen=1}try{if(!S.topic){var kr=sessionStorage.getItem('qna_kret');if(kr){S.topic=kr;sessionStorage.removeItem('qna_kret')}}}catch(e){}
   var t=S.topic&&TOPICS.filter(function(x){return x[1]===S.topic})[0];
