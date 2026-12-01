@@ -948,6 +948,21 @@ html.locked #fit{visibility:hidden}
 .pentools .txt{width:auto;padding:0 10px;border-radius:999px;font-size:15px}
 .pentools .txt.end,.pentools .end{background:var(--navy);color:#fff}
 .penbtn[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* STEPBAR_V1950 Quinn：「這裡的設計很醜，可以幫我重新設計嗎」——
+   改成白底分段列：不再每格都塞圓點數字；做完的只打一個小勾，現在這一步是深藍色塊，
+   還沒上的淡灰。準備／對話／短文／複習之間用細線隔開，一眼看得出上到哪一段。 */
+.track{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:5px;box-shadow:0 2px 0 var(--line)}
+.steps{gap:2px;align-items:stretch}
+.steps li{flex:1 1 auto;min-width:0;position:relative}
+.steps li.gs{margin-left:12px}
+.steps li.gs::before{content:"";position:absolute;left:-8px;top:24%;bottom:24%;width:2px;border-radius:2px;background:var(--line)}
+.steps li button,.steps.many li button{padding:9px 10px;border-radius:11px;font-size:15px;gap:5px;color:#8592AB;font-weight:500;justify-content:center;letter-spacing:.02em}
+.steps li button:hover{background:var(--ice);color:var(--navy)}
+.steps .dot{display:none}
+.steps li.done button{color:var(--navy)}
+.steps li.done button::before{content:"✓";font-size:12px;font-weight:900;color:var(--mint)}
+.steps li.cur button,.steps li.cur button:hover{background:var(--navy);color:#fff;font-weight:700;box-shadow:0 2px 0 var(--navy-ink)}
+.steps li.cur .dot{display:grid;width:20px;height:20px;border:0;background:var(--yellow);color:var(--navy);font-size:12px;font-weight:800}
 </style>
 </head>
 <body>
@@ -1204,7 +1219,8 @@ function updSide(){ $("#sNum").textContent = LESSON.id==="sample" ? "範例" : (
 function renderSteps(){
   updSide();
   $("#steps").classList.toggle("many", STEPS.length > 8);
-  $("#steps").innerHTML = STEPS.map((s,i)=>`<li class="${i<step?'done':''} ${i===step?'cur':''}"><button data-i="${i}" ${i===step?'aria-current="step"':''}><span class="dot">${i<step?"✓":i+1}</span>${s.name}</button></li>`).join("");
+  const grp = k => /^(start|warm)$/.test(k) ? 0 : /^(review|culture)$/.test(k) ? 3 : /^(words2|read|qa2|grammar2)$/.test(k) ? 2 : 1; /* STEPBAR_V1950 分段 */
+  $("#steps").innerHTML = STEPS.map((s,i)=>`<li class="${i<step?'done':''} ${i===step?'cur':''} ${i && grp(s.key)!==grp(STEPS[i-1].key)?'gs':''}"><button data-i="${i}" ${i===step?'aria-current="step"':''}><span class="dot">${i<step?"✓":i+1}</span>${s.name}</button></li>`).join("");
   $("#nowName").textContent = STEPS[step].name;
   $("#barFill").style.width = ((step)/(STEPS.length-1)*100)+"%";
   $("#pageNo").textContent = `${step+1} / ${STEPS.length}`;
