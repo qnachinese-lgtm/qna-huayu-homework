@@ -370,11 +370,21 @@ function gtFail(msg){ GT.id = ""; GT.fail = true; try { toast(msg); } catch(e){}
       el("a", { class:"btn primary", href:"student.html", text:"← 回我的作業" })]));
   } catch(e){}
 }
+function gtUser(){ return new Promise(res => {
+  try { const au = firebase.auth(); if (au.currentUser) return res(au.currentUser);
+    let done = false, un = null;
+    const fin = (x) => { if (done) return; done = true; try { un && un(); } catch(e){} res(x || null); };
+    un = au.onAuthStateChanged(x => fin(x));
+    setTimeout(() => fin(au.currentUser), 10000);
+  } catch(e){ res(null); } }); }
 async function gtFetch(){
   let why = "";
   try {
     const fs = (window.firebase && firebase.firestore) ? firebase.firestore() : null;
-    const u = (window.firebase && firebase.auth && firebase.auth().currentUser) || null;
+    /* GTAUTH_V1949 剛開頁的時候登入狀態還沒恢復（iPad 更慢），currentUser 是 null——
+       以前就直接判「沒登入」，而且那句說明又被「正在讀這份作業…」蓋掉，畫面就一直卡著。
+       現在先等登入狀態回來（最多 10 秒）再讀。 */
+    const u = fs ? await gtUser() : null;
     if (!fs || !u) why = "要先登入才看得到老師指派的作業。";
     else {
       const sn = await fs.collection("lessons").where("read_uids", "array-contains", u.uid).get();
@@ -391,8 +401,14 @@ async function gtFetch(){
 }
 function gtBoot(){
   if (GT.fail || !GT.id) return false;
-  if (!GT.doc){ if (!GT.loading){ GT.loading = true; gtFetch(); } gtWait("正在讀這份作業…"); return true; }
-  if (!C.loaded){ gtWait("正在讀你的課本…"); return true; }
+  /* GTAUTH_V1949 先畫「正在讀」再去讀，失敗的說明才不會被蓋掉 */
+  if (!GT.doc){ gtWait("正在讀這份作業…"); if (!GT.loading){ GT.loading = true; gtFetch(); } return true; }
+  /* GTAUTH_V1949 課本還沒讀好：等它讀好自己再開，不要停在這一句 */
+  if (!C.loaded){ gtWait("正在讀你的課本…");
+    if (!GT.cw){ GT.cw = true; let n = 0; const iv = setInterval(() => { n++;
+      if (C.loaded || n > 240){ clearInterval(iv); GT.cw = false; if (C.loaded && !GT.saved) home();
+        else if (!C.loaded) gtFail("課本讀不到，請重新整理再試一次。"); } }, 250); }
+    return true; }
   const lids = (GT.doc.lids || []).filter(id => C.byId[id]);
   if (!lids.length){ gtFail("這份作業指定的課現在讀不到，先跟老師說一聲。"); return false; }
   SET.src = "course"; SET.lids = lids;
