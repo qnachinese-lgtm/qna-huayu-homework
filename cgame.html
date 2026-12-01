@@ -180,9 +180,12 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};const lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const qs=new URLSearchParams(location.search);
 const KS=window.KSELF||null;const code=KS?'SELF':String(qs.get('class')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const tid=KS?'self_'+KS.g:String(qs.get('task')||'').trim();
-const NAME=lsg('qna_cls_name_'+code),DEV=lsg('qna_guest_dev');
+/* PVTASK_V1947 Quinn 在「學生畫面」按作業的開始——老師預覽也能試玩作業：不存紀錄、不變成學生，玩完回到預覽畫面 */
+const PVT=!KS&&qs.get('pv')==='1';const PVRET='learn.html?preview=1&pc='+encodeURIComponent(code);
+const NAME=PVT?'老師預覽':lsg('qna_cls_name_'+code),DEV=PVT?'__pv__':lsg('qna_guest_dev');
+if(PVT){const fx=()=>document.querySelectorAll('a[href^="room.html"],a[href="play.html"],a[href="learn.html"]').forEach(a=>a.setAttribute('href',PVRET));new MutationObserver(fx).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',fx);}
 const G=$('#g');
-function bad(t){G.innerHTML='<div class="panel" style="text-align:center"><h2 style="margin-bottom:12px">'+esc(t)+'</h2><a class="btn pri" style="display:inline-block;text-decoration:none" href="'+(KS?((window.KSELF&&/^learn\.html(\?[\w=&%.-]*)?$/.test(window.KSELF.ret||''))?window.KSELF.ret:'learn.html'):'room.html?c='+encodeURIComponent(code))+'">'+(KS?'回主題':'回班級')+'</a></div>';}
+function bad(t){G.innerHTML='<div class="panel" style="text-align:center"><h2 style="margin-bottom:12px">'+esc(t)+'</h2><a class="btn pri" style="display:inline-block;text-decoration:none" href="'+(KS?((window.KSELF&&/^learn\.html(\?[\w=&%.-]*)?$/.test(window.KSELF.ret||''))?window.KSELF.ret:'learn.html'):PVT?PVRET:'room.html?c='+encodeURIComponent(code))+'">'+(KS||PVT?'回主題':'回班級')+'</a></div>';}
 if(!code||!tid){bad('找不到這份題目');return}
 if(!KS&&(!NAME||!DEV)){location.replace('room.html?c='+encodeURIComponent(code));return}
 if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
@@ -223,7 +226,7 @@ const TNUM=p=>{const s=sylls(p);return s?s.map(x=>x.t):[]};
 const tw=w=>w.replace(/臺/g,'台');
 
 /* ---------- 紀錄 ---------- */
-async function save(ok,n,miss,extra){if(KS)return;/* KSELF_V1877 自己練習不存成績 */const t=new Date().toISOString();let prog={};try{prog=JSON.parse(lsg('qna_cls_prog_'+code)||'{}')||{}}catch(e){}
+async function save(ok,n,miss,extra){if(KS||PVT)return;/* KSELF_V1877 自己練習不存成績 */const t=new Date().toISOString();let prog={};try{prog=JSON.parse(lsg('qna_cls_prog_'+code)||'{}')||{}}catch(e){}
   const old=prog[tid]||{};const better=!old.n||ok/n>(old.ok||0)/(old.n||1);
   const cur=Object.assign({},old,{times:(old.times||0)+1,at:t,first:old.first||old.at||t,ok:better?ok:old.ok,n:better?n:old.n,game:T.game,
     hist:(Array.isArray(old.hist)?old.hist:[]).concat([Object.assign({at:t,ok,n,wr:[...new Set(miss||[])].slice(0,30)},extra&&extra.net?{net:extra.net}:{})]).slice(-20)});/* NETREC_V1798 連線大富翁：記第幾名、和誰一起玩 */
