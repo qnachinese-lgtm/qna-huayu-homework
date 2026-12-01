@@ -371,3 +371,47 @@ try{ injectDom(); }catch(e){}
 /* 如果後台已經先把資料載好、畫面也畫了，補做一次 */
 try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); render(); } }catch(e){}
 })();
+
+/* ══════ GRPNEW_V1953 團班新同學自動拿到之前發給團班的漢字作業 ══════
+   Quinn：「團班能不能如果是學生新加入進去，可以直接發佈之前這個團班發佈的內容」
+   一般課文、作業簿用「發佈給團班」本來就會自動給新同學（READUID_V973 存學生時重算）。
+   漏掉的是漢字遊戲這三種作業（漢字闖關、翻牌配對、寫字）：按「👥 團班」只是把當下的人勾起來，
+   存的是一個一個人，之後加入的同學就拿不到。改成：
+   1. 指派時，如果某個團班「在學中的人全部都勾了」，就同時記下這個團班（assigned_groups）。
+   2. 之後每次存學生（新增、改團班），順手把團班裡還不在名單上的新同學補進去，
+      老師那邊的進度表也會出現他。 */
+(function(){
+  if (!window.DB || DB.__grpNew) return; DB.__grpNew = true;
+  var KINDS = { hanzitask:1, gametask:1, writetask:1 };
+  function actives(){ return (S.students || []).filter(function(s){ return s && !s.deleted_at && !s.is_test && enrollOf(s) === 'active'; }); }
+  function byGroup(){ var m = {}; actives().forEach(function(s){ stuGroups(s).forEach(function(g){ (m[g] = m[g] || []).push(s.id); }); }); return m; }
+  var _ins = DB.insert;
+  DB.insert = async function(table, obj){
+    try {
+      if (table === 'lessons' && obj && KINDS[obj.kind] && !(obj.assigned_groups || []).length && (obj.assigned_ids || []).length){
+        var set = {}; obj.assigned_ids.forEach(function(i){ set[i] = 1; });
+        var m = byGroup(), pick = Object.keys(m).filter(function(g){ return m[g].length && m[g].every(function(i){ return set[i]; }); });
+        if (pick.length){ obj.assigned_groups = pick; if (typeof ruCalc === 'function') obj.read_uids = ruCalc(obj); }
+      }
+    } catch(e){}
+    return _ins.apply(this, arguments);
+  };
+  async function grpFill(){
+    var seen = {}, rows = [];
+    [S.rawLessons, S.lessons, S.hanziTasks, S.gameTasks, S.writeTasks].forEach(function(a){ (a || []).forEach(function(x){ if (x && x.id && !seen[x.id]){ seen[x.id] = 1; rows.push(x); } }); });
+    var m = byGroup();
+    for (var i = 0; i < rows.length; i++){
+      var l = rows[i]; if (!KINDS[l.kind] || l.deleted_at || !(l.assigned_groups || []).length) continue;
+      var cur = (l.assigned_ids || []).slice(), add = [];
+      l.assigned_groups.forEach(function(g){ (m[g] || []).forEach(function(id){ if (cur.indexOf(id) < 0 && add.indexOf(id) < 0) add.push(id); }); });
+      if (!add.length) continue;
+      var ids = cur.concat(add);
+      try { await DB.update('lessons', l.id, { assigned_ids: ids }); rows.filter(function(x){ return x.id === l.id; }).forEach(function(x){ x.assigned_ids = ids; });
+        [S.rawLessons, S.lessons, S.hanziTasks, S.gameTasks, S.writeTasks].forEach(function(a){ (a || []).forEach(function(x){ if (x && x.id === l.id) x.assigned_ids = ids; }); }); } catch(e){}
+    }
+  }
+  if (typeof window.ruSync === 'function'){
+    var _rs = window.ruSync;
+    window.ruSync = async function(){ try { await grpFill(); } catch(e){} return _rs.apply(this, arguments); };
+  }
+})();
