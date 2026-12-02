@@ -1,0 +1,263 @@
+/* SLIDEPLUS_V1959 上課投影片加強包（Quinn 選了 1 2 3 5 6）
+   1. 記住上到哪一頁：同一個班、同一課，下次打開回到上次那一頁
+   2. 抽籤點名＋計時器：右上角 🎲
+   3. 生詞卡加圖：這個詞在主題生詞裡有圖，就一起放上去
+   5. 一鍵出課後作業：老師選單「📝 出課後作業」，用這一課的生詞出翻牌配對／寫字給整個團班
+   6. 講義：老師選單「🖨 列印講義」，生詞＋課文＋短文，存成 PDF 或直接印
+   這支檔案只「接」在 slides.html 後面，不改原本的流程；任何一段出錯都不影響上課。 */
+(function(){
+  'use strict';
+  if (window.__SPLUS) return; window.__SPLUS = true;
+  const Q = s => document.querySelector(s);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const LS = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
+  const fdb = () => (window.firebase && firebase.apps && firebase.apps.length) ? firebase.firestore() : null;
+  const me = () => { try { return firebase.auth().currentUser; } catch(e){ return null; } };
+  const cls = () => { try { return (typeof hwCls === 'function' && hwCls()) || ''; } catch(e){ return ''; } };
+  function toast(msg, btn){
+    let t = Q('#spToast'); if (!t){ t = document.createElement('div'); t.id = 'spToast'; document.body.appendChild(t); }
+    t.innerHTML = '<span>' + E(msg) + '</span>' + (btn ? '<button type="button">' + E(btn.t) + '</button>' : '');
+    t.hidden = false; clearTimeout(t._h);
+    if (btn) t.querySelector('button').onclick = () => { t.hidden = true; btn.f(); };
+    t._h = setTimeout(() => { t.hidden = true; }, btn ? 8000 : 3500);
+  }
+
+  /* ── 樣式 ── */
+  const css = document.createElement('style');
+  css.textContent = `
+#spToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F2A44;color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;z-index:9999;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#spToast[hidden]{display:none}
+#spToast button{all:unset;cursor:pointer;background:#FFD34E;color:#1E4C86;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
+.spimg{width:150px;height:150px;object-fit:contain;border-radius:18px;background:#fff;margin-bottom:4px}
+.sp-hasimg .big{font-size:70px!important}
+#spBtn{font-size:18px}
+.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.sp-pan[hidden]{display:none}
+.sp-tabs{display:flex;gap:6px;margin-bottom:12px}
+.sp-tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px;border-radius:12px;background:#EEF4FB;color:#1E4C86;font-weight:700}
+.sp-tabs button[aria-pressed=true]{background:#1E4C86;color:#fff}
+.sp-x{all:unset;position:absolute;top:8px;right:12px;cursor:pointer;font-size:22px;color:#5E6B86}
+.sp-name{font-size:40px;font-weight:800;color:#1E4C86;text-align:center;min-height:64px;display:grid;place-items:center;border-radius:16px;background:#FFF8DC;margin-bottom:10px;padding:6px}
+.sp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.sp-row button,.sp-go{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700;font-size:15px}
+.sp-go{background:#1E4C86;color:#fff}
+.sp-small{font-size:12.5px;color:#5E6B86;text-align:center;margin-top:8px}
+.sp-small label{cursor:pointer}
+.sp-left{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.sp-left span{font-size:12px;background:#EEF4FB;border-radius:8px;padding:2px 7px;color:#1E4C86}
+.sp-left span.done{opacity:.35;text-decoration:line-through}
+#spClock{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:8999;background:#1E4C86;color:#fff;font:800 44px/1 "Noto Sans TC",sans-serif;padding:10px 22px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;cursor:pointer}
+#spClock[hidden]{display:none}
+#spClock small{font-size:13px;font-weight:500;opacity:.8}
+#spClock.end{background:#C23B3B;animation:spBlink .5s 6 alternate}
+@keyframes spBlink{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
+.sp-dlg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9500;display:grid;place-items:center;padding:16px}
+.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;gap:12px}
+.sp-dlg h3{margin:0;color:#1E4C86}
+.sp-dlg label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:#4A5B75}
+.sp-dlg select,.sp-dlg input,.sp-dlg textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D9E3F1;border-radius:10px;font-weight:400}
+.sp-dlg .ck{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.sp-dlg .warn{background:#FDECEA;color:#A33;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.sp-dlg .ok{background:#E8F6EE;color:#1E6B42;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.sp-dlg .bt{display:flex;gap:8px;justify-content:flex-end}
+`;
+  document.head.appendChild(css);
+
+  /* ══ 3. 生詞卡加圖 ══ */
+  const PIC = {};
+  async function loadPics(){
+    try {
+      const t = await (await fetch('learn.js', {cache:'force-cache'})).text();
+      const a = t.match(/var TOPICS=(\[[\s\S]*?\]\]);/), b = t.match(/var TIMG=(\{[\s\S]*?\});/);
+      if (a && b){
+        const TOP = Function('return ' + a[1])(), TI = Function('return ' + b[1])();
+        TOP.forEach(tp => { const pf = TI[tp[1]]; if (!pf) return;
+          String(tp[2] || '').split(' ').forEach((h, i) => { if (!h || PIC[h]) return;
+            if (Array.isArray(pf)){ if (pf[i]) PIC[h] = 'topics/' + pf[i] + '.webp'; }
+            else PIC[h] = 'topics/' + pf + '_' + String(i + 1).padStart(2, '0') + '.webp'; }); });
+      }
+    } catch(e){}
+    try { const db = fdb(); if (db){ const sn = await db.collection('ttopicw').get(); sn.forEach(d => { const x = d.data(); if (x && x.kind === 'word' && x.h && x.img && !PIC[x.h]) PIC[x.h] = x.img; }); } } catch(e){}
+    try { if (curKey() && /^words2?$/.test(curKey())) render(); } catch(e){}
+  }
+  function curKey(){ try { return STEPS[step] && STEPS[step].key; } catch(e){ return ''; } }
+  function addPic(){
+    const k = curKey(); if (!/^words2?$/.test(k)) return;
+    const st = Q('#stage'); if (!st || st.querySelector('.wbook')) return;
+    let w = ''; try { const it = WG(LESSON)[wi]; w = it && it.r && it.r[0]; } catch(e){}
+    const src = w && PIC[String(w).trim()]; if (!src) return;
+    const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg')) return;
+    const im = document.createElement('img'); im.className = 'spimg'; im.alt = ''; im.src = src;
+    box.insertBefore(im, box.firstChild); box.classList.add('sp-hasimg');
+  }
+
+  /* ══ 1. 記住上到哪一頁 ══ */
+  let restoredFor = null;
+  const posKey = () => 'slides-pos:' + ((LESSON && LESSON.id) || '') + ':' + cls();
+  function restore(){
+    try {
+      if (!LESSON || !LESSON.id || LESSON.id === 'sample' || restoredFor === LESSON.id) return;
+      restoredFor = LESSON.id;
+      if (step !== 0) return;
+      const p = JSON.parse(LS.get(posKey()) || 'null');
+      if (!p || !(p.s > 0) || !STEPS[p.s]) return;
+      step = p.s; wi = Number(p.w) || 0;
+      setTimeout(() => toast('從上次的第 ' + (p.s + 1) + ' 頁「' + (STEPS[p.s].name || '') + '」繼續', {t:'從頭開始', f(){ step = 0; wi = 0; render(); }}), 300);
+    } catch(e){}
+  }
+  function savePos(){ try { if (LESSON && LESSON.id && LESSON.id !== 'sample' && restoredFor === LESSON.id) LS.set(posKey(), JSON.stringify({s:step, w:wi, t:Date.now()})); } catch(e){} }
+
+  /* 接到 render 上 */
+  if (typeof render === 'function'){
+    const _r = render;
+    render = function(){ restore(); const out = _r.apply(this, arguments); try { addPic(); } catch(e){} savePos(); return out; };
+  }
+
+  /* ══ 2. 抽籤點名＋計時器 ══ */
+  const pan = document.createElement('div'); pan.className = 'sp-pan'; pan.hidden = true; document.body.appendChild(pan);
+  let tab = 'pick', names = [], picked = [], pickedCls = null, rolling = false, useNum = false, numN = 10;
+  async function loadNames(){
+    const c = cls(); if (c === pickedCls && names.length) return; pickedCls = c; names = []; picked = [];
+    if (!c || !me()) return;
+    try { const sn = await fdb().collection('students').get();
+      sn.forEach(d => { const x = d.data(); if (!x || x.deleted_at || x.is_test) return; if (['ended','paused'].indexOf(x.enroll_status || 'active') >= 0) return;
+        if ((x.groups || []).indexOf(c) >= 0 && String(x.name || '').trim()) names.push(String(x.name).trim()); });
+      names.sort((a, b) => a.localeCompare(b, 'zh-Hant')); } catch(e){}
+  }
+  function pool(){ if (useNum || !names.length){ return Array.from({length: numN}, (_, i) => (i + 1) + ' 號'); } return names; }
+  function paint(){
+    const P = pool(), left = P.filter(n => picked.indexOf(n) < 0);
+    pan.innerHTML = '<button class="sp-x" type="button" data-x aria-label="關閉">×</button><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏱ 計時器</button></div>'
+      + (tab === 'pick'
+        ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '按「抽一位」') + '</div>'
+          + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset>全部重來</button></div>'
+          + '<div class="sp-small">' + (names.length && !useNum ? (E(pickedCls) + ' 班 ' + names.length + ' 位，抽過的不會再抽到（剩 ' + left.length + ' 位）') : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : '（先在「上課班級」選班，就能抽名字）'))) + '</div>'
+          + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 改用號碼</label></div>' : '')
+          + '<div class="sp-left">' + P.map(n => '<span class="' + (picked.indexOf(n) >= 0 ? 'done' : '') + '">' + E(n) + '</span>').join('') + '</div>'
+        : '<div class="sp-row" style="margin-bottom:10px">' + [[30,'30 秒'],[60,'1 分'],[120,'2 分'],[180,'3 分'],[300,'5 分']].map(x => '<button type="button" data-sec="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
+          + '<div class="sp-row"><input id="spMin" type="number" min="1" max="60" placeholder="分" style="width:70px;font:inherit;font-size:16px;padding:6px;border:2px solid #D9E3F1;border-radius:10px"><button type="button" class="sp-go" data-cust>開始</button></div>'
+          + '<div class="sp-small">時間到會響一聲。點上面的計時框可以暫停／關掉。</div>');
+    pan.querySelector('[data-x]').onclick = () => { pan.hidden = true; };
+    pan.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; paint(); });
+    const pk = pan.querySelector('[data-pick]'); if (pk) pk.onclick = roll;
+    const rs = pan.querySelector('[data-reset]'); if (rs) rs.onclick = () => { picked = []; paint(); };
+    const n = pan.querySelector('#spN'); if (n) n.onchange = () => { numN = Math.max(2, Math.min(60, Number(n.value) || 10)); picked = []; paint(); };
+    const u = pan.querySelector('#spUseNum'); if (u) u.onchange = () => { useNum = u.checked; picked = []; paint(); };
+    pan.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => startClock(Number(b.dataset.sec)));
+    const cu = pan.querySelector('[data-cust]'); if (cu) cu.onclick = () => { const m = Number((Q('#spMin') || {}).value); if (m > 0) startClock(Math.round(m * 60)); };
+  }
+  function roll(){
+    if (rolling) return; const P = pool(); let left = P.filter(n => picked.indexOf(n) < 0);
+    if (!left.length){ picked = []; left = P.slice(); }
+    rolling = true; const box = Q('#spName'); let i = 0; const end = left[Math.floor(Math.random() * left.length)];
+    const iv = setInterval(() => { if (box) box.textContent = left[Math.floor(Math.random() * left.length)]; i++;
+      if (i > 16){ clearInterval(iv); picked.push(end); rolling = false; beep(880, .12); paint(); } }, 70);
+  }
+  let AC = null;
+  function beep(f, d){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.start(); o.stop(AC.currentTime + d); } catch(e){} }
+  const clock = document.createElement('div'); clock.id = 'spClock'; clock.hidden = true; document.body.appendChild(clock);
+  let cEnd = 0, cLeft = 0, cIv = null, cPaused = false;
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  function tick(){ const s = cPaused ? cLeft : Math.max(0, Math.ceil((cEnd - Date.now()) / 1000));
+    clock.innerHTML = '<span>' + fmt(s) + '</span><small>' + (s ? (cPaused ? '已暫停・點一下繼續' : '點一下暫停') : '時間到！點一下關掉') + '</small>';
+    if (!s && !cPaused){ clearInterval(cIv); cIv = null; clock.classList.add('end'); beep(660, .3); setTimeout(() => beep(880, .5), 350); } }
+  function startClock(sec){ pan.hidden = true; clock.classList.remove('end'); cPaused = false; cEnd = Date.now() + sec * 1000; clock.hidden = false; clearInterval(cIv); cIv = setInterval(tick, 250); tick(); }
+  clock.onclick = () => { if (!cIv && !cPaused){ clock.hidden = true; return; }
+    if (cPaused){ cPaused = false; cEnd = Date.now() + cLeft * 1000; cIv = setInterval(tick, 250); }
+    else { cPaused = true; cLeft = Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)); clearInterval(cIv); cIv = null; }
+    tick(); };
+
+  /* ══ 6. 列印講義 ══ */
+  function handout(){
+    const L = LESSON || {}; const rows = k => (L[k] || []).filter(r => r && r[0] && r[6] !== 'ex');
+    const wt = (list, cap) => list.length ? '<h2>' + cap + '</h2><table class="w"><thead><tr><th>#</th><th>生詞</th><th>拼音</th><th>詞性</th><th>意思</th><th>例句</th></tr></thead><tbody>'
+      + list.map((r, i) => '<tr><td>' + (i + 1) + '</td><td class="h">' + E(r[0]) + '</td><td>' + E(r[1]) + '</td><td>' + E(r[2]) + '</td><td>' + E(r[3]) + '</td><td class="ex">' + E(r[4]) + (r[5] ? '<div class="py">' + E(r[5]) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table>' : '';
+    const nm = d => { try { return nameOf(d); } catch(e){ return d[1] || ''; } };
+    const dlg = (list, cap) => (list || []).length ? '<h2>' + cap + '</h2><div class="dl">' + list.map(d => d[0] === 'S' ? '<p class="sc">（' + E(d[2]) + '）</p>' : '<p><b>' + E(nm(d) || d[0]) + '：</b>' + E(d[2]) + (d[3] ? '<br><span class="py">' + E(d[3]) + '</span>' : '') + '</p>').join('') + '</div>' : '';
+    const rd = L.read && (L.read.paras || []).length ? '<h2>' + E(L.read.title || '短文') + '</h2><div class="dl">' + L.read.paras.map(p => '<p>' + E(p[0]) + (p[1] ? '<br><span class="py">' + E(p[1]) + '</span>' : '') + '</p>').join('') + '</div>' : '';
+    const has2 = rows('words2').length;
+    const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(L.name || '講義') + '</title><style>'
+      + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
+      + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #FFD34E;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
+      + 'td.h{font-size:14pt;font-weight:700;white-space:nowrap}td.ex{font-size:10pt}.py{color:#5E6B86;font-size:9.5pt}.dl p{margin:0 0 3mm;font-size:12pt;line-height:1.6}.dl .sc{color:#5E6B86;font-style:italic}tr{page-break-inside:avoid}'
+      + '.bar{position:fixed;top:0;left:0;right:0;background:#1E4C86;color:#fff;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center}.bar button{font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}@media print{.bar{display:none}body{margin:0}}@media screen{body{padding:56px 24px 24px;max-width:900px;margin:0 auto}}'
+      + '</style></head><body><div class="bar">要存成 PDF：按「列印」，目的地選「另存為 PDF」<button onclick="print()">🖨 列印／存 PDF</button></div>'
+      + '<h1>' + E(L.name || '') + '</h1><div class="sub">' + E(L.book || '') + (L.textTitle ? '・' + E(L.textTitle) : '') + '</div>'
+      + wt(rows('words'), has2 ? '對話生詞' : '生詞') + dlg(L.dialog, L.textTitle || '對話') + (L.dialog2 && L.dialog2.length ? dlg(L.dialog2, L.textTitle2 || '對話二') : '')
+      + wt(rows('words2'), '短文生詞') + rd + '</body></html>';
+    const w = window.open('', '_blank'); if (!w){ toast('瀏覽器擋住了新視窗，請允許彈出視窗'); return; }
+    w.document.write(html); w.document.close();
+  }
+
+  /* ══ 5. 一鍵出課後作業 ══ */
+  async function homework(){
+    if (!me()){ toast('要先登入老師帳號'); return; }
+    const L = LESSON || {}; const src = String(L.src || '').trim();
+    if (!src){ toast('這一課不是從教材匯入的，沒辦法自動出作業'); return; }
+    const db = fdb(); let srcDoc = null, studs = [];
+    try { const [a, b] = await Promise.all([db.collection('lessons').doc(src).get(), db.collection('students').get()]);
+      srcDoc = a.exists ? Object.assign({id:a.id}, a.data()) : null; b.forEach(d => studs.push(Object.assign({id:d.id}, d.data()))); }
+    catch(e){ toast('讀不到資料：' + ((e && e.message) || e)); return; }
+    if (!srcDoc){ toast('找不到這一課的原始教材'); return; }
+    const groups = [...new Set(studs.filter(s => !s.deleted_at).flatMap(s => s.groups || []))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-Hant', {numeric:true}));
+    const words = [...(L.words || []), ...(L.words2 || [])].filter(r => r && r[0] && !r[6]).map(r => String(r[0]).split(/[／/]/)[0].trim());
+    const w1 = (L.words || []).filter(r => r && r[0] && !r[6]).map(r => String(r[0]).split(/[／/]/)[0].trim());
+    const han = s => [...s].filter(c => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(c));
+    const uniq = a => [...new Set(a)];
+    const c0 = cls() && groups.indexOf(cls()) >= 0 ? cls() : (groups[0] || '');
+    const W = document.createElement('div'); W.className = 'sp-dlg'; document.body.appendChild(W);
+    const close = () => W.remove();
+    W.innerHTML = '<div><h3>📝 出課後作業</h3><div style="font-size:14px;color:#5E6B86">用「' + E(L.name || '') + '」的生詞出作業，發給整個團班（之後加入這班的同學也會拿到）。</div>'
+      + '<label class="f">發給哪一班<select id="spCls">' + groups.map(g => '<option value="' + E(g) + '"' + (g === c0 ? ' selected' : '') + '>' + E(g) + ' 班</option>').join('') + '</select></label>'
+      + '<div id="spWarn"></div>'
+      + '<label class="ck"><input type="checkbox" id="spGt" checked> 🃏 翻牌配對（字和拼音配對，玩完一輪就算完成）</label>'
+      + '<label class="ck"><input type="checkbox" id="spWt"> ✍️ 寫字作業</label>'
+      + '<div id="spWtBox" hidden style="display:flex;flex-direction:column;gap:8px;padding-left:26px"><label class="f">要寫的字（可以刪掉不要的）<textarea id="spChars" rows="3">' + E(uniq(han(w1.join(''))).join('')) + '</textarea></label><label class="f">每個字寫幾次<select id="spTimes">' + [1,2,3,4,5].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>'
+      + '<label class="f">截止日期（可以不填）<input type="date" id="spDue"></label>'
+      + '<div class="bt"><button type="button" class="sp-go" style="background:#fff;color:#1E4C86" data-c>取消</button><button type="button" class="sp-go" data-ok>發出去</button></div></div>';
+    const members = g => studs.filter(s => !s.deleted_at && !s.is_test && (s.groups || []).indexOf(g) >= 0);
+    const warn = () => { const g = Q('#spCls').value; const m = members(g); const ru = srcDoc.read_uids || [];
+      const miss = m.filter(s => (s.enroll_status || 'active') === 'active' && s.uid && ru.indexOf(s.uid) < 0);
+      Q('#spWarn').innerHTML = !g ? '<div class="warn">還沒有任何團班</div>'
+        : miss.length ? '<div class="warn">⚠️ 這一課的課文還沒發給 ' + E(g) + ' 班的 ' + miss.map(s => E(s.name)).join('、') + '。翻牌配對要用課文的生詞，請先到後台把這一課發佈給這個班，不然他們打不開。</div>'
+        : '<div class="ok">✓ ' + E(g) + ' 班 ' + m.filter(s => (s.enroll_status || 'active') === 'active').length + ' 位同學都看得到這一課</div>'; };
+    Q('#spCls').onchange = warn; warn();
+    Q('#spWt').onchange = () => { Q('#spWtBox').hidden = !Q('#spWt').checked; };
+    W.querySelector('[data-c]').onclick = close;
+    W.querySelector('[data-ok]').onclick = async () => {
+      const g = Q('#spCls').value; if (!g) return toast('請選一個班');
+      const doGt = Q('#spGt').checked, doWt = Q('#spWt').checked; if (!doGt && !doWt) return toast('請至少勾一種作業');
+      const chars = uniq(han(Q('#spChars').value)); if (doWt && !chars.length) return toast('寫字作業至少要有一個字');
+      if (doGt && words.length < 6) return toast('這一課的生詞不到 6 個，排不成一盤翻牌');
+      const m = members(g); const ids = m.filter(s => (s.enroll_status || 'active') === 'active').map(s => s.id);
+      const ru = [...new Set(m.map(s => String(s.uid || '').trim()).filter(Boolean))].sort();
+      const due = Q('#spDue').value || '', now = new Date().toISOString(), book = srcDoc.textbook || L.book || '';
+      const nm = srcDoc.title || L.name || '';
+      const btn = W.querySelector('[data-ok]'); btn.disabled = true; btn.textContent = '發送中…';
+      try {
+        const base = {book, lids:[src], due_date:due, assigned_ids:ids, assigned_groups:[g], read_uids:ru, created_at:now, from:'slides'};
+        if (doGt) await db.collection('lessons').add(Object.assign({kind:'gametask', game:'flip', title:'翻牌配對・' + nm}, base));
+        if (doWt) await db.collection('lessons').add(Object.assign({kind:'writetask', title:'寫字・' + nm, chars:chars.join(''), times:Number(Q('#spTimes').value) || 3}, base));
+        close(); toast('已發給 ' + g + ' 班' + (due ? '，截止 ' + due : ''));
+      } catch(e){ btn.disabled = false; btn.textContent = '發出去'; toast('發不出去：' + ((e && e.message) || e)); }
+    };
+  }
+
+  /* ══ 按鈕 ══ */
+  function mount(){
+    const tools = Q('.tools'), fs = Q('#fs');
+    if (tools && !Q('#spBtn')){ const b = document.createElement('button'); b.id = 'spBtn'; b.type = 'button'; b.className = 'small ic'; b.title = '抽籤點名・計時器'; b.setAttribute('aria-label', '抽籤點名・計時器'); b.textContent = '🎲';
+      b.onclick = async () => { if (!pan.hidden){ pan.hidden = true; return; } await loadNames(); paint(); pan.hidden = false; };
+      tools.insertBefore(b, fs || null); }
+    const tp = Q('#tmPanel');
+    if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
+      r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button>';
+      const anchor = Q('#loginRow'); tp.insertBefore(r, anchor || null);
+      Q('#spHw').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} homework(); };
+      Q('#spPr').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} handout(); }; }
+    const sync = () => { const h = Q('#spHw'); if (h) h.hidden = !me(); };
+    try { firebase.auth().onAuthStateChanged(() => { sync(); loadPics(); }); } catch(e){}
+    sync();
+  }
+  mount(); loadPics();
+})();
