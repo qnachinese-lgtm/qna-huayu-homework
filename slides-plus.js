@@ -202,7 +202,7 @@
     const groups = [...new Set(studs.filter(s => !s.deleted_at).flatMap(s => s.groups || []))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-Hant', {numeric:true}));
     const words = [...(L.words || []), ...(L.words2 || [])].filter(r => r && r[0] && !r[6]).map(r => String(r[0]).split(/[／/]/)[0].trim());
     const w1 = (L.words || []).filter(r => r && r[0] && !r[6]).map(r => String(r[0]).split(/[／/]/)[0].trim());
-    const han = s => [...s].filter(c => /[㐀-鿿豈-﫿]/.test(c));
+    const han = s => [...s].filter(c => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(c));
     const uniq = a => [...new Set(a)];
     const c0 = cls() && groups.indexOf(cls()) >= 0 ? cls() : (groups[0] || '');
     const W = document.createElement('div'); W.className = 'sp-dlg'; document.body.appendChild(W);
