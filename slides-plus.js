@@ -33,10 +33,12 @@
 #spBtn{font-size:18px}
 .sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 .sp-pan[hidden]{display:none}
-.sp-tabs{display:flex;gap:6px;margin-bottom:12px}
-.sp-tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px;border-radius:12px;background:#EEF4FB;color:#1E4C86;font-weight:700}
+.sp-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sp-tabs{display:flex;gap:4px;flex:1;background:#EEF4FB;border-radius:14px;padding:4px}
+.sp-tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px;border-radius:11px;background:transparent;color:#1E4C86;font-weight:700}
 .sp-tabs button[aria-pressed=true]{background:#1E4C86;color:#fff}
-.sp-x{all:unset;position:absolute;top:8px;right:12px;cursor:pointer;font-size:22px;color:#5E6B86}
+.sp-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:#5E6B86;flex:none}
+.sp-x:hover{background:#EEF4FB}
 .sp-name{font-size:40px;font-weight:800;color:#1E4C86;text-align:center;min-height:64px;display:grid;place-items:center;border-radius:16px;background:#FFF8DC;margin-bottom:10px;padding:6px}
 .sp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .sp-row button,.sp-go{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700;font-size:15px}
@@ -46,11 +48,31 @@
 .sp-left{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
 .sp-left span{font-size:12px;background:#EEF4FB;border-radius:8px;padding:2px 7px;color:#1E4C86}
 .sp-left span.done{opacity:.35;text-decoration:line-through}
-#spClock{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:8999;background:#1E4C86;color:#fff;font:800 44px/1 "Noto Sans TC",sans-serif;padding:10px 22px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;cursor:pointer}
+/* HOURGLASS_V1960 計時器改成沙漏 */
+.sp-tm{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sp-tm .hg{width:72px;height:112px}
+.sp-pre{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.sp-pre button{all:unset;cursor:pointer;text-align:center;padding:9px 0;border-radius:12px;background:#F4F7FB;color:#1E4C86;font-weight:700;font-size:15px;border:2px solid transparent}
+.sp-pre button[aria-pressed=true]{background:#FFF4CC;border-color:#E8B923}
+.sp-step{display:flex;align-items:center;gap:10px}
+.sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
+.sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+.sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
+#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:grab;user-select:none}
 #spClock[hidden]{display:none}
-#spClock small{font-size:13px;font-weight:500;opacity:.8}
-#spClock.end{background:#C23B3B;animation:spBlink .5s 6 alternate}
-@keyframes spBlink{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
+#spClock .hg{width:110px;height:170px}
+#spClock .t{font:800 40px/1 "Noto Sans TC",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
+#spClock .bs{display:flex;gap:6px}
+#spClock .bs button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;background:#EEF4FB;color:#1E4C86;font-size:14px;font-weight:700}
+#spClock.end{border-color:#C23B3B}
+#spClock.end .t{color:#C23B3B}
+#spClock.end .hg{animation:spFlip .8s ease-in-out 3}
+#spClock.big{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);padding:28px 40px 22px}
+#spClock.big .hg{width:220px;height:340px}
+#spClock.big .t{font-size:80px}
+@keyframes spFlip{0%{transform:rotate(0)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.hg .stream{stroke-dasharray:4 6;animation:spSand .5s linear infinite}
+@keyframes spSand{to{stroke-dashoffset:-10}}
 .sp-dlg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9500;display:grid;place-items:center;padding:16px}
 .sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;gap:12px}
 .sp-dlg h3{margin:0;color:#1E4C86}
@@ -62,6 +84,12 @@
 .sp-dlg .bt{display:flex;gap:8px;justify-content:flex-end}
 `;
   document.head.appendChild(css);
+  /* UIFONT_V1960 Quinn：「這裡字體也太醜了」——頁首、課名、頁面標題這些「介面字」改用黑體；投影片內容照舊用楷體 */
+  try { const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap'; document.head.appendChild(lk); } catch(e){}
+  const uf = document.createElement('style');
+  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif!important;letter-spacing:normal!important}'
+    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}';
+  document.head.appendChild(uf);
 
   /* ══ 3. 生詞卡加圖 ══ */
   const PIC = {};
@@ -127,24 +155,26 @@
   function pool(){ if (useNum || !names.length){ return Array.from({length: numN}, (_, i) => (i + 1) + ' 號'); } return names; }
   function paint(){
     const P = pool(), left = P.filter(n => picked.indexOf(n) < 0);
-    pan.innerHTML = '<button class="sp-x" type="button" data-x aria-label="關閉">×</button><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏱ 計時器</button></div>'
+    pan.innerHTML = '<div class="sp-head"><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏳ 沙漏計時</button></div><button class="sp-x" type="button" data-x aria-label="關閉">×</button></div>'
       + (tab === 'pick'
         ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '按「抽一位」') + '</div>'
           + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset>全部重來</button></div>'
           + '<div class="sp-small">' + (names.length && !useNum ? (E(pickedCls) + ' 班 ' + names.length + ' 位，抽過的不會再抽到（剩 ' + left.length + ' 位）') : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : '（先在「上課班級」選班，就能抽名字）'))) + '</div>'
           + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 改用號碼</label></div>' : '')
           + '<div class="sp-left">' + P.map(n => '<span class="' + (picked.indexOf(n) >= 0 ? 'done' : '') + '">' + E(n) + '</span>').join('') + '</div>'
-        : '<div class="sp-row" style="margin-bottom:10px">' + [[30,'30 秒'],[60,'1 分'],[120,'2 分'],[180,'3 分'],[300,'5 分']].map(x => '<button type="button" data-sec="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>'
-          + '<div class="sp-row"><input id="spMin" type="number" min="1" max="60" placeholder="分" style="width:70px;font:inherit;font-size:16px;padding:6px;border:2px solid #D9E3F1;border-radius:10px"><button type="button" class="sp-go" data-cust>開始</button></div>'
-          + '<div class="sp-small">時間到會響一聲。點上面的計時框可以暫停／關掉。</div>');
+        : '<div class="sp-tm">' + hgSvg(1, false) + '<div class="sp-pre">' + [[30,'30秒'],[60,'1分'],[120,'2分'],[180,'3分'],[300,'5分']].map(x => '<button type="button" data-sec="' + x[0] + '" aria-pressed="' + (tSec === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'
+          + '<div class="sp-step"><button type="button" data-dn aria-label="少一點">−</button><b>' + fmt(tSec) + '</b><button type="button" data-up aria-label="多一點">＋</button></div>'
+          + '<button type="button" class="sp-start" data-go>⏳ 開始倒數</button></div>');
     pan.querySelector('[data-x]').onclick = () => { pan.hidden = true; };
     pan.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; paint(); });
     const pk = pan.querySelector('[data-pick]'); if (pk) pk.onclick = roll;
     const rs = pan.querySelector('[data-reset]'); if (rs) rs.onclick = () => { picked = []; paint(); };
     const n = pan.querySelector('#spN'); if (n) n.onchange = () => { numN = Math.max(2, Math.min(60, Number(n.value) || 10)); picked = []; paint(); };
     const u = pan.querySelector('#spUseNum'); if (u) u.onchange = () => { useNum = u.checked; picked = []; paint(); };
-    pan.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => startClock(Number(b.dataset.sec)));
-    const cu = pan.querySelector('[data-cust]'); if (cu) cu.onclick = () => { const m = Number((Q('#spMin') || {}).value); if (m > 0) startClock(Math.round(m * 60)); };
+    pan.querySelectorAll('[data-sec]').forEach(x => x.onclick = () => { tSec = Number(x.dataset.sec); paint(); });
+    const dn = pan.querySelector('[data-dn]'); if (dn) dn.onclick = () => { tSec = Math.max(10, tSec - (tSec > 60 ? 30 : 10)); paint(); };
+    const up = pan.querySelector('[data-up]'); if (up) up.onclick = () => { tSec = Math.min(3600, tSec + (tSec >= 60 ? 30 : 10)); paint(); };
+    const go = pan.querySelector('[data-go]'); if (go) go.onclick = () => startClock(tSec);
   }
   function roll(){
     if (rolling) return; const P = pool(); let left = P.filter(n => picked.indexOf(n) < 0);
@@ -155,17 +185,34 @@
   }
   let AC = null;
   function beep(f, d){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.start(); o.stop(AC.currentTime + d); } catch(e){} }
-  const clock = document.createElement('div'); clock.id = 'spClock'; clock.hidden = true; document.body.appendChild(clock);
-  let cEnd = 0, cLeft = 0, cIv = null, cPaused = false;
+  /* HOURGLASS_V1960 沙漏：上面的沙跟著剩下的時間變少，下面的沙慢慢堆起來 */
   const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  function tick(){ const s = cPaused ? cLeft : Math.max(0, Math.ceil((cEnd - Date.now()) / 1000));
-    clock.innerHTML = '<span>' + fmt(s) + '</span><small>' + (s ? (cPaused ? '已暫停・點一下繼續' : '點一下暫停') : '時間到！點一下關掉') + '</small>';
-    if (!s && !cPaused){ clearInterval(cIv); cIv = null; clock.classList.add('end'); beep(660, .3); setTimeout(() => beep(880, .5), 350); } }
-  function startClock(sec){ pan.hidden = true; clock.classList.remove('end'); cPaused = false; cEnd = Date.now() + sec * 1000; clock.hidden = false; clearInterval(cIv); cIv = setInterval(tick, 250); tick(); }
-  clock.onclick = () => { if (!cIv && !cPaused){ clock.hidden = true; return; }
-    if (cPaused){ cPaused = false; cEnd = Date.now() + cLeft * 1000; cIv = setInterval(tick, 250); }
-    else { cPaused = true; cLeft = Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)); clearInterval(cIv); cIv = null; }
-    tick(); };
+  let hgN = 0;
+  function hgSvg(f, run){
+    const id = 'hg' + (++hgN), up = 14 + (1 - f) * 62, dn = 146 - (1 - f) * 56;
+    return '<svg class="hg" viewBox="0 0 100 160" aria-hidden="true"><defs>'
+      + '<clipPath id="' + id + 'a"><path d="M18 14 H82 C82 44 56 58 52 78 H48 C44 58 18 44 18 14 Z"/></clipPath>'
+      + '<clipPath id="' + id + 'b"><path d="M48 82 H52 C56 102 82 116 82 146 H18 C18 116 44 102 48 82 Z"/></clipPath></defs>'
+      + '<rect x="8" y="4" width="84" height="10" rx="5" fill="#8B5E34"/><rect x="8" y="146" width="84" height="10" rx="5" fill="#8B5E34"/>'
+      + '<path d="M18 14 H82 C82 44 56 58 52 80 C56 102 82 116 82 146 H18 C18 116 44 102 48 80 C44 58 18 44 18 14 Z" fill="#EAF3FF" stroke="#9CC0EA" stroke-width="3"/>'
+      + '<rect x="0" y="' + up.toFixed(1) + '" width="100" height="' + Math.max(0, 78 - up).toFixed(1) + '" fill="#F2C14E" clip-path="url(#' + id + 'a)"/>'
+      + '<rect x="0" y="' + dn.toFixed(1) + '" width="100" height="' + (146 - dn).toFixed(1) + '" fill="#F2C14E" clip-path="url(#' + id + 'b)"/>'
+      + (run && f > 0 ? '<line class="stream" x1="50" y1="78" x2="50" y2="' + dn.toFixed(1) + '" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/>' : '')
+      + '<path d="M26 20 C28 36 36 46 44 56" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
+  }
+  const clock = document.createElement('div'); clock.id = 'spClock'; clock.hidden = true; document.body.appendChild(clock);
+  let cEnd = 0, cLeft = 0, cIv = null, cPaused = false, cTot = 60, tSec = 60;
+  function tick(){ const s = cPaused ? cLeft : Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)), f = cTot ? s / cTot : 0, done = !s && !cPaused;
+    clock.innerHTML = hgSvg(f, !cPaused && s > 0) + '<div class="t">' + (done ? '時間到！' : fmt(s)) + '</div>'
+      + '<div class="bs">' + (done ? '<button type="button" data-c="again">再一次</button>' : '<button type="button" data-c="pause">' + (cPaused ? '▶ 繼續' : '⏸ 暫停') + '</button>')
+      + '<button type="button" data-c="big">' + (clock.classList.contains('big') ? '縮小' : '放大') + '</button><button type="button" data-c="x">關掉</button></div>';
+    if (done){ clearInterval(cIv); cIv = null; if (!clock.classList.contains('end')){ clock.classList.add('end'); beep(660, .3); setTimeout(() => beep(880, .5), 350); setTimeout(() => beep(990, .6), 800); } } }
+  function startClock(sec){ pan.hidden = true; clock.classList.remove('end'); cPaused = false; cTot = sec; cEnd = Date.now() + sec * 1000; clock.hidden = false; clearInterval(cIv); cIv = setInterval(tick, 200); tick(); }
+  clock.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    if (c === 'x'){ clearInterval(cIv); cIv = null; clock.hidden = true; clock.classList.remove('big'); return; }
+    if (c === 'big'){ clock.classList.toggle('big'); tick(); return; }
+    if (c === 'again'){ startClock(cTot); return; }
+    if (c === 'pause'){ if (cPaused){ cPaused = false; cEnd = Date.now() + cLeft * 1000; cIv = setInterval(tick, 200); } else { cPaused = true; cLeft = Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)); clearInterval(cIv); cIv = null; } tick(); } };
 
   /* ══ 6. 列印講義 ══ */
   function handout(){
