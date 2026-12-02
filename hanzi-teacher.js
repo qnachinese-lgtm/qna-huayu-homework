@@ -415,3 +415,64 @@ try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); rend
     window.ruSync = async function(){ try { await grpFill(); } catch(e){} return _rs.apply(this, arguments); };
   }
 })();
+
+/* ══════ FEELOCK_V1958 每一堂記下當時的單價，之後改單價不會重算舊課 ══════
+   Quinn：「舊學生要保留原本的，不要亂調整」→「ok」（記一堂課的當下就把那堂的價錢存起來）。
+   以前每一堂都用「學生資料裡現在的單價」重算，改了單價，以前上過的課也跟著變。
+   改成：上課記錄每一筆多存一個 fee_lock：
+     · {u:單價, hr:是否按小時}——之後用這個單價算（時數改了照樣按時數算）
+     · {amt:金額}——當時套到團班級距，就固定這個金額
+   「這堂另外講好的價錢」（fee_override）照舊最優先。
+   沒有 fee_lock 的舊記錄：主帳號打開後台時，用「現在的單價」補上一次（之後就固定了）。 */
+(function(){
+  if (!window.DB || DB.__feeLock) return; DB.__feeLock = true;
+  var oT = window.eTuition, oH = window.eHourly, oF = window.lessonFee;
+  if (typeof oT !== 'function' || typeof oH !== 'function' || typeof oF !== 'function') return;
+  function L(e){ var x = e && e.fee_lock; return (x && typeof x === 'object') ? x : null; }
+  function hasOvr(e){ return e && e.fee_override != null && e.fee_override !== '' && !isNaN(Number(e.fee_override)); }
+  window.eTuition = function(s, e){ var x = L(e); if (x && x.u != null && x.u !== '') return x.u; return oT(s, e); };
+  window.eHourly = function(s, e){ var x = L(e); if (x && typeof x.hr === 'boolean') return x.hr; return oH(s, e); };
+  window.lessonFee = function(s, e){ if (!hasOvr(e)){ var x = L(e); if (x && x.amt != null && !isNaN(Number(x.amt))) return Number(x.amt); } return oF(s, e); };
+  /* 算出這一堂現在該鎖的價錢（用還沒鎖之前的算法） */
+  function lockOf(s, e){
+    try {
+      if (!s || !e || L(e) || hasOvr(e)) return null;
+      var ti = (typeof eIsGrp === 'function' && eIsGrp(s, e) && typeof tierInfoOf === 'function') ? tierInfoOf(s) : null;
+      if (ti){ var h = logHours(e); if (h != null){ var m = ti.tiers.find(function(x){ return Math.abs(Number(x.h) - h) < 0.01; }); if (m) return { amt: Number(m.amt), at: new Date().toISOString().slice(0, 10) }; } }
+      var u = oT(s, e); if (u == null || u === '' || isNaN(Number(u))) return null;
+      return { u: Number(u), hr: !!oH(s, e), at: new Date().toISOString().slice(0, 10) };
+    } catch(err){ return null; }
+  }
+  function lockLog(s, log){ var n = 0; (log || []).forEach(function(e){ var k = lockOf(s, e); if (k){ e.fee_lock = k; n++; } }); return n; }
+  /* 新記的課：存檔時順手鎖上 */
+  var _up = DB.update;
+  DB.update = async function(table, id, patch){
+    try {
+      if (table === 'students' && patch && Array.isArray(patch.class_log)){
+        var cur = (S.students || []).find(function(x){ return x && x.id === id; }) || {};
+        lockLog(Object.assign({}, cur, patch), patch.class_log);
+      }
+    } catch(e){}
+    return _up.apply(this, arguments);
+  };
+  var _in = DB.insert;
+  DB.insert = async function(table, obj){
+    try { if (table === 'students' && obj && Array.isArray(obj.class_log)) lockLog(obj, obj.class_log); } catch(e){}
+    return _in.apply(this, arguments);
+  };
+  /* 舊記錄補鎖：主帳號、資料讀好以後做一次 */
+  var tries = 0;
+  var iv = setInterval(async function(){
+    tries++;
+    if (tries > 900){ clearInterval(iv); return; }
+    try { if (!IS_OWNER || !(S.students || []).length) return; } catch(e){ return; }
+    clearInterval(iv);
+    var list = (S.students || []).filter(function(s){ return s && s.id && !s.deleted_at && Array.isArray(s.class_log) && s.class_log.some(function(e){ return e && !L(e) && !hasOvr(e); }); });
+    for (var i = 0; i < list.length; i++){
+      var s = list[i];
+      var log = s.class_log.map(function(e){ return Object.assign({}, e); });
+      if (!lockLog(s, log)) continue;
+      try { await _up.call(DB, 'students', s.id, { class_log: log }); s.class_log = log; } catch(e){}
+    }
+  }, 2000);
+})();
