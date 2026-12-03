@@ -564,6 +564,31 @@
     if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)) return; const it = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; const arr = []; while ((t = it.nextNode())) if (CJKC.test(t.nodeValue)) arr.push(t); arr.forEach(nfcNode); }
   try { nfcNode(document.body); new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') nfcNode(m.target); else m.addedNodes.forEach(nfcNode); }); }).observe(document.body, {childList: true, subtree: true, characterData: true}); } catch(e){}
 
+  /* WARMSETS_V1980 Quinn：暖身可以放好幾個活動，每個活動一張圖＋幾個問題；按 → 換下一個活動，全部看完再換頁。
+     資料放在 slide_lessons 的 warmSets：[{title, img, qs:[...]}]（img 可以是網址或網站上的圖片路徑） */
+  const WS = {cache: {}, i: 0, key: ''};
+  const wsCss = document.createElement('style');
+  wsCss.textContent = '.wset{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:center;flex:1;min-height:0}'
+    + '.wset img{width:100%;max-height:100%;object-fit:contain;border-radius:16px;box-shadow:0 6px 18px rgba(20,50,100,.12);cursor:zoom-in}'
+    + '.wset .wsq h3{margin:0 0 12px;font-size:20px;color:#5E6B86;font-weight:500}.wset .wsq ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:14px}.wset .wsq li{font-size:32px;line-height:1.45;color:#1F2A44}'
+    + '.wsdots{display:flex;gap:8px;justify-content:center;margin-top:10px}.wsdots i{width:10px;height:10px;border-radius:50%;background:#D9E3F1}.wsdots i.on{background:#1E4C86}'
+    + '.wszoom{position:fixed;inset:0;z-index:95;background:rgba(15,30,60,.82);display:grid;place-items:center;cursor:zoom-out}.wszoom img{max-width:96vw;max-height:94vh;border-radius:12px}';
+  document.head.appendChild(wsCss);
+  async function wsLoad(){ const id = LESSON && LESSON.id; if (!id || id === 'sample') return null; if (id in WS.cache) return WS.cache[id];
+    WS.cache[id] = null; try { const d = await fdb().collection('slide_lessons').doc(id).get(); const a = d.exists && d.data().warmSets; WS.cache[id] = Array.isArray(a) && a.length ? a : null; } catch(e){} return WS.cache[id]; }
+  function wsPaint(){ const sets = LESSON && WS.cache[LESSON.id]; if (stepKey() !== 'warm' || !sets) return false; const st = Q('#stage'), ct = Q('#ctrl'); if (!st) return false;
+    const k = LESSON.id + ':' + step; if (WS.key !== k){ WS.key = k; WS.i = 0; } WS.i = Math.max(0, Math.min(sets.length - 1, WS.i)); const w = sets[WS.i] || {};
+    Q('#title').textContent = '暖身' + (sets.length > 1 ? ' ' + (WS.i + 1) : '') + (w.title ? '：' + w.title : ''); Q('#hint').textContent = sets.length > 1 ? '按 → 換下一個活動' : '';
+    st.innerHTML = '<div class="pop wset">' + (w.img ? '<img src="' + E(w.img) + '" alt="">' : '<div></div>') + '<div class="wsq"><ol>' + (w.qs || []).map(q => '<li>' + E(q) + '</li>').join('') + '</ol></div></div>'
+      + (sets.length > 1 ? '<div class="wsdots">' + sets.map((x, i) => '<i class="' + (i === WS.i ? 'on' : '') + '"></i>').join('') + '</div>' : '');
+    const im = st.querySelector('.wset img'); if (im) im.onclick = () => { const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(w.img) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); };
+    if (ct && w.tip) ct.innerHTML = '<div class="note" style="margin-top:0"><b>建議</b><br>' + E(w.tip) + '</div>';
+    return true; }
+  const _adv2 = advance;
+  advance = function(d){ try { const sets = LESSON && WS.cache[LESSON.id]; if (stepKey() === 'warm' && sets){ const n = WS.i + (d > 0 ? 1 : -1); if (n >= 0 && n < sets.length){ WS.i = n; wsPaint(); return; } } } catch(e){} return _adv2.apply(this, arguments); };
+  const _r4 = render;
+  render = function(){ const out = _r4.apply(this, arguments); try { if (stepKey() === 'warm'){ if (LESSON && !(LESSON.id in WS.cache)) wsLoad().then(() => wsPaint()); else wsPaint(); } } catch(e){} return out; };
+
   /* 每次換頁都要做的事 */
   const _r3 = render;
   render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} return out; };
