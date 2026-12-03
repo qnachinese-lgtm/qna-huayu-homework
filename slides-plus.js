@@ -171,7 +171,7 @@
     abLoad(); const P = pool(), A = allNames(), left = P.filter(n => picked.indexOf(n) < 0);
     pan.innerHTML = '<div class="sp-head"><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏳ 沙漏計時</button></div><button class="sp-x" type="button" data-x aria-label="關閉">×</button></div>'
       + (tab === 'pick'
-        ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '？') + '</div>'
+        ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '？') + '</div>' + (picked.length ? ansOf(picked[picked.length - 1]) : '')
           + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset title="全部重來" aria-label="全部重來">↺</button></div>'
           + '<div class="sp-small">' + (names.length && !useNum ? ('剩 ' + left.length + ' / ' + P.length) : ('1 – <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : ''))) + '</div>'
           + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 用號碼</label></div>' : '')
@@ -191,6 +191,14 @@
     const up = pan.querySelector('[data-up]'); if (up) up.onclick = () => { tSec = Math.min(3600, tSec + (tSec >= 60 ? 30 : 10)); paint(); };
     const go = pan.querySelector('[data-go]'); if (go) go.onclick = () => startClock(tSec);
   }
+  /* PICKANS_V1967 抽到誰，就把他這一題送出的答案放在名字下面 */
+  function ansOf(nm){ try { if (typeof LIVE === 'undefined' || !LIVE.ans || !LIVE.ans.length || typeof liveCur !== 'function') return ''; const c = liveCur(); if (!c) return '';
+      const d = LIVE.ans.filter(x => x.q === c.key && String(x.name || '').trim() === String(nm).trim()).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
+      if (!d) return '<div class="sp-ans none">還沒送出答案</div>';
+      const a = d.a || {}, ks = Object.keys(a).sort((x, y) => x - y), R = c.kind === 'dict' ? (LIVE.right || []) : null, nz = x => String(x || '').replace(/\s+/g, '');
+      return '<div class="sp-ans">' + ks.map(k => { const v = String(a[k] || '').trim(); const ok = R ? (v && nz(v) === nz(R[k])) : null;
+        return '<span class="' + (ok === true ? 'ok' : ok === false ? 'bad' : '') + '">' + (ks.length > 1 ? '<i>' + (+k + 1) + '</i>' : '') + E(v || '—') + '</span>'; }).join('') + '</div>';
+    } catch(e){ return ''; } }
   function roll(){
     if (rolling) return; const P = pool(); let left = P.filter(n => picked.indexOf(n) < 0);
     if (!left.length){ picked = []; left = P.slice(); }
@@ -333,19 +341,31 @@
     + '.sp-tb .h button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:18px;font-weight:700}'
     + '.sp-tb .h button:hover{background:#fff}'
     + '.sp-tb textarea{border:0;outline:0;resize:both;padding:10px 16px;color:#163a68;font:inherit;font-weight:500;line-height:1.45;background:transparent;min-width:220px;min-height:1.6em;width:520px;height:1.6em;overflow:hidden}';
+  tbCss.textContent += '.sp-tbm{position:absolute;left:0;top:44px;z-index:2;background:#fff;border:2px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:280px;max-width:520px;padding:6px}'
+    + '.sp-tbm div{display:flex;gap:4px}.sp-tbm button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:#163a68;font-size:17px}.sp-tbm [data-use]{flex:1}.sp-tbm button:hover{background:#EEF4FB}.sp-tbm [data-del]{color:#9AA6BC}.sp-tbm p{margin:8px;color:#5E6B86;font-size:15px}';
   document.head.appendChild(tbCss);
   let tbN = 0;
+  const tbList = () => { try { return JSON.parse(LS.get('slides-tb-saved') || '[]') || []; } catch(e){ return []; } };
+  const tbSet = a => LS.set('slides-tb-saved', JSON.stringify(a));
   function tbGrow(t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
   function addBox(){
     try { tbStep = step; } catch(e){}
     const b = document.createElement('div'); b.className = 'sp-tb'; let fz = 44;
     const o = 24 * (tbN++ % 6); b.style.left = (window.innerWidth / 2 - 270 + o) + 'px'; b.style.top = (window.innerHeight / 2 - 60 + o) + 'px';
-    b.innerHTML = '<div class="h"><i>⠿</i><button type="button" data-d title="字小一點" aria-label="字小一點">－</button><button type="button" data-u title="字大一點" aria-label="字大一點">＋</button><button type="button" data-x title="關掉" aria-label="關掉">×</button></div><textarea rows="1" placeholder="打字…" aria-label="打字給學生看"></textarea>';
+    b.innerHTML = '<div class="h"><i>⠿</i><button type="button" data-sv title="存成常用句" aria-label="存成常用句">☆</button><button type="button" data-ls title="常用句" aria-label="常用句">▾</button><button type="button" data-d title="字小一點" aria-label="字小一點">－</button><button type="button" data-u title="字大一點" aria-label="字大一點">＋</button><button type="button" data-x title="關掉" aria-label="關掉">×</button></div><textarea rows="1" placeholder="打字…" aria-label="打字給學生看"></textarea>';
     document.body.appendChild(b);
     const t = b.querySelector('textarea'); t.style.fontSize = fz + 'px'; t.oninput = () => tbGrow(t); t.focus();
     b.querySelector('[data-d]').onclick = () => { fz = Math.max(20, fz - 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
     b.querySelector('[data-u]').onclick = () => { fz = Math.min(120, fz + 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
     b.querySelector('[data-x]').onclick = () => b.remove();
+    /* TBSAVE_V1967 常用句：☆ 存起來，▾ 點一下就放進框裡 */
+    b.querySelector('[data-sv]').onclick = () => { const v = t.value.trim(); if (!v) return toast('先打字再存'); const a = tbList().filter(x => x !== v); a.unshift(v); tbSet(a.slice(0, 30)); toast('存好了'); };
+    b.querySelector('[data-ls]').onclick = e => { const old = b.querySelector('.sp-tbm'); if (old){ old.remove(); return; } const a = tbList(); const m = document.createElement('div'); m.className = 'sp-tbm';
+      m.innerHTML = a.length ? a.map((x, i) => '<div><button type="button" data-use="' + i + '">' + E(x) + '</button><button type="button" data-del="' + i + '" aria-label="刪除">×</button></div>').join('') : '<p>還沒有常用句。打好字按 ☆ 就會存在這裡。</p>';
+      b.appendChild(m);
+      m.onclick = ev => { const u = ev.target.closest('[data-use]'), d = ev.target.closest('[data-del]');
+        if (u){ t.value = a[+u.dataset.use]; tbGrow(t); m.remove(); t.focus(); }
+        if (d){ const n = tbList(); n.splice(+d.dataset.del, 1); tbSet(n); m.remove(); b.querySelector('[data-ls]').click(); } }; };
     const h = b.querySelector('.h');
     h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); const r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
       const mv = ev => { b.style.left = Math.max(0, Math.min(window.innerWidth - 80, ev.clientX - dx)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - dy)) + 'px'; };
@@ -356,6 +376,131 @@
   const _r2 = render;
   render = function(){ try { if (typeof step !== 'undefined' && tbStep !== null && step !== tbStep) document.querySelectorAll('.sp-tb').forEach(x => x.remove()); tbStep = typeof step !== 'undefined' ? step : null; } catch(e){} return _r2.apply(this, arguments); };
 
+  /* ══ V1967 Quinn 選了 1–8：例句一句一句出現、快捷鍵、聽寫錯最多、抽到看答案、上課紀錄、手機遙控、生詞跟讀、常用句 ══ */
+  const v7 = document.createElement('style');
+  v7.textContent = '.sp-ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-2px 0 10px}.sp-ans span{background:#fff;border:2px solid #D9E3F1;border-radius:10px;padding:4px 10px;font-size:20px;color:#163a68}.sp-ans span i{font-style:normal;font-size:13px;color:#8A96AD;margin-right:6px}.sp-ans .ok{border-color:#1E4C86}.sp-ans .bad{border-color:#E39AA6;color:#B3364B}.sp-ans.none{color:#8A96AD;font-size:15px}'
+    + '.sp-miss{margin:14px 0 4px}.sp-miss h3{margin:0 0 8px;font-size:17px;color:#1E4C86}.sp-miss div{display:flex;flex-wrap:wrap;gap:8px}.sp-miss span{border:2px solid #E39AA6;color:#B3364B;border-radius:10px;padding:4px 12px;font-size:20px;background:#fff}.sp-miss span b{font-size:14px;margin-left:8px;font-weight:600}.sp-miss p{margin:0;color:#5E6B86}'
+    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Noto Sans TC",sans-serif;color:#1E4C86}'
+    + '#spFr button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;background:#1E4C86;color:#fff}#spFr button.off{background:#EEF4FB;color:#8A96AD;cursor:default}'
+    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Noto Sans TC",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
+    + '.sp-dlg2 h2{margin:0 0 12px;font-size:22px;color:#1E4C86}.sp-dlg2 .x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;font-size:22px;color:#5E6B86}.sp-dlg2 table{width:100%;border-collapse:collapse;font-size:15px}.sp-dlg2 td,.sp-dlg2 th{text-align:left;padding:8px 6px;border-bottom:1px solid #D9E3F1}.sp-dlg2 th{color:#5E6B86;font-weight:600}'
+    + '.sp-dlg2 .qr{width:220px;margin:6px auto 10px}.sp-dlg2 .qr svg{width:100%;height:auto}.sp-dlg2 .btns{display:flex;gap:8px;justify-content:center;margin-top:12px}.sp-dlg2 .btns button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700}.sp-dlg2 .btns .pri{background:#1E4C86;color:#fff}.sp-dlg2 .muted{color:#5E6B86;font-size:14px;text-align:center}'
+    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Noto Sans TC",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
+    + '#spRemote .pad{flex:1;display:grid;grid-template-rows:1fr 2fr;gap:14px}#spRemote button{all:unset;cursor:pointer;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:800;-webkit-tap-highlight-color:transparent;user-select:none}#spRemote .pv{background:#fff;border:3px solid #1E4C86}#spRemote .nx{background:#1E4C86;color:#fff}#spRemote button:active{transform:scale(.98);opacity:.85}';
+  document.head.appendChild(v7);
+  const todayS = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const stepKey = () => { try { return STEPS[step] && STEPS[step].key; } catch(e){ return ''; } };
+  function dlg(html){ const d = document.createElement('div'); d.className = 'sp-dlg2'; d.innerHTML = '<div><button type="button" class="x" aria-label="關閉">×</button>' + html + '</div>'; document.body.appendChild(d);
+    d.onclick = e => { if (e.target === d || e.target.closest('.x')) d.remove(); }; return d; }
+
+  /* 1. 語法例句一句一句出現：按「例句」或 → 出下一句；← 收回最後一句 */
+  const gexMem = {};
+  const gexKey = (i) => { try { return step + ':' + gi + ':' + i; } catch(e){ return i; } };
+  function gexApply(){ document.querySelectorAll('#stage .gexs').forEach((sec, i) => { const n = gexMem[gexKey(i)] || 0, lis = sec.querySelectorAll('.gex li');
+    lis.forEach((li, j) => { li.hidden = j >= n; }); const b = sec.querySelector('[data-gexs]'); if (b){ b.classList.toggle('on', n > 0); b.textContent = n >= lis.length && lis.length ? '例句' : '例句 ▸'; } }); }
+  function gexStep(d){ const secs = [...document.querySelectorAll('#stage .gexs')]; if (!secs.length) return false;
+    if (d > 0){ for (let i = 0; i < secs.length; i++){ const n = secs[i].querySelectorAll('.gex li').length, k = gexKey(i); if ((gexMem[k] || 0) < n){ gexMem[k] = (gexMem[k] || 0) + 1; gexApply(); return true; } } return false; }
+    for (let i = secs.length - 1; i >= 0; i--){ const k = gexKey(i); if (gexMem[k] > 0){ gexMem[k]--; gexApply(); return true; } } return false; }
+  document.addEventListener('click', e => { const b = e.target.closest('#stage [data-gexs]'); if (!b) return; e.stopPropagation(); const secs = [...document.querySelectorAll('#stage .gexs')], i = secs.indexOf(b.closest('.gexs')), k = gexKey(i), n = secs[i].querySelectorAll('.gex li').length;
+    gexMem[k] = (gexMem[k] || 0) >= n ? 0 : (gexMem[k] || 0) + 1; gexApply(); }, true);
+  const _adv = advance;
+  advance = function(d){ try { if (/^grammar/.test(stepKey()) && gexStep(d)) return; } catch(e){} return _adv.apply(this, arguments); };
+
+  /* 2. 快捷鍵：T 打字框、空白鍵 沙漏開始／暫停 */
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target; if (t && (t.closest && t.closest('input,textarea,select,[contenteditable="true"]'))) return;
+    const md = Q('#modal'); if (md && !md.hidden) return;
+    if (document.documentElement.classList.contains('locked') && !me()) return;
+    if (e.key === 't' || e.key === 'T'){ e.preventDefault(); addBox(); return; }
+    if (e.key === ' ' && stepKey() !== 'draw'){ e.preventDefault(); e.stopPropagation();
+      if (clock.hidden) return startClock(tSec);
+      const b = clock.querySelector('[data-c="pause"]') || clock.querySelector('[data-c="again"]'); if (b) b.click(); }
+  }, true);
+
+  /* 3. 聽寫學生答案下面加「最常錯的詞」 */
+  if (typeof liveDictTable === 'function'){ const _ldt = liveDictTable;
+    liveDictTable = function(){ const out = _ldt.apply(this, arguments); try { const c = liveCur(); if (!c || c.kind !== 'dict') return out; const R = LIVE.right || [], nz = x => String(x || '').replace(/\s+/g, '');
+      const rows = LIVE.ans.filter(d => d.q === c.key); if (!rows.length) return out;
+      const miss = R.map((w, i) => ({w, n: rows.filter(d => nz((d.a || {})[i]) !== nz(w)).length})).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+      const box = document.createElement('div'); box.className = 'sp-miss';
+      box.innerHTML = '<h3>最常錯的詞</h3>' + (miss.length ? '<div>' + miss.map(x => '<span>' + E(x.w) + '<b>' + x.n + ' 人</b></span>').join('') + '</div>' : '<p>全班都對！</p>');
+      const host = Q('#liveIn'), ft = host && host.querySelector('.lfoot'); if (host) host.insertBefore(box, ft || null); } catch(e){} return out; }; }
+
+  /* 5. 上課紀錄：換頁就自動記下今天這一班上到哪一步、誰沒來（存在投影片資料庫的 _classlog，不會動到學費的上課紀錄） */
+  let logT = null, logSig = '';
+  function logSave(){ clearTimeout(logT); logT = setTimeout(async () => { try { const db = fdb(), c = cls(); if (!db || !me() || !c || !LESSON || !LESSON.id || LESSON.id === 'sample') return;
+      let ab = []; try { ab = JSON.parse(LS.get('slides-absent:' + c + ':' + new Date().toISOString().slice(0, 10)) || '[]') || []; } catch(e){}
+      const it = {date: todayS(), cls: c, lesson: LESSON.name || '', lessonId: LESSON.id, i: step + 1, n: STEPS.length, at: (STEPS[step] || {}).name || '', absent: ab, t: Date.now()};
+      const sig = JSON.stringify([it.date, it.cls, it.lessonId, it.i, ab]); if (sig === logSig) return; logSig = sig;
+      const k = (it.date + '_' + c + '_' + LESSON.id).replace(/[.\/#\[\]$~*]/g, '_');
+      await db.collection('slide_lessons').doc('_classlog').set({items: {[k]: it}}, {merge: true}); } catch(e){ console.warn('classlog', e); } }, 2500); }
+  async function logView(){ const db = fdb(); if (!db || !me()) return toast('要先登入老師帳號'); let items = [];
+    try { const d = await db.collection('slide_lessons').doc('_classlog').get(); items = Object.values((d.exists && d.data().items) || {}); } catch(e){ return toast('讀不到上課紀錄'); }
+    const c = cls(); const mine = items.filter(x => !c || x.cls === c).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 60);
+    dlg('<h2>上課紀錄' + (c ? '・' + E(c) + ' 班' : '') + '</h2>' + (mine.length ? '<table><thead><tr><th>日期</th><th>課</th><th>上到</th><th>沒來</th></tr></thead><tbody>'
+      + mine.map(x => '<tr><td>' + E(x.date) + '</td><td>' + E(x.lesson) + '</td><td>' + E(x.i + '/' + x.n + ' ' + x.at) + '</td><td>' + E((x.absent || []).join('、') || '—') + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted">還沒有紀錄。上課換頁就會自動記下來。</p>')); }
+
+  /* 6. 手機遙控翻頁 */
+  const RC = {code: null, un: null, last: 0, sig: ''};
+  const rcDoc = c => fdb().collection('slide_live').doc(c);
+  async function qrSvg(txt){ if (!window.qrcode) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    const q = qrcode(0, 'M'); q.addData(txt); q.make(); return q.createSvgTag({cellSize: 6, margin: 2, scalable: true}); }
+  function rcListen(){ if (RC.un) RC.un(); if (!RC.code || !fdb()) return; let first = true;
+    RC.un = rcDoc(RC.code).onSnapshot(sn => { const x = sn.data() || {}; const cmd = x.cmd || {}; if (first){ RC.last = cmd.t || 0; first = false; RC.sig = ''; rcPush(); return; }
+      if (cmd.t && cmd.t > RC.last){ RC.last = cmd.t; try { advance(cmd.d > 0 ? 1 : -1); } catch(e){} } }, e => console.warn('remote', e)); }
+  function rcPush(){ if (!RC.code || !fdb()) return; try { const v = {name: LESSON.name || '', step: (STEPS[step] || {}).name || '', i: step + 1, n: STEPS.length, title: (Q('#title') || {}).textContent || ''}; const sg = JSON.stringify(v); if (sg === RC.sig) return; RC.sig = sg; rcDoc(RC.code).set({view: v}, {merge: true}).catch(() => {}); } catch(e){} }
+  try { RC.code = sessionStorage.getItem('slides-rc'); } catch(e){}
+  async function rcOpen(){ if (!me()) return toast('要先登入老師帳號'); const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    if (!RC.code){ let c = 'R'; for (let i = 0; i < 6; i++) c += A[Math.floor(Math.random() * A.length)];
+      try { await rcDoc(c).set({remote: true, open: false, t: Date.now(), cmd: null}); } catch(e){ return toast('開不了遙控：' + ((e && e.message) || e)); }
+      RC.code = c; try { sessionStorage.setItem('slides-rc', c); } catch(e){} rcListen(); }
+    const url = location.origin + location.pathname + '?remote=' + RC.code;
+    const d = dlg('<h2>📱 手機遙控</h2><div class="qr">…</div><p class="muted">用手機掃，登入老師帳號後就能翻頁</p><div class="btns"><button type="button" data-end>結束遙控</button><button type="button" class="pri" data-ok>好</button></div>');
+    try { d.querySelector('.qr').innerHTML = await qrSvg(url); } catch(e){ d.querySelector('.qr').textContent = url; }
+    d.querySelector('[data-ok]').onclick = () => d.remove();
+    d.querySelector('[data-end]').onclick = () => { if (RC.un) RC.un(); RC.un = null; RC.code = null; try { sessionStorage.removeItem('slides-rc'); } catch(e){} d.remove(); toast('已結束遙控'); }; }
+  /* 手機那一邊 */
+  const rcm = location.search.match(/[?&]remote=([A-Z0-9]{5,10})/i);
+  if (rcm){ const code = rcm[1].toUpperCase(); let ui = null;
+    const show = () => { if (ui) return; ui = document.createElement('div'); ui.id = 'spRemote'; ui.innerHTML = '<div class="now"><b id="rcStep">連線中…</b><small id="rcName"></small></div><div class="pad"><button type="button" class="pv" aria-label="上一頁">‹</button><button type="button" class="nx" aria-label="下一頁">›</button></div>';
+      document.body.appendChild(ui);
+      const send = d => { try { navigator.vibrate && navigator.vibrate(15); } catch(e){} rcDoc(code).set({cmd: {d, t: Date.now()}}, {merge: true}).catch(e => { Q('#rcStep').textContent = '連不上：' + ((e && e.message) || e); }); };
+      ui.querySelector('.pv').onclick = () => send(-1); ui.querySelector('.nx').onclick = () => send(1);
+      rcDoc(code).onSnapshot(sn => { const v = (sn.data() || {}).view || {}; Q('#rcStep').textContent = v.step ? (v.i + ' / ' + v.n + '　' + v.step) : '等投影片…'; Q('#rcName').textContent = [v.name, v.title].filter(Boolean).join('・'); }, () => { Q('#rcStep').textContent = '連不上，請確認已登入老師帳號'; }); };
+    const wait = () => { try { firebase.auth().onAuthStateChanged(u => { if (u) show(); }); } catch(e){ setTimeout(wait, 500); } }; wait(); }
+  else if (RC.code) setTimeout(() => { if (me()) rcListen(); else try { firebase.auth().onAuthStateChanged(u => { if (u && RC.code && !RC.un) rcListen(); }); } catch(e){} }, 1500);
+
+  /* 7. 生詞跟讀：播老師上傳的生詞錄音 → 停一下讓學生跟著唸 → 下一個（只用真人錄音） */
+  const FR = {map: null, src: null, on: false, au: null, tm: null};
+  const frontOf = l0 => { if (/^[-－・·→*]\s*/.test(l0) || /^例[:：]/.test(l0)) return null; let f;
+    if (/[｜|]/.test(l0)) f = l0.split(/\s*[｜|]\s*/)[0]; else { let l = l0.replace(/[\[【][^\]】]*[\]】]/, '').replace(/[（(]\s*[^（）()]{1,10}?\s*[）)]/, ' ').trim(); f = /[=＝]/.test(l) ? l.split(/[=＝]/)[0] : (l.search(/[：:\t\s]/) < 0 ? l : l.slice(0, l.search(/[：:\t\s]/))); }
+    return String(f || '').replace(/[\[【][^\]】]*[\]】]/, '').trim(); };
+  async function frLoad(){ const src = String((LESSON || {}).src || '').trim(); if (FR.src === src && FR.map) return FR.map; FR.src = src; FR.map = {}; if (!src || !fdb()) return FR.map;
+    try { const d = await fdb().collection('lessons').doc(src).get(); const L = d.exists ? d.data() : {}; let dl = Array.isArray(L.dialogues) && L.dialogues.length ? L.dialogues : [{vocabulary: L.vocabulary, vocab_audio_url: L.vocab_audio_url, vocab_segments: L.vocab_segments}];
+      dl.forEach(x => { if (!x || !x.vocab_audio_url || !Array.isArray(x.vocab_segments)) return; let k = 0; String(x.vocabulary || '').split('\n').forEach(r => { const l0 = r.trim(); if (!l0) return; const f = frontOf(l0); if (f == null) return; const sg = x.vocab_segments[k++]; if (f && sg && FR.map[f] == null) FR.map[f] = {u: x.vocab_audio_url, s: +sg.s, e: +sg.e}; }); }); } catch(e){}
+    return FR.map; }
+  const frWord = () => { try { const it = WG(LESSON)[wi]; return it && it.r ? String(it.r[0] || '').trim() : ''; } catch(e){ return ''; } };
+  function frPlay(sg){ return new Promise(res => { const a = FR.au || (FR.au = new Audio()); if (a.src !== sg.u) a.src = sg.u; const go = () => { try { a.currentTime = sg.s; } catch(e){} a.play().catch(() => res()); };
+    const tu = () => { if (a.currentTime >= sg.e || a.paused){ a.pause(); a.removeEventListener('timeupdate', tu); res(); } }; a.addEventListener('timeupdate', tu); if (a.readyState >= 1) go(); else a.onloadedmetadata = go; setTimeout(() => { a.removeEventListener('timeupdate', tu); res(); }, (sg.e - sg.s) * 1000 + 4000); }); }
+  const sleep = ms => new Promise(r => { FR.tm = setTimeout(r, ms); });
+  function frStop(){ FR.on = false; clearTimeout(FR.tm); try { FR.au && FR.au.pause(); } catch(e){} frPaint(); }
+  async function frRun(){ const m = await frLoad(); if (!Object.keys(m).length) return toast('這一課還沒有生詞錄音（在後台「編輯課文」上傳）'); FR.on = true; const k0 = stepKey(); frPaint();
+    while (FR.on && stepKey() === k0){ const w = frWord(), sg = m[w]; frPaint();
+      if (sg){ await frPlay(sg); if (!FR.on) break; await sleep(Math.max(2200, (sg.e - sg.s) * 1800 + 900)); } else await sleep(900);
+      if (!FR.on || stepKey() !== k0) break; const n = WG(LESSON).length; if (wi >= n - 1) break; wi++; render(); }
+    frStop(); }
+  function frPaint(){ let b = Q('#spFr'); const k = stepKey(); const show = me() && /^words2?$/.test(k || '');
+    if (!show){ if (b) b.hidden = true; if (FR.on && !/^words2?$/.test(k || '')) frStop(); return; }
+    if (!b){ b = document.createElement('div'); b.id = 'spFr'; document.body.appendChild(b); }
+    b.hidden = false; let n = 0; try { n = WG(LESSON).length; } catch(e){}
+    b.innerHTML = '跟讀 ' + (wi + 1) + '/' + n + ' <button type="button">' + (FR.on ? '■ 停' : '▶ 開始') + '</button>';
+    b.querySelector('button').onclick = () => FR.on ? frStop() : frRun(); }
+
+  /* 每次換頁都要做的事 */
+  const _r3 = render;
+  render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} return out; };
+
   /* ══ 按鈕 ══ */
   function mount(){
     const tools = Q('.tools'), fs = Q('#fs');
@@ -365,11 +510,13 @@
     if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans TC\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
-      r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button>';
+      r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button>';
       const anchor = Q('#loginRow'); tp.insertBefore(r, anchor || null);
       Q('#spHw').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} homework(); };
-      Q('#spPr').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} handout(); }; }
-    const sync = () => { const h = Q('#spHw'); if (h) h.hidden = !me(); };
+      Q('#spPr').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} handout(); };
+      Q('#spLog').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} logView(); };
+      Q('#spRc').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} rcOpen(); }; }
+    const sync = () => { ['#spHw','#spLog','#spRc'].forEach(id => { const h = Q(id); if (h) h.hidden = !me(); }); try { frPaint(); } catch(e){} };
     try { firebase.auth().onAuthStateChanged(() => { sync(); loadPics(); }); } catch(e){}
     sync();
   }
