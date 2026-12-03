@@ -62,13 +62,15 @@
 .sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
 #spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
 #spClock[hidden]{display:none}
-#spClock .hg{width:110px;height:170px}
-#spClock .t{font:800 40px/1 "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
+#spClock .hg{width:calc(110px*var(--ck,1));height:calc(170px*var(--ck,1))}
+#spClock .t{font:800 calc(40px*var(--ck,1))/1 "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
 #spClock .bs{display:flex;gap:6px}
 #spClock .bs{gap:10px}
-#spClock .bs button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
+#spClock .bs button{all:unset;cursor:pointer;width:calc(38px*var(--ck,1));height:calc(38px*var(--ck,1));border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
 #spClock .bs button:hover{background:#DCE8F7}
-#spClock .bs svg{width:20px;height:20px}
+#spClock .bs svg{width:calc(20px*var(--ck,1));height:calc(20px*var(--ck,1))}
+#spClock:not(.big)::after{content:"";position:absolute;right:6px;bottom:6px;width:14px;height:14px;border-right:3px solid #B7C8DE;border-bottom:3px solid #B7C8DE;border-radius:0 0 6px 0;pointer-events:none}
+#spClock:not(.big){padding:calc(14px*var(--ck,1)) calc(18px*var(--ck,1)) calc(12px*var(--ck,1))}
 #spClock.big .bs button{width:52px;height:52px}
 #spClock.big .bs svg{width:26px;height:26px}
 #spClock.end{border-color:#C23B3B}
@@ -89,6 +91,28 @@
 .sp-dlg .warn{background:#FDECEA;color:#A33;border-radius:10px;padding:8px 10px;font-size:13.5px}
 .sp-dlg .ok{background:#E8F6EE;color:#1E6B42;border-radius:10px;padding:8px 10px;font-size:13.5px}
 .sp-dlg .bt{display:flex;gap:8px;justify-content:flex-end}
+/* HWUI_V1982 Quinn：「這裡的設計太醜了」——出課後作業改成卡片式 */
+.sp-dlg.hw>div{width:min(560px,100%);padding:24px 26px 22px;border-radius:24px;gap:12px;box-shadow:0 24px 60px rgba(20,50,100,.25)}
+.sp-dlg.hw .hwh{display:flex;align-items:center;justify-content:space-between}.sp-dlg.hw h3{font-size:24px}
+.sp-dlg.hw .hwx{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#5E6B86}.sp-dlg.hw .hwx:hover{background:#EEF4FB}
+.sp-dlg.hw .hwsub{font-size:14px;color:#5E6B86;margin-top:-6px}
+.sp-dlg.hw .hwsec{font-size:14px;font-weight:700;color:#1E4C86;margin-top:6px}.sp-dlg.hw .hwsec small{font-weight:400;color:#8A96AD;margin-left:6px}
+.sp-dlg.hw .hwcls{display:flex;flex-wrap:wrap;gap:8px}
+.sp-dlg.hw .hwcls button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;border:2px solid #D9E3F1;color:#1E4C86;font-weight:700;font-size:15px}
+.sp-dlg.hw .hwcls button[aria-pressed="true"]{background:#1E4C86;border-color:#1E4C86;color:#fff}
+.sp-dlg.hw .opt{display:grid;grid-template-columns:44px 1fr 24px;gap:12px;align-items:center;border:2px solid #D9E3F1;border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.sp-dlg.hw .opt:hover{border-color:#8FB8E8}.sp-dlg.hw .opt input{position:absolute;opacity:0;pointer-events:none}
+.sp-dlg.hw .opt .oi{width:44px;height:44px;border-radius:12px;background:#EEF4FB;display:grid;place-items:center;font-size:22px}
+.sp-dlg.hw .opt .ot b{display:block;font-size:16px;color:#1F2A44}.sp-dlg.hw .opt .ot small{display:block;font-size:13px;color:#5E6B86;margin-top:2px}
+.sp-dlg.hw .opt .oc{width:22px;height:22px;border-radius:50%;border:2px solid #C9D6E8;box-sizing:border-box}
+.sp-dlg.hw .opt:has(input:checked){border-color:#1E4C86;background:#F5F9FE}
+.sp-dlg.hw .opt:has(input:checked) .oc{background:#1E4C86;border-color:#1E4C86;box-shadow:inset 0 0 0 4px #fff}
+.sp-dlg.hw .osub{display:flex;flex-direction:column;gap:10px;margin:-6px 0 0 56px;padding:12px 14px;border-left:3px solid #8FB8E8;background:#F7FAFE;border-radius:0 12px 12px 0}
+.sp-dlg.hw .osub[hidden]{display:none}
+.sp-dlg.hw .hwdue{align-self:flex-start;min-width:200px}
+.sp-dlg.hw .bt{margin-top:8px}.sp-dlg.hw .bt button{all:unset;cursor:pointer;padding:11px 24px;border-radius:999px;font-weight:700;font-size:16px}
+.sp-dlg.hw .bt .hwcancel{color:#1E4C86;border:2px solid #D9E3F1}.sp-dlg.hw .bt .hwok{background:#1E4C86;color:#fff;box-shadow:0 4px 12px rgba(30,76,134,.25)}.sp-dlg.hw .bt .hwok[disabled]{opacity:.6}
+
 `;
   document.head.appendChild(css);
   /* UIFONT_V1960 Quinn：「這裡字體也太醜了」——頁首、課名、頁面標題這些「介面字」改用黑體；投影片內容照舊用楷體 */
@@ -237,6 +261,17 @@
     if (done){ clearInterval(cIv); cIv = null; if (!clock.classList.contains('end')){ clock.classList.add('end'); beep(660, .3); setTimeout(() => beep(880, .5), 350); setTimeout(() => beep(990, .6), 800); } } }
   /* DRAGCLK_V1961 Quinn：「能不能移動它」——按住沙漏（按鈕以外的地方）就能拖到任何位置，下次會記得放在哪裡 */
   function placeSaved(){ try { const p = JSON.parse(LS.get('slides-clock-pos') || 'null'); if (p && p.x != null){ const x = Math.min(Math.max(0, p.x), innerWidth - 80), y = Math.min(Math.max(0, p.y), innerHeight - 80); Object.assign(clock.style, {left: x + 'px', top: y + 'px', right: 'auto', transform: 'none'}); } } catch(e){} }
+  /* CLKSIZE_V1982 Quinn：「能不能把它縮小放大」——拉右下角的小角就能放大縮小（50%～250%），滑鼠滾輪也可以；會記住大小 */
+  const ckSet = v => { v = Math.max(.5, Math.min(2.5, +v || 1)); clock.style.setProperty('--ck', v.toFixed(2)); return v; };
+  let ckV = ckSet(LS.get('slides-clock-scale') || 1), rz = null;
+  clock.addEventListener('pointerdown', e => { if (clock.classList.contains('big') || e.target.closest('[data-c]')) return; const r = clock.getBoundingClientRect();
+    if (e.clientX < r.right - 28 || e.clientY < r.bottom - 28) return; e.preventDefault(); e.stopImmediatePropagation(); rz = {x: e.clientX, y: e.clientY, v: ckV, w: r.width};
+    Object.assign(clock.style, {left: r.left + 'px', top: r.top + 'px', right: 'auto', transform: 'none'}); try { clock.setPointerCapture(e.pointerId); } catch(err){} }, true);
+  clock.addEventListener('pointermove', e => { if (!rz) return; e.stopImmediatePropagation(); const d = ((e.clientX - rz.x) + (e.clientY - rz.y)) / 2; ckV = ckSet(rz.v * (1 + d / Math.max(120, rz.w))); }, true);
+  const rzEnd = e => { if (!rz) return; rz = null; LS.set('slides-clock-scale', String(ckV)); };
+  clock.addEventListener('pointerup', rzEnd, true); clock.addEventListener('pointercancel', rzEnd, true);
+  clock.addEventListener('wheel', e => { if (clock.classList.contains('big')) return; e.preventDefault(); ckV = ckSet(ckV * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); LS.set('slides-clock-scale', String(ckV)); }, {passive: false});
+  clock.addEventListener('pointermove', e => { if (rz || drag || clock.classList.contains('big')) return; const r = clock.getBoundingClientRect(); clock.style.cursor = (e.clientX > r.right - 28 && e.clientY > r.bottom - 28) ? 'nwse-resize' : ''; });
   let drag = null;
   clock.addEventListener('pointerdown', e => { if (e.target.closest('[data-c]')) return; const r = clock.getBoundingClientRect(); drag = {dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId}; try { clock.setPointerCapture(e.pointerId); } catch(err){} Object.assign(clock.style, {left: r.left + 'px', top: r.top + 'px', right: 'auto', transform: 'none'}); clock.style.cursor = 'grabbing'; e.preventDefault(); });
   clock.addEventListener('pointermove', e => { if (!drag) return; const r = clock.getBoundingClientRect(); const x = Math.min(Math.max(0, e.clientX - drag.dx), innerWidth - r.width), y = Math.min(Math.max(0, e.clientY - drag.dy), innerHeight - r.height); clock.style.left = x + 'px'; clock.style.top = y + 'px'; });
@@ -291,16 +326,18 @@
     const hasAud = (srcDoc.dialogues || []).some(d => Array.isArray(d && d.vocab_segments) && d.vocab_segments.length);
     const W = document.createElement('div'); W.className = 'sp-dlg'; document.body.appendChild(W);
     const close = () => W.remove();
-    W.innerHTML = '<div><h3>📝 出課後作業</h3><div style="font-size:14px;color:#5E6B86">用「' + E(L.name || '') + '」的生詞出作業，發給整個團班（之後加入這班的同學也會拿到）。</div>'
-      + '<label class="f">發給哪一班<select id="spCls">' + groups.map(g => '<option value="' + E(g) + '"' + (g === c0 ? ' selected' : '') + '>' + E(g) + ' 班</option>').join('') + '</select></label>'
+    W.classList.add('hw'); W.innerHTML = '<div><div class="hwh"><h3>出課後作業</h3><button type="button" class="hwx" data-c aria-label="關閉">×</button></div><div class="hwsub">' + E(L.name || '') + '・用這一課的生詞出作業，之後加入這班的同學也會拿到</div>'
+      + '<div class="hwsec">發給哪一班</div><div class="hwcls" id="spClsChips">' + groups.map(g => '<button type="button" data-g="' + E(g) + '" aria-pressed="' + (g === c0) + '">' + E(g) + ' 班</button>').join('') + '</div><select id="spCls" hidden>' + groups.map(g => '<option value="' + E(g) + '"' + (g === c0 ? ' selected' : '') + '>' + E(g) + '</option>').join('') + '</select>'
       + '<div id="spWarn"></div>'
-      + '<label class="ck"><input type="checkbox" id="spGt" checked> 🃏 翻牌配對（字和拼音配對，玩完一輪就算完成）</label>'
-      + '<label class="ck"><input type="checkbox" id="spWt"> ✍️ 寫字作業</label>'
-      + '<div id="spWtBox" hidden style="display:flex;flex-direction:column;gap:8px;padding-left:26px"><label class="f">要寫的字（可以刪掉不要的）<textarea id="spChars" rows="3">' + E(uniq(han(w1.join(''))).join('')) + '</textarea></label><label class="f">每個字寫幾次<select id="spTimes">' + [1,2,3,4,5].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>'
-      + '<label class="ck"><input type="checkbox" id="spQz"> 📝 聽寫小考（學生用自己的帳號作答，成績留在平台）</label>'
-      + '<div id="spQzBox" hidden style="display:flex;flex-direction:column;gap:8px;padding-left:26px"><label class="f">考法<select id="spQzMode">' + [['pinyin','看拼音寫字'],['mean','看意思寫字'],['cloze','看例句填生詞'],['dict','聽錄音寫生詞（這課要有生詞錄音）']].map(x => '<option value="' + x[0] + '"' + (x[0] === 'dict' && !hasAud ? ' disabled' : '') + '>' + x[1] + (x[0] === 'dict' && !hasAud ? '（這課還沒有錄音）' : '') + '</option>').join('') + '</select></label><label class="ck"><input type="checkbox" id="spQzHand"> 用手寫作答（iPad／手機上用手指寫字）</label></div>'
-      + '<label class="f">截止日期（可以不填）<input type="date" id="spDue"></label>'
-      + '<div class="bt"><button type="button" class="sp-go" style="background:#fff;color:#1E4C86" data-c>取消</button><button type="button" class="sp-go" data-ok>發出去</button></div></div>';
+      + '<div class="hwsec">要出哪些作業</div>'
+      + '<label class="opt"><input type="checkbox" id="spGt" checked><span class="oi">🃏</span><span class="ot"><b>翻牌配對</b><small>字和拼音配對，玩完一輪就算完成</small></span><span class="oc"></span></label>'
+      + '<label class="opt"><input type="checkbox" id="spWt"><span class="oi">✍️</span><span class="ot"><b>寫字作業</b><small>照筆順寫這一課的字</small></span><span class="oc"></span></label>'
+      + '<div id="spWtBox" class="osub" hidden><label class="f">要寫的字（可以刪掉不要的）<textarea id="spChars" rows="3">' + E(uniq(han(w1.join(''))).join('')) + '</textarea></label><label class="f">每個字寫幾次<select id="spTimes">' + [1,2,3,4,5].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>'
+      + '<label class="opt"><input type="checkbox" id="spQz"><span class="oi">📝</span><span class="ot"><b>聽寫小考</b><small>學生用自己的帳號作答，成績留在平台</small></span><span class="oc"></span></label>'
+      + '<div id="spQzBox" class="osub" hidden><label class="f">考法<select id="spQzMode">' + [['pinyin','看拼音寫字'],['mean','看意思寫字'],['cloze','看例句填生詞'],['dict','聽錄音寫生詞（這課要有生詞錄音）']].map(x => '<option value="' + x[0] + '"' + (x[0] === 'dict' && !hasAud ? ' disabled' : '') + '>' + x[1] + (x[0] === 'dict' && !hasAud ? '（這課還沒有錄音）' : '') + '</option>').join('') + '</select></label><label class="ck"><input type="checkbox" id="spQzHand"> 用手寫作答（iPad、手機用手指寫）</label></div>'
+      + '<div class="hwsec">截止日期 <small>可以不填</small></div><input type="date" id="spDue" class="hwdue">'
+      + '<div class="bt"><button type="button" class="hwcancel" data-c>取消</button><button type="button" class="hwok" data-ok>發出去</button></div></div>';
+    W.querySelector('#spClsChips').addEventListener('click', ev => { const b = ev.target.closest('[data-g]'); if (!b) return; W.querySelectorAll('#spClsChips [data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)); const sel = W.querySelector('#spCls'); sel.value = b.dataset.g; sel.dispatchEvent(new Event('change')); });
     const members = g => studs.filter(s => !s.deleted_at && !s.is_test && (s.groups || []).indexOf(g) >= 0);
     const warn = () => { const g = Q('#spCls').value; const m = members(g); const ru = srcDoc.read_uids || [];
       const miss = m.filter(s => (s.enroll_status || 'active') === 'active' && s.uid && ru.indexOf(s.uid) < 0);
@@ -310,7 +347,7 @@
     Q('#spCls').onchange = warn; warn();
     Q('#spWt').onchange = () => { Q('#spWtBox').hidden = !Q('#spWt').checked; };
     Q('#spQz').onchange = () => { Q('#spQzBox').hidden = !Q('#spQz').checked; };
-    W.querySelector('[data-c]').onclick = close;
+    W.querySelectorAll('[data-c]').forEach(b => b.onclick = close); W.addEventListener('click', ev => { if (ev.target === W) close(); });
     W.querySelector('[data-ok]').onclick = async () => {
       const g = Q('#spCls').value; if (!g) return toast('請選一個班');
       const doGt = Q('#spGt').checked, doWt = Q('#spWt').checked, doQz = Q('#spQz').checked; if (!doGt && !doWt && !doQz) return toast('請至少勾一種作業');
@@ -492,10 +529,13 @@
       const k = (it.date + '_' + c + '_' + LESSON.id).replace(/[.\/#\[\]$~*]/g, '_');
       await db.collection('slide_lessons').doc('_classlog').set({items: {[k]: it}}, {merge: true}); } catch(e){ console.warn('classlog', e); } }, 2500); }
   async function logView(){ const db = fdb(); if (!db || !me()) return toast('要先登入老師帳號'); let items = [];
-    try { const d = await db.collection('slide_lessons').doc('_classlog').get(); items = Object.values((d.exists && d.data().items) || {}); } catch(e){ return toast('讀不到上課紀錄'); }
+    try { const d = await db.collection('slide_lessons').doc('_classlog').get(); items = Object.entries((d.exists && d.data().items) || {}).map(([k, v]) => Object.assign({_k: k}, v)); } catch(e){ return toast('讀不到上課紀錄'); }
     const c = cls(); const mine = items.filter(x => !c || x.cls === c).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 60);
-    dlg('<h2>上課紀錄' + (c ? '・' + E(c) + ' 班' : '') + '</h2>' + (mine.length ? '<table><thead><tr><th>日期</th><th>課</th><th>上到</th><th>沒來</th></tr></thead><tbody>'
-      + mine.map(x => '<tr><td>' + E(x.date) + '</td><td>' + E(x.lesson) + '</td><td>' + E(x.i + '/' + x.n + ' ' + x.at) + '</td><td>' + E((x.absent || []).join('、') || '—') + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted">還沒有紀錄。上課換頁就會自動記下來。</p>')); }
+    /* LOGDEL_V1982 Quinn：「現在我只是測試……第123那些都是我在測的」——每一列可以刪掉（測試用的紀錄） */
+    const D = dlg('<h2>上課紀錄' + (c ? '・' + E(c) + ' 班' : '') + '</h2>' + (mine.length ? '<table><thead><tr><th>日期</th><th>課</th><th>上到</th><th>沒來</th><th></th></tr></thead><tbody>'
+      + mine.map(x => '<tr><td>' + E(x.date) + '</td><td>' + E(x.lesson) + '</td><td>' + E(x.i + '/' + x.n + ' ' + x.at) + '</td><td>' + E((x.absent || []).join('、') || '—') + '</td><td><button type="button" class="lgdel" data-k="' + E(x._k) + '" title="刪掉這一筆（測試用的紀錄）" aria-label="刪掉這一筆" style="all:unset;cursor:pointer;color:#B3364B;padding:2px 8px;border-radius:6px">刪除</button></td></tr>').join('') + '</tbody></table><p class="muted" style="text-align:left;margin-top:10px">測試時留下的紀錄可以按「刪除」拿掉。</p>' : '<p class="muted">還沒有紀錄。上課換頁就會自動記下來。</p>'));
+    D.addEventListener('click', async ev => { const b = ev.target.closest('.lgdel'); if (!b) return; const tr = b.closest('tr'); if (!confirm('刪掉這一筆上課紀錄？（' + tr.children[0].textContent + ' ' + tr.children[1].textContent + '）刪掉就救不回來。')) return;
+      try { await db.collection('slide_lessons').doc('_classlog').update(new firebase.firestore.FieldPath('items', b.dataset.k), firebase.firestore.FieldValue.delete()); tr.remove(); toast('刪掉了'); } catch(e){ toast('刪不掉：' + ((e && e.message) || e)); } }); }
 
   /* 6. 手機遙控翻頁 */
   const RC = {code: null, un: null, last: 0, sig: ''};
@@ -556,10 +596,15 @@
     b.textContent = FR.on ? '■ 停止跟讀' : '🔁 跟讀'; b.title = '播這個詞的錄音，停一下讓學生跟著唸，再自動換下一個';
     b.onclick = () => FR.on ? frStop() : frRun(); }
 
+  const ROS = {};
+  function rosterOf(g){ if (ROS[g] !== undefined) return ROS[g]; ROS[g] = null; try { fdb().collection('students').where('groups', 'array-contains', g).get().then(sn => { const S = new Set(); sn.forEach(d => { const x = d.data(); if (x && !x.deleted_at && String(x.name || '').trim()) S.add(String(x.name).trim()); }); ROS[g] = S; }).catch(() => {}); } catch(e){} return null; }
   /* LNAMES_V1970 Quinn：「怎麼看是哪三位？」——「已有 N 位學生送出答案」下面直接列名字 */
   const lnCss = document.createElement('style'); lnCss.textContent = '.sp-lnames{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sp-lnames span{background:#EEF4FB;color:#1E4C86;border-radius:999px;padding:3px 12px;font-size:15px}'; document.head.appendChild(lnCss);
   setInterval(() => { try { const c = document.querySelector('#liveBox:not([hidden]) .lcount'); if (!c || typeof LIVE === 'undefined') return;
-    const names = [...new Set((LIVE.ans || []).map(d => String(d.name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+    /* LNCLS_V1982 Quinn：「如果不是這個班的學生，請不要在這裡出現」——只列這一班的同學，人數也只算這一班 */
+    const g = LIVE.cls || cls(); const R = g ? rosterOf(g) : null;
+    const names = [...new Set((LIVE.ans || []).map(d => String(d.name || '').trim()).filter(Boolean))].filter(n => !R || R.has(n)).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+    const tx = '已有 ' + names.length + ' 位學生送出答案'; const tn = [...c.childNodes].find(x => x.nodeType === 3 && /送出答案/.test(x.nodeValue)); if (R && tn && tn.nodeValue.trim() !== tx) tn.nodeValue = tx;
     let el = c.nextElementSibling; if (!el || !el.classList.contains('sp-lnames')){ el = document.createElement('div'); el.className = 'sp-lnames'; c.after(el); }
     const h = names.map(n => '<span>' + E(n) + '</span>').join(''); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } } catch(e){} }, 1200);
 
