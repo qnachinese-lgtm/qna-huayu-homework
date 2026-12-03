@@ -58,12 +58,17 @@
 .sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
 .sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
 .sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
-#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:grab;user-select:none}
+#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;cursor:grab;user-select:none;touch-action:none}
 #spClock[hidden]{display:none}
 #spClock .hg{width:110px;height:170px}
 #spClock .t{font:800 40px/1 "Noto Sans TC",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
 #spClock .bs{display:flex;gap:6px}
-#spClock .bs button{all:unset;cursor:pointer;padding:5px 12px;border-radius:999px;background:#EEF4FB;color:#1E4C86;font-size:14px;font-weight:700}
+#spClock .bs{gap:10px}
+#spClock .bs button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
+#spClock .bs button:hover{background:#DCE8F7}
+#spClock .bs svg{width:20px;height:20px}
+#spClock.big .bs button{width:52px;height:52px}
+#spClock.big .bs svg{width:26px;height:26px}
 #spClock.end{border-color:#C23B3B}
 #spClock.end .t{color:#C23B3B}
 #spClock.end .hg{animation:spFlip .8s ease-in-out 3}
@@ -202,15 +207,27 @@
   }
   const clock = document.createElement('div'); clock.id = 'spClock'; clock.hidden = true; document.body.appendChild(clock);
   let cEnd = 0, cLeft = 0, cIv = null, cPaused = false, cTot = 60, tSec = 60;
+  /* ICONBTN_V1961 Quinn：「字也太多了，icon 就好了」 */
+  const sv = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const IC = { pause: sv('<path d="M9 5v14M15 5v14"/>'), play: sv('<path d="M7 5l12 7-12 7z" fill="currentColor"/>'), again: sv('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
+    grow: sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), shrink: sv('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'), x: sv('<path d="M6 6l12 12M18 6L6 18"/>') };
+  const ib = (c, t, ic) => '<button type="button" data-c="' + c + '" title="' + t + '" aria-label="' + t + '">' + ic + '</button>';
   function tick(){ const s = cPaused ? cLeft : Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)), f = cTot ? s / cTot : 0, done = !s && !cPaused;
     clock.innerHTML = hgSvg(f, !cPaused && s > 0) + '<div class="t">' + (done ? '時間到！' : fmt(s)) + '</div>'
-      + '<div class="bs">' + (done ? '<button type="button" data-c="again">再一次</button>' : '<button type="button" data-c="pause">' + (cPaused ? '▶ 繼續' : '⏸ 暫停') + '</button>')
-      + '<button type="button" data-c="big">' + (clock.classList.contains('big') ? '縮小' : '放大') + '</button><button type="button" data-c="x">關掉</button></div>';
+      + '<div class="bs">' + (done ? ib('again', '再一次', IC.again) : ib('pause', cPaused ? '繼續' : '暫停', cPaused ? IC.play : IC.pause))
+      + ib('big', clock.classList.contains('big') ? '縮小' : '放大', clock.classList.contains('big') ? IC.shrink : IC.grow) + ib('x', '關掉', IC.x) + '</div>';
     if (done){ clearInterval(cIv); cIv = null; if (!clock.classList.contains('end')){ clock.classList.add('end'); beep(660, .3); setTimeout(() => beep(880, .5), 350); setTimeout(() => beep(990, .6), 800); } } }
-  function startClock(sec){ pan.hidden = true; clock.classList.remove('end'); cPaused = false; cTot = sec; cEnd = Date.now() + sec * 1000; clock.hidden = false; clearInterval(cIv); cIv = setInterval(tick, 200); tick(); }
+  /* DRAGCLK_V1961 Quinn：「能不能移動它」——按住沙漏（按鈕以外的地方）就能拖到任何位置，下次會記得放在哪裡 */
+  function placeSaved(){ try { const p = JSON.parse(LS.get('slides-clock-pos') || 'null'); if (p && p.x != null){ const x = Math.min(Math.max(0, p.x), innerWidth - 80), y = Math.min(Math.max(0, p.y), innerHeight - 80); Object.assign(clock.style, {left: x + 'px', top: y + 'px', right: 'auto', transform: 'none'}); } } catch(e){} }
+  let drag = null;
+  clock.addEventListener('pointerdown', e => { if (e.target.closest('[data-c]')) return; const r = clock.getBoundingClientRect(); drag = {dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId}; try { clock.setPointerCapture(e.pointerId); } catch(err){} Object.assign(clock.style, {left: r.left + 'px', top: r.top + 'px', right: 'auto', transform: 'none'}); clock.style.cursor = 'grabbing'; e.preventDefault(); });
+  clock.addEventListener('pointermove', e => { if (!drag) return; const r = clock.getBoundingClientRect(); const x = Math.min(Math.max(0, e.clientX - drag.dx), innerWidth - r.width), y = Math.min(Math.max(0, e.clientY - drag.dy), innerHeight - r.height); clock.style.left = x + 'px'; clock.style.top = y + 'px'; });
+  const dragEnd = () => { if (!drag) return; drag = null; clock.style.cursor = ''; if (!clock.classList.contains('big')){ const r = clock.getBoundingClientRect(); LS.set('slides-clock-pos', JSON.stringify({x: Math.round(r.left), y: Math.round(r.top)})); } };
+  clock.addEventListener('pointerup', dragEnd); clock.addEventListener('pointercancel', dragEnd);
+  function startClock(sec){ if (clock.hidden && !clock.classList.contains('big')) placeSaved(); pan.hidden = true; clock.classList.remove('end'); cPaused = false; cTot = sec; cEnd = Date.now() + sec * 1000; clock.hidden = false; clearInterval(cIv); cIv = setInterval(tick, 200); tick(); }
   clock.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
     if (c === 'x'){ clearInterval(cIv); cIv = null; clock.hidden = true; clock.classList.remove('big'); return; }
-    if (c === 'big'){ clock.classList.toggle('big'); tick(); return; }
+    if (c === 'big'){ clock.classList.toggle('big'); clock.style.left = clock.style.top = clock.style.right = clock.style.transform = ''; if (!clock.classList.contains('big')) placeSaved(); tick(); return; }
     if (c === 'again'){ startClock(cTot); return; }
     if (c === 'pause'){ if (cPaused){ cPaused = false; cEnd = Date.now() + cLeft * 1000; cIv = setInterval(tick, 200); } else { cPaused = true; cLeft = Math.max(0, Math.ceil((cEnd - Date.now()) / 1000)); clearInterval(cIv); cIv = null; } tick(); } };
 
