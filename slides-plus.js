@@ -173,7 +173,7 @@
       + (tab === 'pick'
         ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '？') + '</div>'
           + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset title="全部重來" aria-label="全部重來">↺</button></div>'
-          + '<div class="sp-small">' + (names.length && !useNum ? ('剩 ' + left.length + ' / ' + P.length) : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : ''))) + '</div>'
+          + '<div class="sp-small">' + (names.length && !useNum ? ('剩 ' + left.length + ' / ' + P.length) : ('1 – <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : ''))) + '</div>'
           + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 用號碼</label></div>' : '')
           + '<div class="sp-left">' + A.map(n => '<button type="button" data-ab="' + E(n) + '" class="' + (absent.indexOf(n) >= 0 ? 'ab' : picked.indexOf(n) >= 0 ? 'done' : '') + '" title="點一下標成今天沒來／回來了">' + E(n) + '</button>').join('') + '</div>'
         : '<div class="sp-tm">' + hgSvg(1, false) + '<div class="sp-pre">' + [[30,'30秒'],[60,'1分'],[120,'2分'],[180,'3分'],[300,'5分']].map(x => '<button type="button" data-sec="' + x[0] + '" aria-pressed="' + (tSec === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'
