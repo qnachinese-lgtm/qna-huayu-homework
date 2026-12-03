@@ -31,7 +31,7 @@
 .spimg{width:150px;height:150px;object-fit:contain;border-radius:18px;background:#fff;margin-bottom:4px}
 .sp-hasimg .big{font-size:70px!important}
 #spBtn{font-size:18px}
-.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
+.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
 .sp-pan[hidden]{display:none}
 .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .sp-tabs{display:flex;gap:4px;flex:1;background:#EEF4FB;border-radius:14px;padding:4px}
@@ -60,10 +60,10 @@
 .sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
 .sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
 .sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
-#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
+#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
 #spClock[hidden]{display:none}
 #spClock .hg{width:110px;height:170px}
-#spClock .t{font:800 40px/1 "Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
+#spClock .t{font:800 40px/1 "Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
 #spClock .bs{display:flex;gap:6px}
 #spClock .bs{gap:10px}
 #spClock .bs button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
@@ -81,7 +81,7 @@
 .hg .stream{stroke-dasharray:4 6;animation:spSand .5s linear infinite}
 @keyframes spSand{to{stroke-dashoffset:-10}}
 .sp-dlg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9500;display:grid;place-items:center;padding:16px}
-.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
+.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
 .sp-dlg h3{margin:0;color:#1E4C86}
 .sp-dlg label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:#4A5B75}
 .sp-dlg select,.sp-dlg input,.sp-dlg textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D9E3F1;border-radius:10px;font-weight:400}
@@ -94,8 +94,8 @@
   /* UIFONT_V1960 Quinn：「這裡字體也太醜了」——頁首、課名、頁面標題這些「介面字」改用黑體；投影片內容照舊用楷體 */
   /* KAIFONT_V1969 介面也改用霞鶩文楷（slides.html 已載入），不再下載 Noto Sans */
   const uf = document.createElement('style');
-  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
-    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
+  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
+    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
   document.head.appendChild(uf);
 
   /* ══ 3. 生詞卡加圖 ══ */
@@ -259,7 +259,7 @@
     const rd = L.read && (L.read.paras || []).length ? '<h2>' + E(L.read.title || '短文') + '</h2><div class="dl">' + L.read.paras.map(p => '<p>' + E(p[0]) + (p[1] ? '<br><span class="py">' + E(p[1]) + '</span>' : '') + '</p>').join('') + '</div>' : '';
     const has2 = rows('words2').length;
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(L.name || '講義') + '</title><style>'
-      + '@page{size:A4;margin:14mm}body{font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
+      + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
       + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #8FB8E8;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
       + 'td.h{font-size:14pt;font-weight:700;white-space:nowrap}td.ex{font-size:10pt}.py{color:#5E6B86;font-size:9.5pt}.dl p{margin:0 0 3mm;font-size:12pt;line-height:1.6}.dl .sc{color:#5E6B86;font-style:italic}tr{page-break-inside:avoid}'
       + '.bar{position:fixed;top:0;left:0;right:0;background:#1E4C86;color:#fff;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center}.bar button{font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}@media print{.bar{display:none}body{margin:0}}@media screen{body{padding:56px 24px 24px;max-width:900px;margin:0 auto}}'
@@ -335,7 +335,7 @@
   /* ══ TYPEBOX_V1965 Quinn：「能不能在PPT上有打字功能，有時候懶得手寫，我可以打字給學生看」
      右上角按「Aa」→ 投影片上出現一個打字框，大字；上面一條可以拖、－＋調字、× 關掉；換頁就收掉 ══ */
   const tbCss = document.createElement('style');
-  tbCss.textContent = '.sp-tb{position:fixed;z-index:70;background:#fff;border:2px solid #1E4C86;border-radius:14px;box-shadow:0 10px 30px rgba(20,50,100,.18);display:flex;flex-direction:column;min-width:240px;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}'
+  tbCss.textContent = '.sp-tb{position:fixed;z-index:70;background:#fff;border:2px solid #1E4C86;border-radius:14px;box-shadow:0 10px 30px rgba(20,50,100,.18);display:flex;flex-direction:column;min-width:240px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}'
     + '.sp-tb .h{display:flex;align-items:center;gap:4px;padding:4px 6px;background:#EEF4FB;border-radius:12px 12px 0 0;cursor:move;touch-action:none;user-select:none}'
     + '.sp-tb .h i{flex:1;font-style:normal;color:#8A96AD;font-size:14px;padding-left:4px}'
     + '.sp-tb .h button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:18px;font-weight:700}'
@@ -380,12 +380,12 @@
   const v7 = document.createElement('style');
   v7.textContent = '.sp-ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-2px 0 10px}.sp-ans span{background:#fff;border:2px solid #D9E3F1;border-radius:10px;padding:4px 10px;font-size:20px;color:#163a68}.sp-ans span i{font-style:normal;font-size:13px;color:#8A96AD;margin-right:6px}.sp-ans .ok{border-color:#1E4C86}.sp-ans .bad{border-color:#E39AA6;color:#B3364B}.sp-ans.none{color:#8A96AD;font-size:15px}'
     + '.sp-miss{margin:14px 0 4px}.sp-miss h3{margin:0 0 8px;font-size:17px;color:#1E4C86}.sp-miss div{display:flex;flex-wrap:wrap;gap:8px}.sp-miss span{border:2px solid #E39AA6;color:#B3364B;border-radius:10px;padding:4px 12px;font-size:20px;background:#fff}.sp-miss span b{font-size:14px;margin-left:8px;font-weight:600}.sp-miss p{margin:0;color:#5E6B86}'
-    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
+    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
     + '#spFr button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;background:#1E4C86;color:#fff}#spFr button.off{background:#EEF4FB;color:#8A96AD;cursor:default}'
-    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
+    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
     + '.sp-dlg2 h2{margin:0 0 12px;font-size:22px;color:#1E4C86}.sp-dlg2 .x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;font-size:22px;color:#5E6B86}.sp-dlg2 table{width:100%;border-collapse:collapse;font-size:15px}.sp-dlg2 td,.sp-dlg2 th{text-align:left;padding:8px 6px;border-bottom:1px solid #D9E3F1}.sp-dlg2 th{color:#5E6B86;font-weight:600}'
     + '.sp-dlg2 .qr{width:220px;margin:6px auto 10px}.sp-dlg2 .qr svg{width:100%;height:auto}.sp-dlg2 .btns{display:flex;gap:8px;justify-content:center;margin-top:12px}.sp-dlg2 .btns button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700}.sp-dlg2 .btns .pri{background:#1E4C86;color:#fff}.sp-dlg2 .muted{color:#5E6B86;font-size:14px;text-align:center}'
-    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Be Vietnam Pro","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
+    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
     + '#spRemote .pad{flex:1;display:grid;grid-template-rows:1fr 2fr;gap:14px}#spRemote button{all:unset;cursor:pointer;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:800;-webkit-tap-highlight-color:transparent;user-select:none}#spRemote .pv{background:#fff;border:3px solid #1E4C86}#spRemote .nx{background:#1E4C86;color:#fff}#spRemote button:active{transform:scale(.98);opacity:.85}';
   document.head.appendChild(v7);
   const todayS = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -497,6 +497,13 @@
     b.innerHTML = '跟讀 ' + (wi + 1) + '/' + n + ' <button type="button">' + (FR.on ? '■ 停' : '▶ 開始') + '</button>';
     b.querySelector('button').onclick = () => FR.on ? frStop() : frRun(); }
 
+  /* LNAMES_V1970 Quinn：「怎麼看是哪三位？」——「已有 N 位學生送出答案」下面直接列名字 */
+  const lnCss = document.createElement('style'); lnCss.textContent = '.sp-lnames{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sp-lnames span{background:#EEF4FB;color:#1E4C86;border-radius:999px;padding:3px 12px;font-size:15px}'; document.head.appendChild(lnCss);
+  setInterval(() => { try { const c = document.querySelector('#liveBox:not([hidden]) .lcount'); if (!c || typeof LIVE === 'undefined') return;
+    const names = [...new Set((LIVE.ans || []).map(d => String(d.name || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+    let el = c.nextElementSibling; if (!el || !el.classList.contains('sp-lnames')){ el = document.createElement('div'); el.className = 'sp-lnames'; c.after(el); }
+    const h = names.map(n => '<span>' + E(n) + '</span>').join(''); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } } catch(e){} }, 1200);
+
   /* 每次換頁都要做的事 */
   const _r3 = render;
   render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} return out; };
@@ -507,7 +514,7 @@
     if (tools && !Q('#spBtn')){ const b = document.createElement('button'); b.id = 'spBtn'; b.type = 'button'; b.className = 'small ic'; b.title = '抽籤點名・計時器'; b.setAttribute('aria-label', '抽籤點名・計時器'); b.textContent = '🎲';
       b.onclick = async () => { if (!pan.hidden){ pan.hidden = true; return; } await loadNames(); paint(); pan.hidden = false; };
       tools.insertBefore(b, fs || null); }
-    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Be Vietnam Pro\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
+    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
       r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button>';
