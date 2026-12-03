@@ -46,8 +46,10 @@
 .sp-small{font-size:12.5px;color:#5E6B86;text-align:center;margin-top:8px}
 .sp-small label{cursor:pointer}
 .sp-left{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
-.sp-left span{font-size:12px;background:#EEF4FB;border-radius:8px;padding:2px 7px;color:#1E4C86}
-.sp-left span.done{opacity:.35;text-decoration:line-through}
+.sp-left button{all:unset;cursor:pointer;font-size:13px;background:#EEF4FB;border-radius:8px;padding:3px 8px;color:#1E4C86}
+.sp-left button.done{opacity:.4;text-decoration:line-through}
+.sp-left button.ab{background:#F3F4F6;color:#9AA3B2;text-decoration:line-through}
+.sp-left button.ab::after{content:' 沒來';font-size:11px;text-decoration:none;display:inline-block;margin-left:2px;color:#C23B3B}
 /* HOURGLASS_V1960 計時器改成沙漏 */
 .sp-tm{display:flex;flex-direction:column;align-items:center;gap:12px}
 .sp-tm .hg{width:72px;height:112px}
@@ -157,22 +159,29 @@
         if ((x.groups || []).indexOf(c) >= 0 && String(x.name || '').trim()) names.push(String(x.name).trim()); });
       names.sort((a, b) => a.localeCompare(b, 'zh-Hant')); } catch(e){}
   }
-  function pool(){ if (useNum || !names.length){ return Array.from({length: numN}, (_, i) => (i + 1) + ' 號'); } return names; }
+  /* ABSENT_V1962 Quinn：「如果當天有一位沒來，怎麼辦？」——點名字就標成「今天沒來」，抽籤會跳過他（只記今天） */
+  const abKey = () => 'slides-absent:' + (pickedCls || '') + ':' + new Date().toISOString().slice(0, 10);
+  let absent = [];
+  const abLoad = () => { try { absent = JSON.parse(LS.get(abKey()) || '[]') || []; } catch(e){ absent = []; } };
+  const abSave = () => LS.set(abKey(), JSON.stringify(absent));
+  function allNames(){ if (useNum || !names.length){ return Array.from({length: numN}, (_, i) => (i + 1) + ' 號'); } return names; }
+  function pool(){ return allNames().filter(n => absent.indexOf(n) < 0); }
   function paint(){
-    const P = pool(), left = P.filter(n => picked.indexOf(n) < 0);
+    abLoad(); const P = pool(), A = allNames(), left = P.filter(n => picked.indexOf(n) < 0);
     pan.innerHTML = '<div class="sp-head"><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏳ 沙漏計時</button></div><button class="sp-x" type="button" data-x aria-label="關閉">×</button></div>'
       + (tab === 'pick'
         ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '按「抽一位」') + '</div>'
           + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset>全部重來</button></div>'
-          + '<div class="sp-small">' + (names.length && !useNum ? (E(pickedCls) + ' 班 ' + names.length + ' 位，抽過的不會再抽到（剩 ' + left.length + ' 位）') : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : '（先在「上課班級」選班，就能抽名字）'))) + '</div>'
+          + '<div class="sp-small">' + (names.length && !useNum ? (E(pickedCls) + ' 班 ' + P.length + ' 位' + (absent.length ? '（' + absent.length + ' 位沒來）' : '') + '，抽過的不會再抽到（剩 ' + left.length + ' 位）') : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : '（先在「上課班級」選班，就能抽名字）'))) + '</div>'
           + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 改用號碼</label></div>' : '')
-          + '<div class="sp-left">' + P.map(n => '<span class="' + (picked.indexOf(n) >= 0 ? 'done' : '') + '">' + E(n) + '</span>').join('') + '</div>'
+          + '<div class="sp-left">' + A.map(n => '<button type="button" data-ab="' + E(n) + '" class="' + (absent.indexOf(n) >= 0 ? 'ab' : picked.indexOf(n) >= 0 ? 'done' : '') + '" title="點一下標成今天沒來／回來了">' + E(n) + '</button>').join('') + '</div><div class="sp-small">點名字可以標成「今天沒來」，抽籤會跳過</div>'
         : '<div class="sp-tm">' + hgSvg(1, false) + '<div class="sp-pre">' + [[30,'30秒'],[60,'1分'],[120,'2分'],[180,'3分'],[300,'5分']].map(x => '<button type="button" data-sec="' + x[0] + '" aria-pressed="' + (tSec === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'
           + '<div class="sp-step"><button type="button" data-dn aria-label="少一點">−</button><b>' + fmt(tSec) + '</b><button type="button" data-up aria-label="多一點">＋</button></div>'
           + '<button type="button" class="sp-start" data-go>⏳ 開始倒數</button></div>');
     pan.querySelector('[data-x]').onclick = () => { pan.hidden = true; };
     pan.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; paint(); });
     const pk = pan.querySelector('[data-pick]'); if (pk) pk.onclick = roll;
+    pan.querySelectorAll('[data-ab]').forEach(x => x.onclick = () => { const n = x.dataset.ab, i = absent.indexOf(n); if (i >= 0) absent.splice(i, 1); else { absent.push(n); const j = picked.indexOf(n); if (j >= 0) picked.splice(j, 1); } abSave(); paint(); });
     const rs = pan.querySelector('[data-reset]'); if (rs) rs.onclick = () => { picked = []; paint(); };
     const n = pan.querySelector('#spN'); if (n) n.onchange = () => { numN = Math.max(2, Math.min(60, Number(n.value) || 10)); picked = []; paint(); };
     const u = pan.querySelector('#spUseNum'); if (u) u.onchange = () => { useNum = u.checked; picked = []; paint(); };
