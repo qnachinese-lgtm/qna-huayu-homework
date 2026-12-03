@@ -499,3 +499,59 @@ try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); rend
   }
   try { new MutationObserver(function(){ try { inject(); } catch(e){} }).observe(document.body, {childList:true, subtree:true}); } catch(e){}
 })();
+
+/* ══════ PSOVER_V1979 Quinn：「這裡，可以幫我讓我看到詳細學生學過什麼內容，錯了什麼，做了什麼」
+   練習學生的詳細頁，在個人資料下面加一塊「學習總覽」：
+   ① 學過的詞（每個詞答對幾次、答錯幾次、最後一次答錯時他寫了什麼）
+   ② 做過哪些練習（各種練習做了幾次、答對率）
+   ③ 時間軸：每一天、每一次練習，直接列出錯在哪裡（不用再一列一列點開） ══════ */
+(function psoInit(tries){
+  if (typeof psDetail !== 'function' || typeof PS === 'undefined'){ if ((tries || 0) < 120) setTimeout(function(){ psoInit((tries || 0) + 1); }, 500); return; }
+  var css = document.createElement('style');
+  css.textContent = '.pso{border:1px solid #DCE4EF;border-radius:16px;padding:16px 18px;background:#FBFCFE}'
+    + '.pso h3{margin:0 0 4px}.pso h4{margin:16px 0 8px;font-size:15px;color:#1E4C86}.pso .sum{color:#5E6B86;font-size:14px;margin-bottom:6px}'
+    + '.pso .wds{display:flex;flex-wrap:wrap;gap:6px}.pso .wd{border-radius:10px;padding:5px 10px;font-size:15px;background:#fff;border:1px solid #DCE4EF;line-height:1.35}'
+    + '.pso .wd b{font-size:17px;margin-right:4px}.pso .wd small{display:block;color:#5E6B86;font-size:12px}.pso .wd.ok{border-color:#9BCDB2;background:#F2FAF5}.pso .wd.bad{border-color:#E8A7B1;background:#FFF5F6}'
+    + '.pso .modes{display:flex;flex-wrap:wrap;gap:8px}.pso .modes span{background:#EEF4FB;border-radius:999px;padding:4px 12px;font-size:14px;color:#1E4C86}'
+    + '.pso .day{margin:10px 0 4px;font-weight:700;color:#1F2A44}.pso .ses{border-left:3px solid #D9E3F1;padding:4px 0 6px 12px;margin:4px 0 4px 4px}'
+    + '.pso .ses .hd{font-size:14px;color:#1F2A44}.pso .ses .hd b{color:#1E4C86}.pso .ses .mis{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}'
+    + '.pso .ses .mis span{font-size:13px;background:#FFF5F6;border:1px solid #F0C4CB;border-radius:8px;padding:2px 8px;color:#8E2A3B}.pso .ses .allok{font-size:13px;color:#2F8F6B}'
+    + '.pso .flt{display:flex;gap:6px;margin:4px 0 8px}.pso .flt button{border:1px solid #DCE4EF;background:#fff;border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer}.pso .flt button.on{background:#1E4C86;color:#fff;border-color:#1E4C86}';
+  document.head.appendChild(css);
+  var WD = ['日','一','二','三','四','五','六'];
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function hm(d){ return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+  var flt = 'all';
+  function build(id){
+    var box = document.getElementById('ps-body'); if (!box || !PS.ses || !PS.ses[id]) return;
+    var old = box.querySelector('.pso'); if (old) old.remove();
+    var ses = PS.ses[id] || [], W = {}, M = {};
+    ses.slice().reverse().forEach(function(s){
+      var mn = (PS_MODE && PS_MODE[s.mode]) || s.mode || '練習';
+      M[mn] = M[mn] || {n:0, ok:0, q:0}; M[mn].n++; M[mn].ok += +s.ok || 0; M[mn].q += +s.n || 0;
+      (s.items || []).forEach(function(it){ if (!it || !it.h) return; var w = W[it.h] = W[it.h] || {h:it.h, p:it.p, ok:0, bad:0, last:'', t:''};
+        if (it.ok) w.ok++; else { w.bad++; w.last = it.a == null ? '' : String(it.a); } w.t = s.at; });
+    });
+    var ws = Object.keys(W).map(function(k){ return W[k]; });
+    var good = ws.filter(function(w){ return !w.bad; }), weak = ws.filter(function(w){ return w.bad; }).sort(function(a, b){ return b.bad - a.bad; });
+    var wd = function(w){ return '<span class="wd ' + (w.bad ? 'bad' : 'ok') + '"><b>' + e(w.h) + '</b>' + e(w.p || '')
+      + '<small>' + (w.bad ? '錯 ' + w.bad + ' 次' + (w.ok ? '・對 ' + w.ok + ' 次' : '') + (w.last ? '・他答：' + e(w.last) : '') : '✓ 對 ' + w.ok + ' 次') + '</small></span>'; };
+    var list = flt === 'bad' ? weak : flt === 'ok' ? good : weak.concat(good);
+    var days = {}, order = [];
+    ses.forEach(function(s){ var d = new Date(s.at); if (isNaN(d)) return; var k = (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; if (!days[k]){ days[k] = []; order.push(k); } days[k].push(s); });
+    var html = '<div class="ps-sec pso"><h3>📋 學習總覽</h3>'
+      + '<div class="sum">一共練習 ' + ses.length + ' 次、做了 ' + ses.reduce(function(a, s){ return a + (+s.n || 0); }, 0) + ' 題；練過 ' + ws.length + ' 個詞，其中 <b style="color:#2F8F6B">' + good.length + ' 個都答對</b>、<b style="color:#B3364B">' + weak.length + ' 個答錯過</b>。</div>'
+      + (Object.keys(M).length ? '<h4>做過哪些練習</h4><div class="modes">' + Object.keys(M).map(function(k){ var m = M[k]; return '<span>' + e(k) + '・' + m.n + ' 次・答對 ' + (m.q ? Math.round(m.ok / m.q * 100) : 0) + '%</span>'; }).join('') + '</div>' : '')
+      + '<h4>學過的詞</h4>' + (ws.length ? '<div class="flt"><button type="button" data-pso="all" class="' + (flt === 'all' ? 'on' : '') + '">全部 ' + ws.length + '</button><button type="button" data-pso="bad" class="' + (flt === 'bad' ? 'on' : '') + '">答錯過 ' + weak.length + '</button><button type="button" data-pso="ok" class="' + (flt === 'ok' ? 'on' : '') + '">都答對 ' + good.length + '</button></div><div class="wds">' + list.map(wd).join('') + '</div>' : '<div class="hint">還沒有練習紀錄。</div>')
+      + '<h4>做了什麼（時間軸）</h4>' + (order.length ? order.map(function(k){ return '<div class="day">' + k + '</div>' + days[k].map(function(s){ var d = new Date(s.at), mis = (s.items || []).filter(function(it){ return it && !it.ok; });
+          return '<div class="ses"><div class="hd">' + hm(d) + '　<b>' + e((PS_MODE && PS_MODE[s.mode]) || s.mode || '') + '</b>' + (s.lv_name ? '・' + e(s.lv_name) : '') + '　' + (+s.ok || 0) + '/' + (+s.n || 0) + ' 題答對' + (s.dur ? '・花 ' + (s.dur >= 60 ? Math.floor(s.dur / 60) + ' 分 ' : '') + (s.dur % 60) + ' 秒' : '') + '</div>'
+            + (mis.length ? '<div class="mis">' + mis.map(function(it){ return '<span>' + e(it.h) + ' ' + e(it.p || '') + (it.a ? ' → 他答 ' + e(it.a) : '') + '</span>'; }).join('') + '</div>' : (s.n ? '<div class="allok">✓ 全部答對</div>' : '')) + '</div>'; }).join(''); }).join('') : '<div class="hint">還沒有練習紀錄。</div>')
+      + '<div class="hint" style="margin-top:10px">註：這裡記的是有作答的練習（選讀音、聲調、打讀音、看圖選詞、翻牌、免費課程）。只是瀏覽生詞卡、看課文，目前沒有記錄。</div></div>';
+    var secs = box.querySelectorAll('.ps-sec'); var first = secs[0];
+    var div = document.createElement('div'); div.innerHTML = html; var node = div.firstChild;
+    if (first && first.nextSibling) box.insertBefore(node, first.nextSibling); else box.appendChild(node);
+    node.addEventListener('click', function(ev){ var b = ev.target.closest('[data-pso]'); if (!b) return; flt = b.getAttribute('data-pso'); build(id); });
+  }
+  var _pd = psDetail;
+  psDetail = async function(id){ var r = await _pd.apply(this, arguments); try { build(id); } catch(e){ console.warn('PSOVER', e); } return r; };
+})(0);
