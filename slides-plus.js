@@ -332,49 +332,89 @@
     };
   }
 
-  /* ══ TYPEBOX_V1965 Quinn：「能不能在PPT上有打字功能，有時候懶得手寫，我可以打字給學生看」
-     右上角按「Aa」→ 投影片上出現一個打字框，大字；上面一條可以拖、－＋調字、× 關掉；換頁就收掉 ══ */
+  /* ══ TEXTTOOL_V1971 Quinn：「打字的那個不是這樣，而是類似在 GoodNotes 你要新增文字進去的那種」
+     按「Aa」進入打字模式（再按一次或 Esc 離開）→ 在投影片上點哪裡，游標就出現在哪裡，直接打字；
+     字是透明底、沒有框，點到字才會出現虛線框和小工具列（拖、字大小、顏色、常用句、刪除）。
+     每一頁的字會記住，換頁收起來、回來還在；空的框自動刪掉。 ══ */
   const tbCss = document.createElement('style');
-  tbCss.textContent = '.sp-tb{position:fixed;z-index:70;background:#fff;border:2px solid #1E4C86;border-radius:14px;box-shadow:0 10px 30px rgba(20,50,100,.18);display:flex;flex-direction:column;min-width:240px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}'
-    + '.sp-tb .h{display:flex;align-items:center;gap:4px;padding:4px 6px;background:#EEF4FB;border-radius:12px 12px 0 0;cursor:move;touch-action:none;user-select:none}'
-    + '.sp-tb .h i{flex:1;font-style:normal;color:#8A96AD;font-size:14px;padding-left:4px}'
-    + '.sp-tb .h button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:18px;font-weight:700}'
-    + '.sp-tb .h button:hover{background:#fff}'
-    + '.sp-tb textarea{border:0;outline:0;resize:both;padding:10px 16px;color:#163a68;font:inherit;font-weight:500;line-height:1.45;background:transparent;min-width:220px;min-height:1.6em;width:520px;height:1.6em;overflow:hidden}';
-  tbCss.textContent += '.sp-tbm{position:absolute;left:0;top:44px;z-index:2;background:#fff;border:2px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:280px;max-width:520px;padding:6px}'
+  tbCss.textContent = '.sp-txl{position:fixed;inset:0;z-index:66;cursor:text;background:transparent}'
+    + '.sp-tx{position:fixed;z-index:67;padding:2px 4px;border:2px dashed transparent;border-radius:6px}'
+    + '.sp-tx.on{border-color:#8FB8E8}'
+    + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
+    + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Noto Sans","LXGW WenKai TC",sans-serif}'
+    + '.sp-txbar button{all:unset;cursor:pointer;min-width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:17px;font-weight:700;padding:0 4px}'
+    + '.sp-txbar button:hover{background:#EEF4FB}.sp-txbar .grip{cursor:move;color:#8A96AD;touch-action:none}'
+    + '.sp-txbar .dot{width:18px;height:18px;min-width:18px;border-radius:50%;padding:0;margin:0 3px;box-shadow:0 0 0 2px #fff,0 0 0 3px #D9E3F1}.sp-txbar .dot.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E4C86}'
+    + '.sp-txbar .sep{width:1px;height:20px;background:#D9E3F1;margin:0 3px}'
+    + '#spTxt.on{background:#1E4C86!important;color:#fff!important;border-radius:10px}'
+    + '.sp-tbm{position:fixed;z-index:69;background:#fff;border:1px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:260px;max-width:520px;padding:6px;font-family:"Noto Sans","LXGW WenKai TC",sans-serif}'
     + '.sp-tbm div{display:flex;gap:4px}.sp-tbm button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:#163a68;font-size:17px}.sp-tbm [data-use]{flex:1}.sp-tbm button:hover{background:#EEF4FB}.sp-tbm [data-del]{color:#9AA6BC}.sp-tbm p{margin:8px;color:#5E6B86;font-size:15px}';
   document.head.appendChild(tbCss);
-  let tbN = 0;
+  const TXC = ['#1E4C86', '#C23B3B', '#1F2A44', '#2F8F6B'];
   const tbList = () => { try { return JSON.parse(LS.get('slides-tb-saved') || '[]') || []; } catch(e){ return []; } };
   const tbSet = a => LS.set('slides-tb-saved', JSON.stringify(a));
-  function tbGrow(t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
-  function addBox(){
-    try { tbStep = step; } catch(e){}
-    const b = document.createElement('div'); b.className = 'sp-tb'; let fz = 44;
-    const o = 24 * (tbN++ % 6); b.style.left = (window.innerWidth / 2 - 270 + o) + 'px'; b.style.top = (window.innerHeight / 2 - 60 + o) + 'px';
-    b.innerHTML = '<div class="h"><i>⠿</i><button type="button" data-sv title="存成常用句" aria-label="存成常用句">☆</button><button type="button" data-ls title="常用句" aria-label="常用句">▾</button><button type="button" data-d title="字小一點" aria-label="字小一點">－</button><button type="button" data-u title="字大一點" aria-label="字大一點">＋</button><button type="button" data-x title="關掉" aria-label="關掉">×</button></div><textarea rows="1" placeholder="打字…" aria-label="打字給學生看"></textarea>';
-    document.body.appendChild(b);
-    const t = b.querySelector('textarea'); t.style.fontSize = fz + 'px'; t.oninput = () => tbGrow(t); t.focus();
-    b.querySelector('[data-d]').onclick = () => { fz = Math.max(20, fz - 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
-    b.querySelector('[data-u]').onclick = () => { fz = Math.min(120, fz + 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
-    b.querySelector('[data-x]').onclick = () => b.remove();
-    /* TBSAVE_V1967 常用句：☆ 存起來，▾ 點一下就放進框裡 */
-    b.querySelector('[data-sv]').onclick = () => { const v = t.value.trim(); if (!v) return toast('先打字再存'); const a = tbList().filter(x => x !== v); a.unshift(v); tbSet(a.slice(0, 30)); toast('存好了'); };
-    b.querySelector('[data-ls]').onclick = e => { const old = b.querySelector('.sp-tbm'); if (old){ old.remove(); return; } const a = tbList(); const m = document.createElement('div'); m.className = 'sp-tbm';
-      m.innerHTML = a.length ? a.map((x, i) => '<div><button type="button" data-use="' + i + '">' + E(x) + '</button><button type="button" data-del="' + i + '" aria-label="刪除">×</button></div>').join('') : '<p>還沒有常用句。打好字按 ☆ 就會存在這裡。</p>';
-      b.appendChild(m);
-      m.onclick = ev => { const u = ev.target.closest('[data-use]'), d = ev.target.closest('[data-del]');
-        if (u){ t.value = a[+u.dataset.use]; tbGrow(t); m.remove(); t.focus(); }
-        if (d){ const n = tbList(); n.splice(+d.dataset.del, 1); tbSet(n); m.remove(); b.querySelector('[data-ls]').click(); } }; };
-    const h = b.querySelector('.h');
-    h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); const r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-      const mv = ev => { b.style.left = Math.max(0, Math.min(window.innerWidth - 80, ev.clientX - dx)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - dy)) + 'px'; };
-      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
-      addEventListener('pointermove', mv); addEventListener('pointerup', up); });
-  }
-  let tbStep = null;
+  let txOn = false, txLayer = null, txBar = null, txCur = null, txMenu = null;
+  const TXS = {};
+  const pageKey = () => { try { return [step, typeof wi !== 'undefined' ? wi : '', typeof li !== 'undefined' ? li : '', typeof gi !== 'undefined' ? gi : '', typeof gp !== 'undefined' ? gp : '', typeof ri !== 'undefined' ? ri : '', typeof qi !== 'undefined' ? qi : ''].join('|'); } catch(e){ return ''; } };
+  let txKey = null;
+  const meas = document.createElement('span'); meas.style.cssText = 'position:fixed;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;font-family:"Noto Sans","LXGW WenKai TC",sans-serif;font-weight:500;line-height:1.35';
+  document.body.appendChild(meas);
+  function txFit(t){ const fz = parseFloat(t.style.fontSize) || 40; meas.style.fontSize = fz + 'px'; const lines = (t.value || ' ').split('\n');
+    let w = 0; lines.forEach(l => { meas.textContent = l || ' '; w = Math.max(w, meas.getBoundingClientRect().width); });
+    t.style.width = Math.ceil(w + fz * 0.6) + 'px'; t.style.height = Math.ceil(lines.length * fz * 1.35 + 4) + 'px'; }
+  function txBarFor(box){ txCur = box; document.querySelectorAll('.sp-tx.on').forEach(x => { if (x !== box) x.classList.remove('on'); }); box.classList.add('on');
+    if (!txBar){ txBar = document.createElement('div'); txBar.className = 'sp-txbar'; document.body.appendChild(txBar);
+      txBar.addEventListener('mousedown', e => { if (!e.target.closest('.grip')) e.preventDefault(); });
+      txBar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !txCur) return; const t = txCur.querySelector('textarea'); let fz = parseFloat(t.style.fontSize) || 40;
+        if (b.dataset.a === 'dn'){ fz = Math.max(18, fz - 6); t.style.fontSize = fz + 'px'; txFit(t); }
+        if (b.dataset.a === 'up'){ fz = Math.min(140, fz + 6); t.style.fontSize = fz + 'px'; txFit(t); }
+        if (b.dataset.c){ t.style.color = b.dataset.c; txBarPaint(); }
+        if (b.dataset.a === 'del'){ const x = txCur; txHide(); x.remove(); return; }
+        if (b.dataset.a === 'sv'){ const v = t.value.trim(); if (!v) return toast('先打字再存'); const a = tbList().filter(x => x !== v); a.unshift(v); tbSet(a.slice(0, 30)); toast('存成常用句了'); }
+        if (b.dataset.a === 'ls') txList(t);
+        txPlace(); t.focus(); });
+      txBar.addEventListener('pointerdown', e => { if (!e.target.closest('.grip') || !txCur) return; e.preventDefault(); const box = txCur, r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        const mv = ev => { box.style.left = Math.max(0, Math.min(innerWidth - 40, ev.clientX - dx)) + 'px'; box.style.top = Math.max(0, Math.min(innerHeight - 30, ev.clientY - dy)) + 'px'; txPlace(); };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); box.querySelector('textarea').focus(); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
+    txBarPaint(); txBar.hidden = false; txPlace(); }
+  function txBarPaint(){ if (!txBar || !txCur) return; const col = txCur.querySelector('textarea').style.color || TXC[0];
+    txBar.innerHTML = '<button type="button" class="grip" title="按住拖曳" aria-label="拖曳">⠿</button><span class="sep"></span><button type="button" data-a="dn" title="字小一點" aria-label="字小一點">A−</button><button type="button" data-a="up" title="字大一點" aria-label="字大一點">A＋</button><span class="sep"></span>'
+      + TXC.map(c => '<button type="button" class="dot' + (c.toLowerCase() === rgbHex(col) ? ' sel' : '') + '" data-c="' + c + '" style="background:' + c + '" aria-label="顏色"></button>').join('')
+      + '<span class="sep"></span><button type="button" data-a="sv" title="存成常用句" aria-label="存成常用句">☆</button><button type="button" data-a="ls" title="常用句" aria-label="常用句">▾</button><button type="button" data-a="del" title="刪除" aria-label="刪除">🗑</button>'; }
+  function rgbHex(c){ const m = String(c).match(/rgb\((\d+),\s*(\d+),\s*(\d+)/); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toLowerCase() : String(c).toLowerCase(); }
+  function txPlace(){ if (!txBar || !txCur || txBar.hidden) return; const r = txCur.getBoundingClientRect(), h = txBar.offsetHeight || 38;
+    txBar.style.left = Math.max(6, Math.min(innerWidth - txBar.offsetWidth - 6, r.left)) + 'px'; txBar.style.top = (r.top - h - 8 > 4 ? r.top - h - 8 : r.bottom + 8) + 'px'; }
+  function txHide(){ if (txBar) txBar.hidden = true; if (txMenu){ txMenu.remove(); txMenu = null; } document.querySelectorAll('.sp-tx.on').forEach(x => x.classList.remove('on')); txCur = null; }
+  function txList(t){ if (txMenu){ txMenu.remove(); txMenu = null; return; } const a = tbList(); const m = txMenu = document.createElement('div'); m.className = 'sp-tbm';
+    m.innerHTML = a.length ? a.map((x, i) => '<div><button type="button" data-use="' + i + '">' + E(x) + '</button><button type="button" data-del="' + i + '" aria-label="刪除">×</button></div>').join('') : '<p>還沒有常用句。打好字按 ☆ 就會存在這裡。</p>';
+    document.body.appendChild(m); const r = txBar.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px';
+    m.addEventListener('mousedown', e => e.preventDefault());
+    m.onclick = ev => { const u = ev.target.closest('[data-use]'), d = ev.target.closest('[data-del]');
+      if (u){ t.value = a[+u.dataset.use]; txFit(t); m.remove(); txMenu = null; t.focus(); txPlace(); }
+      if (d){ const n = tbList(); n.splice(+d.dataset.del, 1); tbSet(n); m.remove(); txMenu = null; txList(t); } }; }
+  function txMake(x, y, d){ d = d || {}; const box = document.createElement('div'); box.className = 'sp-tx'; box.style.left = x + 'px'; box.style.top = y + 'px';
+    const t = document.createElement('textarea'); t.rows = 1; t.spellcheck = false; t.setAttribute('aria-label', '打字給學生看'); t.style.fontSize = (d.fz || 40) + 'px'; t.style.color = d.c || TXC[0]; t.value = d.t || '';
+    box.appendChild(t); document.body.appendChild(box); txFit(t);
+    t.addEventListener('input', () => { txFit(t); txPlace(); });
+    t.addEventListener('focus', () => txBarFor(box));
+    t.addEventListener('blur', () => setTimeout(() => { if (document.activeElement === t) return; if (!t.value.trim()){ if (txCur === box) txHide(); box.remove(); return; } if (txCur === box && !(txBar && txBar.contains(document.activeElement))) txHide(); }, 150));
+    t.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); t.blur(); } e.stopPropagation(); });
+    return t; }
+  function addBox(){ txOn = !txOn; const b = Q('#spTxt'); if (b) b.classList.toggle('on', txOn);
+    if (txOn){ try { txKey = pageKey(); } catch(e){} if (!txLayer){ txLayer = document.createElement('div'); txLayer.className = 'sp-txl'; document.body.appendChild(txLayer);
+        txLayer.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (txCur){ const c = txCur.querySelector('textarea'); c.blur(); return; } const fz = 40; const t = txMake(e.clientX - 6, e.clientY - fz * 0.7); setTimeout(() => t.focus(), 0); }); }
+      txLayer.hidden = false; txLayerFit(); toast('打字模式：點投影片上任何地方就能打字，按 Esc 或再按 Aa 結束'); }
+    else { if (txLayer) txLayer.hidden = true; const a = document.activeElement; if (a && a.closest && a.closest('.sp-tx')) a.blur(); txHide(); } }
+  function txLayerFit(){ if (!txLayer) return; const st = Q('#stage'); const r = st ? st.getBoundingClientRect() : {left: 0, top: 0, width: innerWidth, height: innerHeight}; Object.assign(txLayer.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto'}); }
+  addEventListener('resize', txLayerFit);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && txOn && !(e.target.closest && e.target.closest('.sp-tx'))) addBox(); });
+  /* 點到已經打好的字（不在打字模式時）也能直接改 */
+  const txSave = k => { TXS[k] = [...document.querySelectorAll('.sp-tx')].map(b => { const t = b.querySelector('textarea'); return {x: parseFloat(b.style.left), y: parseFloat(b.style.top), t: t.value, fz: parseFloat(t.style.fontSize), c: t.style.color}; }).filter(d => d.t.trim()); };
   const _r2 = render;
-  render = function(){ try { if (typeof step !== 'undefined' && tbStep !== null && step !== tbStep) document.querySelectorAll('.sp-tb').forEach(x => x.remove()); tbStep = typeof step !== 'undefined' ? step : null; } catch(e){} return _r2.apply(this, arguments); };
+  render = function(){ const out = _r2.apply(this, arguments); try { const k = pageKey(); if (txKey === null) txKey = k;
+      if (k !== txKey){ txSave(txKey); txHide(); document.querySelectorAll('.sp-tx').forEach(x => x.remove()); (TXS[k] || []).forEach(d => txMake(d.x, d.y, d)); txKey = k; } } catch(e){} return out; };
+  addEventListener('resize', txPlace);
 
   /* ══ V1967 Quinn 選了 1–8：例句一句一句出現、快捷鍵、聽寫錯最多、抽到看答案、上課紀錄、手機遙控、生詞跟讀、常用句 ══ */
   const v7 = document.createElement('style');
@@ -514,7 +554,7 @@
     if (tools && !Q('#spBtn')){ const b = document.createElement('button'); b.id = 'spBtn'; b.type = 'button'; b.className = 'small ic'; b.title = '抽籤點名・計時器'; b.setAttribute('aria-label', '抽籤點名・計時器'); b.textContent = '🎲';
       b.onclick = async () => { if (!pan.hidden){ pan.hidden = true; return; } await loadNames(); paint(); pan.hidden = false; };
       tools.insertBefore(b, fs || null); }
-    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
+    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字（T）'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
       r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button>';
