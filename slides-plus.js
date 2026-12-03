@@ -557,6 +557,13 @@
     let el = c.nextElementSibling; if (!el || !el.classList.contains('sp-lnames')){ el = document.createElement('div'); el.className = 'sp-lnames'; c.after(el); }
     const h = names.map(n => '<span>' + E(n) + '</span>').join(''); if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } } catch(e){} }, 1200);
 
+  /* CJKNFC_V1976 Quinn：「都」「著」這些字看起來比較細、字體怪——課文是從 PDF 匯入的，有些字是「相容字」（例如 U+FA26 都、U+FA5F 著），
+     霞鶩文楷沒有這些碼，只好借用電腦的標楷體。畫面上一出現就換成一般的字（NFC 正規化，字一樣、碼不同）。 */
+  const CJKC = /[豈-﫿⼀-⿟]/;
+  function nfcNode(n){ if (n.nodeType === 3){ const v = n.nodeValue; if (v && CJKC.test(v)){ const w = v.normalize('NFKC') === v.normalize('NFC') ? v.normalize('NFC') : v.replace(/[豈-﫿⼀-⿟]/g, c => c.normalize('NFKC')); if (w !== v) n.nodeValue = w; } return; }
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName)) return; const it = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; const arr = []; while ((t = it.nextNode())) if (CJKC.test(t.nodeValue)) arr.push(t); arr.forEach(nfcNode); }
+  try { nfcNode(document.body); new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'characterData') nfcNode(m.target); else m.addedNodes.forEach(nfcNode); }); }).observe(document.body, {childList: true, subtree: true, characterData: true}); } catch(e){}
+
   /* 每次換頁都要做的事 */
   const _r3 = render;
   render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} return out; };
