@@ -393,10 +393,17 @@
     m.onclick = ev => { const u = ev.target.closest('[data-use]'), d = ev.target.closest('[data-del]');
       if (u){ t.value = a[+u.dataset.use]; txFit(t); m.remove(); txMenu = null; t.focus(); txPlace(); }
       if (d){ const n = tbList(); n.splice(+d.dataset.del, 1); tbSet(n); m.remove(); txMenu = null; txList(t); } }; }
+  /* PYNUM_V1973 Quinn：打「cheng2 gong1」自動變成「chéng gōng」（數字 5 或 0 是輕聲，只拿掉數字；v 會變成 ü） */
+  const PYM = {a:'āáǎà', e:'ēéěè', i:'īíǐì', o:'ōóǒò', u:'ūúǔù', 'ü':'ǖǘǚǜ', A:'ĀÁǍÀ', E:'ĒÉĚÈ', I:'ĪÍǏÌ', O:'ŌÓǑÒ', U:'ŪÚǓÙ', 'Ü':'ǕǗǙǛ'};
+  function pySyl(w, n){ w = w.replace(/v/g, 'ü').replace(/V/g, 'Ü').replace(/u:/g, 'ü'); if (n === 5 || n === 0) return w;
+    const low = w.toLowerCase(); let i = low.search(/[ae]/); if (i < 0) i = low.indexOf('ou'); if (i < 0){ for (let k = low.length - 1; k >= 0; k--) if ('aeiouü'.includes(low[k])){ i = k; break; } }
+    if (i < 0) return null; const c = w[i]; return w.slice(0, i) + PYM[c][n - 1] + w.slice(i + 1); }
+  const pyStr = s => s.replace(/(?<=^|[^A-Za-zÀ-ɏ]|[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ](?:ng|n|r)?)((?:[zcs]h|[bpmfdtnlgkhjqxrzcsyw])?[aeiouvü]{1,3}(?:ng|n|r)?)([0-5])(?![0-9])/gi, (m, w, d) => { const r = pySyl(w, +d); return r == null ? m : r; });
+  function pyFix(t){ const v = t.value, c = t.selectionStart, a = pyStr(v.slice(0, c)), b = pyStr(v.slice(c)); if (a + b === v) return; t.value = a + b; t.selectionStart = t.selectionEnd = a.length; }
   function txMake(x, y, d){ d = d || {}; const box = document.createElement('div'); box.className = 'sp-tx'; box.style.left = x + 'px'; box.style.top = y + 'px';
     const t = document.createElement('textarea'); t.rows = 1; t.spellcheck = false; t.setAttribute('aria-label', '打字給學生看'); t.style.fontSize = (d.fz || 40) + 'px'; t.style.color = d.c || TXC[0]; t.value = d.t || '';
     box.appendChild(t); document.body.appendChild(box); txFit(t);
-    t.addEventListener('input', () => { txFit(t); txPlace(); });
+    t.addEventListener('input', () => { pyFix(t); txFit(t); txPlace(); });
     /* TXDRAG_V1972 Quinn：「如果打出來，希望移動那個區塊的文字」——直接按住字拖就能移動；只點一下不拖＝進去改字 */
     box.addEventListener('pointerdown', e => { if (e.button > 0) return; if (document.activeElement === t && e.target === t) return;
       e.preventDefault(); e.stopPropagation(); const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY; let moved = false;
