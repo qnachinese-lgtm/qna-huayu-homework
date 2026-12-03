@@ -324,12 +324,45 @@
     };
   }
 
+  /* ══ TYPEBOX_V1965 Quinn：「能不能在PPT上有打字功能，有時候懶得手寫，我可以打字給學生看」
+     右上角按「Aa」→ 投影片上出現一個打字框，大字；上面一條可以拖、－＋調字、× 關掉；換頁就收掉 ══ */
+  const tbCss = document.createElement('style');
+  tbCss.textContent = '.sp-tb{position:fixed;z-index:70;background:#fff;border:2px solid #1E4C86;border-radius:14px;box-shadow:0 10px 30px rgba(20,50,100,.18);display:flex;flex-direction:column;min-width:240px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}'
+    + '.sp-tb .h{display:flex;align-items:center;gap:4px;padding:4px 6px;background:#EEF4FB;border-radius:12px 12px 0 0;cursor:move;touch-action:none;user-select:none}'
+    + '.sp-tb .h i{flex:1;font-style:normal;color:#8A96AD;font-size:14px;padding-left:4px}'
+    + '.sp-tb .h button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:18px;font-weight:700}'
+    + '.sp-tb .h button:hover{background:#fff}'
+    + '.sp-tb textarea{border:0;outline:0;resize:both;padding:10px 16px;color:#163a68;font:inherit;font-weight:500;line-height:1.45;background:transparent;min-width:220px;min-height:1.6em;width:520px;height:1.6em;overflow:hidden}';
+  document.head.appendChild(tbCss);
+  let tbN = 0;
+  function tbGrow(t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+  function addBox(){
+    try { tbStep = step; } catch(e){}
+    const b = document.createElement('div'); b.className = 'sp-tb'; let fz = 44;
+    const o = 24 * (tbN++ % 6); b.style.left = (window.innerWidth / 2 - 270 + o) + 'px'; b.style.top = (window.innerHeight / 2 - 60 + o) + 'px';
+    b.innerHTML = '<div class="h"><i>⠿</i><button type="button" data-d title="字小一點" aria-label="字小一點">－</button><button type="button" data-u title="字大一點" aria-label="字大一點">＋</button><button type="button" data-x title="關掉" aria-label="關掉">×</button></div><textarea rows="1" placeholder="打字…" aria-label="打字給學生看"></textarea>';
+    document.body.appendChild(b);
+    const t = b.querySelector('textarea'); t.style.fontSize = fz + 'px'; t.oninput = () => tbGrow(t); t.focus();
+    b.querySelector('[data-d]').onclick = () => { fz = Math.max(20, fz - 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
+    b.querySelector('[data-u]').onclick = () => { fz = Math.min(120, fz + 6); t.style.fontSize = fz + 'px'; tbGrow(t); };
+    b.querySelector('[data-x]').onclick = () => b.remove();
+    const h = b.querySelector('.h');
+    h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); const r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const mv = ev => { b.style.left = Math.max(0, Math.min(window.innerWidth - 80, ev.clientX - dx)) + 'px'; b.style.top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - dy)) + 'px'; };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+  }
+  let tbStep = null;
+  const _r2 = render;
+  render = function(){ try { if (typeof step !== 'undefined' && tbStep !== null && step !== tbStep) document.querySelectorAll('.sp-tb').forEach(x => x.remove()); tbStep = typeof step !== 'undefined' ? step : null; } catch(e){} return _r2.apply(this, arguments); };
+
   /* ══ 按鈕 ══ */
   function mount(){
     const tools = Q('.tools'), fs = Q('#fs');
     if (tools && !Q('#spBtn')){ const b = document.createElement('button'); b.id = 'spBtn'; b.type = 'button'; b.className = 'small ic'; b.title = '抽籤點名・計時器'; b.setAttribute('aria-label', '抽籤點名・計時器'); b.textContent = '🎲';
       b.onclick = async () => { if (!pan.hidden){ pan.hidden = true; return; } await loadNames(); paint(); pan.hidden = false; };
       tools.insertBefore(b, fs || null); }
+    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans TC\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
       r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button>';
