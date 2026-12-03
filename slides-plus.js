@@ -27,7 +27,7 @@
   css.textContent = `
 #spToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F2A44;color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;z-index:9999;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #spToast[hidden]{display:none}
-#spToast button{all:unset;cursor:pointer;background:#FFD34E;color:#1E4C86;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
+#spToast button{all:unset;cursor:pointer;background:#fff;color:#1E4C86;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
 .spimg{width:150px;height:150px;object-fit:contain;border-radius:18px;background:#fff;margin-bottom:4px}
 .sp-hasimg .big{font-size:70px!important}
 #spBtn{font-size:18px}
@@ -39,7 +39,7 @@
 .sp-tabs button[aria-pressed=true]{background:#1E4C86;color:#fff}
 .sp-x{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:#5E6B86;flex:none}
 .sp-x:hover{background:#EEF4FB}
-.sp-name{font-size:40px;font-weight:800;color:#1E4C86;text-align:center;min-height:64px;display:grid;place-items:center;border-radius:16px;background:#FFF8DC;margin-bottom:10px;padding:6px}
+.sp-name{font-size:40px;font-weight:800;color:#1E4C86;text-align:center;min-height:64px;display:grid;place-items:center;border-radius:16px;background:#EEF4FB;margin-bottom:10px;padding:6px}
 .sp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .sp-row button,.sp-go{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700;font-size:15px}
 .sp-go{background:#1E4C86;color:#fff}
@@ -53,7 +53,7 @@
 .sp-tm .hg{width:72px;height:112px}
 .sp-pre{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
 .sp-pre button{all:unset;cursor:pointer;text-align:center;padding:9px 0;border-radius:12px;background:#F4F7FB;color:#1E4C86;font-weight:700;font-size:15px;border:2px solid transparent}
-.sp-pre button[aria-pressed=true]{background:#FFF4CC;border-color:#E8B923}
+.sp-pre button[aria-pressed=true]{background:#1E4C86;color:#fff;border-color:#1E4C86}
 .sp-step{display:flex;align-items:center;gap:10px}
 .sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
 .sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
@@ -193,11 +193,11 @@
     return '<svg class="hg" viewBox="0 0 100 160" aria-hidden="true"><defs>'
       + '<clipPath id="' + id + 'a"><path d="M18 14 H82 C82 44 56 58 52 78 H48 C44 58 18 44 18 14 Z"/></clipPath>'
       + '<clipPath id="' + id + 'b"><path d="M48 82 H52 C56 102 82 116 82 146 H18 C18 116 44 102 48 82 Z"/></clipPath></defs>'
-      + '<rect x="8" y="4" width="84" height="10" rx="5" fill="#8B5E34"/><rect x="8" y="146" width="84" height="10" rx="5" fill="#8B5E34"/>'
+      + '<rect x="8" y="4" width="84" height="10" rx="5" fill="#1E4C86"/><rect x="8" y="146" width="84" height="10" rx="5" fill="#1E4C86"/>'
       + '<path d="M18 14 H82 C82 44 56 58 52 80 C56 102 82 116 82 146 H18 C18 116 44 102 48 80 C44 58 18 44 18 14 Z" fill="#EAF3FF" stroke="#9CC0EA" stroke-width="3"/>'
-      + '<rect x="0" y="' + up.toFixed(1) + '" width="100" height="' + Math.max(0, 78 - up).toFixed(1) + '" fill="#F2C14E" clip-path="url(#' + id + 'a)"/>'
-      + '<rect x="0" y="' + dn.toFixed(1) + '" width="100" height="' + (146 - dn).toFixed(1) + '" fill="#F2C14E" clip-path="url(#' + id + 'b)"/>'
-      + (run && f > 0 ? '<line class="stream" x1="50" y1="78" x2="50" y2="' + dn.toFixed(1) + '" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/>' : '')
+      + '<rect x="0" y="' + up.toFixed(1) + '" width="100" height="' + Math.max(0, 78 - up).toFixed(1) + '" fill="#5B8FD6" clip-path="url(#' + id + 'a)"/>'
+      + '<rect x="0" y="' + dn.toFixed(1) + '" width="100" height="' + (146 - dn).toFixed(1) + '" fill="#5B8FD6" clip-path="url(#' + id + 'b)"/>'
+      + (run && f > 0 ? '<line class="stream" x1="50" y1="78" x2="50" y2="' + dn.toFixed(1) + '" stroke="#5B8FD6" stroke-width="3" stroke-linecap="round"/>' : '')
       + '<path d="M26 20 C28 36 36 46 44 56" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
   }
   const clock = document.createElement('div'); clock.id = 'spClock'; clock.hidden = true; document.body.appendChild(clock);
@@ -225,7 +225,7 @@
     const has2 = rows('words2').length;
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(L.name || '講義') + '</title><style>'
       + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
-      + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #FFD34E;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
+      + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #8FB8E8;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
       + 'td.h{font-size:14pt;font-weight:700;white-space:nowrap}td.ex{font-size:10pt}.py{color:#5E6B86;font-size:9.5pt}.dl p{margin:0 0 3mm;font-size:12pt;line-height:1.6}.dl .sc{color:#5E6B86;font-style:italic}tr{page-break-inside:avoid}'
       + '.bar{position:fixed;top:0;left:0;right:0;background:#1E4C86;color:#fff;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center}.bar button{font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}@media print{.bar{display:none}body{margin:0}}@media screen{body{padding:56px 24px 24px;max-width:900px;margin:0 auto}}'
       + '</style></head><body><div class="bar">要存成 PDF：按「列印」，目的地選「另存為 PDF」<button onclick="print()">🖨 列印／存 PDF</button></div>'
