@@ -382,7 +382,7 @@ try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); rend
       老師那邊的進度表也會出現他。 */
 (function(){
   if (!window.DB || DB.__grpNew) return; DB.__grpNew = true;
-  var KINDS = { hanzitask:1, gametask:1, writetask:1 };
+  var KINDS = { hanzitask:1, gametask:1, writetask:1, quiz:1 };/* QZGRP_V1964 隨堂小考也一樣：整班都勾＝發給團班 */
   function actives(){ return (S.students || []).filter(function(s){ return s && !s.deleted_at && !s.is_test && enrollOf(s) === 'active'; }); }
   function byGroup(){ var m = {}; actives().forEach(function(s){ stuGroups(s).forEach(function(g){ (m[g] = m[g] || []).push(s.id); }); }); return m; }
   var _ins = DB.insert;
@@ -475,4 +475,27 @@ try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); rend
       try { await _up.call(DB, 'students', s.id, { class_log: log }); s.class_log = log; } catch(e){}
     }
   }, 2000);
+})();
+
+/* ══════ QZGRP_V1964 隨堂小考「發佈給誰」加「👥 整班」按鈕 ══════
+   Quinn：「1 跟 2 都可以，我要兩種……教師後台要如何操作那些也要給我寫清楚」
+   後台「課堂活動 → 隨堂小考 → ＋建立隨堂小考」第 3 步本來只能一個一個勾學生。
+   這裡在名單上面加一排「👥 000 班」「👥 001 班」…按一下就勾那一班在學中的同學；
+   存檔時（上面 GRPNEW 那一段）會一併記成「發給這個團班」，之後新加入的同學也拿得到。 */
+(function(){
+  if (window.__qzGrp) return; window.__qzGrp = true;
+  function groupsMap(){ var m = {}; (S.students || []).forEach(function(s){ if (!s || s.deleted_at || s.is_test || enrollOf(s) !== 'active') return; stuGroups(s).forEach(function(g){ (m[g] = m[g] || []).push(s.id); }); }); return m; }
+  function inject(){
+    var box = document.querySelector('#qzs-3 .qzw-stus'); if (!box || box.getAttribute('data-grp')) return; box.setAttribute('data-grp', '1');
+    var m = groupsMap(), gs = Object.keys(m).sort(function(a, b){ return a.localeCompare(b, 'zh-Hant', {numeric:true}); }); if (!gs.length) return;
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 9px';
+    row.innerHTML = '<span class="hint">整班：</span>' + gs.map(function(g){ return '<button type="button" class="btn btn-sm" data-qzg="' + esc(g) + '">👥 ' + esc(g) + ' 班（' + m[g].length + '）</button>'; }).join('');
+    box.parentNode.insertBefore(row, box);
+    row.addEventListener('click', function(e){ var b = e.target.closest('[data-qzg]'); if (!b) return; var ids = m[b.getAttribute('data-qzg')] || [];
+      document.querySelectorAll('.quiz-stu').forEach(function(c){ c.checked = ids.indexOf(c.value) >= 0; });
+      var c0 = document.querySelector('.quiz-stu'); if (c0) c0.dispatchEvent(new Event('change', {bubbles:true}));
+      try { if (typeof qzStuCount === 'function') qzStuCount(); } catch(err){}
+      try { toast('已選「' + b.getAttribute('data-qzg') + '」班的 ' + ids.length + ' 位同學'); } catch(err){} });
+  }
+  try { new MutationObserver(function(){ try { inject(); } catch(e){} }).observe(document.body, {childList:true, subtree:true}); } catch(e){}
 })();
