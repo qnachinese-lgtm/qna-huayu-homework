@@ -31,7 +31,7 @@
 .spimg{width:150px;height:150px;object-fit:contain;border-radius:18px;background:#fff;margin-bottom:4px}
 .sp-hasimg .big{font-size:70px!important}
 #spBtn{font-size:18px}
-.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
+.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
 .sp-pan[hidden]{display:none}
 .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .sp-tabs{display:flex;gap:4px;flex:1;background:#EEF4FB;border-radius:14px;padding:4px}
@@ -60,10 +60,10 @@
 .sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
 .sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
 .sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
-#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
+#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
 #spClock[hidden]{display:none}
 #spClock .hg{width:110px;height:170px}
-#spClock .t{font:800 40px/1 "Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
+#spClock .t{font:800 40px/1 "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
 #spClock .bs{display:flex;gap:6px}
 #spClock .bs{gap:10px}
 #spClock .bs button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
@@ -81,7 +81,7 @@
 .hg .stream{stroke-dasharray:4 6;animation:spSand .5s linear infinite}
 @keyframes spSand{to{stroke-dashoffset:-10}}
 .sp-dlg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9500;display:grid;place-items:center;padding:16px}
-.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
+.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
 .sp-dlg h3{margin:0;color:#1E4C86}
 .sp-dlg label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:#4A5B75}
 .sp-dlg select,.sp-dlg input,.sp-dlg textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D9E3F1;border-radius:10px;font-weight:400}
@@ -94,8 +94,8 @@
   /* UIFONT_V1960 Quinn：「這裡字體也太醜了」——頁首、課名、頁面標題這些「介面字」改用黑體；投影片內容照舊用楷體 */
   /* KAIFONT_V1969 介面也改用霞鶩文楷（slides.html 已載入），不再下載 Noto Sans */
   const uf = document.createElement('style');
-  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
-    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
+  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
+    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
   document.head.appendChild(uf);
 
   /* ══ 3. 生詞卡加圖 ══ */
@@ -259,7 +259,7 @@
     const rd = L.read && (L.read.paras || []).length ? '<h2>' + E(L.read.title || '短文') + '</h2><div class="dl">' + L.read.paras.map(p => '<p>' + E(p[0]) + (p[1] ? '<br><span class="py">' + E(p[1]) + '</span>' : '') + '</p>').join('') + '</div>' : '';
     const has2 = rows('words2').length;
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(L.name || '講義') + '</title><style>'
-      + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
+      + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
       + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #8FB8E8;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
       + 'td.h{font-size:14pt;font-weight:700;white-space:nowrap}td.ex{font-size:10pt}.py{color:#5E6B86;font-size:9.5pt}.dl p{margin:0 0 3mm;font-size:12pt;line-height:1.6}.dl .sc{color:#5E6B86;font-style:italic}tr{page-break-inside:avoid}'
       + '.bar{position:fixed;top:0;left:0;right:0;background:#1E4C86;color:#fff;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center}.bar button{font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}@media print{.bar{display:none}body{margin:0}}@media screen{body{padding:56px 24px 24px;max-width:900px;margin:0 auto}}'
@@ -340,14 +340,14 @@
   tbCss.textContent = '.sp-txl{position:fixed;inset:0;z-index:66;cursor:text;background:transparent}'
     + '.sp-tx{position:fixed;z-index:67;padding:8px 10px;border:2px dashed transparent;border-radius:8px;cursor:move;touch-action:none}.sp-tx:not(.on) textarea{cursor:move}.sp-tx:hover{border-color:#D9E3F1}'
     + '.sp-tx.on{border-color:#8FB8E8}'
-    + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
-    + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Noto Sans","LXGW WenKai TC",sans-serif}'
+    + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Noto Sans","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
+    + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Noto Sans",sans-serif}'
     + '.sp-txbar button{all:unset;cursor:pointer;min-width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:17px;font-weight:700;padding:0 4px}'
     + '.sp-txbar button:hover{background:#EEF4FB}.sp-txbar .grip{cursor:move;color:#8A96AD;touch-action:none}'
     + '.sp-txbar .dot{width:18px;height:18px;min-width:18px;border-radius:50%;padding:0;margin:0 3px;box-shadow:0 0 0 2px #fff,0 0 0 3px #D9E3F1}.sp-txbar .dot.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E4C86}'
     + '.sp-txbar .sep{width:1px;height:20px;background:#D9E3F1;margin:0 3px}'
     + '#spTxt.on{background:#1E4C86!important;color:#fff!important;border-radius:10px}'
-    + '.sp-tbm{position:fixed;z-index:69;background:#fff;border:1px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:260px;max-width:520px;padding:6px;font-family:"Noto Sans","LXGW WenKai TC",sans-serif}'
+    + '.sp-tbm{position:fixed;z-index:69;background:#fff;border:1px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:260px;max-width:520px;padding:6px;font-family:"Noto Sans",sans-serif}'
     + '.sp-tbm div{display:flex;gap:4px}.sp-tbm button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:#163a68;font-size:17px}.sp-tbm [data-use]{flex:1}.sp-tbm button:hover{background:#EEF4FB}.sp-tbm [data-del]{color:#9AA6BC}.sp-tbm p{margin:8px;color:#5E6B86;font-size:15px}';
   document.head.appendChild(tbCss);
   const TXC = ['#1E4C86', '#C23B3B', '#1F2A44', '#2F8F6B'];
@@ -357,7 +357,7 @@
   const TXS = {};
   const pageKey = () => { try { return [step, typeof wi !== 'undefined' ? wi : '', typeof li !== 'undefined' ? li : '', typeof gi !== 'undefined' ? gi : '', typeof gp !== 'undefined' ? gp : '', typeof ri !== 'undefined' ? ri : '', typeof qi !== 'undefined' ? qi : ''].join('|'); } catch(e){ return ''; } };
   let txKey = null;
-  const meas = document.createElement('span'); meas.style.cssText = 'position:fixed;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;font-family:"Noto Sans","LXGW WenKai TC",sans-serif;font-weight:500;line-height:1.35';
+  const meas = document.createElement('span'); meas.style.cssText = 'position:fixed;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;font-family:"Noto Sans",sans-serif;font-weight:500;line-height:1.35';
   document.body.appendChild(meas);
   function txFit(t){ const fz = parseFloat(t.style.fontSize) || 40; meas.style.fontSize = fz + 'px'; const lines = (t.value || ' ').split('\n');
     let w = 0; lines.forEach(l => { meas.textContent = l || ' '; w = Math.max(w, meas.getBoundingClientRect().width); });
@@ -433,12 +433,12 @@
   const v7 = document.createElement('style');
   v7.textContent = '.sp-ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-2px 0 10px}.sp-ans span{background:#fff;border:2px solid #D9E3F1;border-radius:10px;padding:4px 10px;font-size:20px;color:#163a68}.sp-ans span i{font-style:normal;font-size:13px;color:#8A96AD;margin-right:6px}.sp-ans .ok{border-color:#1E4C86}.sp-ans .bad{border-color:#E39AA6;color:#B3364B}.sp-ans.none{color:#8A96AD;font-size:15px}'
     + '.sp-miss{margin:14px 0 4px}.sp-miss h3{margin:0 0 8px;font-size:17px;color:#1E4C86}.sp-miss div{display:flex;flex-wrap:wrap;gap:8px}.sp-miss span{border:2px solid #E39AA6;color:#B3364B;border-radius:10px;padding:4px 12px;font-size:20px;background:#fff}.sp-miss span b{font-size:14px;margin-left:8px;font-weight:600}.sp-miss p{margin:0;color:#5E6B86}'
-    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
+    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
     + '#spFr button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;background:#1E4C86;color:#fff}#spFr button.off{background:#EEF4FB;color:#8A96AD;cursor:default}'
-    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
+    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
     + '.sp-dlg2 h2{margin:0 0 12px;font-size:22px;color:#1E4C86}.sp-dlg2 .x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;font-size:22px;color:#5E6B86}.sp-dlg2 table{width:100%;border-collapse:collapse;font-size:15px}.sp-dlg2 td,.sp-dlg2 th{text-align:left;padding:8px 6px;border-bottom:1px solid #D9E3F1}.sp-dlg2 th{color:#5E6B86;font-weight:600}'
     + '.sp-dlg2 .qr{width:220px;margin:6px auto 10px}.sp-dlg2 .qr svg{width:100%;height:auto}.sp-dlg2 .btns{display:flex;gap:8px;justify-content:center;margin-top:12px}.sp-dlg2 .btns button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700}.sp-dlg2 .btns .pri{background:#1E4C86;color:#fff}.sp-dlg2 .muted{color:#5E6B86;font-size:14px;text-align:center}'
-    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
+    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
     + '#spRemote .pad{flex:1;display:grid;grid-template-rows:1fr 2fr;gap:14px}#spRemote button{all:unset;cursor:pointer;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:800;-webkit-tap-highlight-color:transparent;user-select:none}#spRemote .pv{background:#fff;border:3px solid #1E4C86}#spRemote .nx{background:#1E4C86;color:#fff}#spRemote button:active{transform:scale(.98);opacity:.85}';
   document.head.appendChild(v7);
   const todayS = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -449,13 +449,16 @@
   /* 1. 語法例句一句一句出現：按「例句」或 → 出下一句；← 收回最後一句 */
   const gexMem = {};
   const gexKey = (i) => { try { return step + ':' + gi + ':' + i; } catch(e){ return i; } };
+  /* GFIT2_V1981 Quinn：「儘量不要讓我捲動」——語法頁放不下時，字一點一點縮小（最小到 72%），盡量一頁看完 */
+  function gFit2(){ const st = Q('#stage'); if (!st || !/^grammar/.test(stepKey() || '')) return; let g = 1; st.style.setProperty('--gs', 1);
+    for (let i = 0; i < 14 && st.scrollHeight > st.clientHeight + 2 && g > 0.72; i++){ g = +(g - 0.02).toFixed(2); st.style.setProperty('--gs', g); } }
   function gexApply(){ document.querySelectorAll('#stage .gexs').forEach((sec, i) => { const n = gexMem[gexKey(i)] || 0, lis = sec.querySelectorAll('.gex li');
-    lis.forEach((li, j) => { li.hidden = j >= n; }); const b = sec.querySelector('[data-gexs]'); if (b){ b.classList.toggle('on', n > 0); b.textContent = n >= lis.length && lis.length ? '例句' : '例句 ▸'; } }); }
+    lis.forEach((li, j) => { li.hidden = j >= n; }); const b = sec.querySelector('[data-gexs]'); if (b){ b.classList.toggle('on', n > 0); b.textContent = n >= lis.length && lis.length ? '例句' : '例句 ▸'; } }); try { gFit2(); } catch(e){} }
   function gexStep(d){ const secs = [...document.querySelectorAll('#stage .gexs')]; if (!secs.length) return false;
-    if (d > 0){ for (let i = 0; i < secs.length; i++){ const n = secs[i].querySelectorAll('.gex li').length, k = gexKey(i); if ((gexMem[k] || 0) < n){ gexMem[k] = (gexMem[k] || 0) + 1; gexApply(); return true; } } return false; }
-    for (let i = secs.length - 1; i >= 0; i--){ const k = gexKey(i); if (gexMem[k] > 0){ gexMem[k]--; gexApply(); return true; } } return false; }
+    if (d > 0){ for (let i = 0; i < secs.length; i++){ const n = secs[i].querySelectorAll('.gex li').length, k = gexKey(i); if ((gexMem[k] || 0) < n){ gexMem[k] = n; gexApply(); return true; }/* EXALL_V1981 一次全部出現 */ } return false; }
+    for (let i = secs.length - 1; i >= 0; i--){ const k = gexKey(i); if (gexMem[k] > 0){ gexMem[k] = 0; gexApply(); return true; } } return false; }
   document.addEventListener('click', e => { const b = e.target.closest('#stage [data-gexs]'); if (!b) return; e.stopPropagation(); const secs = [...document.querySelectorAll('#stage .gexs')], i = secs.indexOf(b.closest('.gexs')), k = gexKey(i), n = secs[i].querySelectorAll('.gex li').length;
-    gexMem[k] = (gexMem[k] || 0) >= n ? 0 : (gexMem[k] || 0) + 1; gexApply(); }, true);
+    gexMem[k] = (gexMem[k] || 0) >= n ? 0 : n; gexApply(); }, true);
   const _adv = advance;
   advance = function(d){ try { if (/^grammar/.test(stepKey()) && gexStep(d)) return; } catch(e){} return _adv.apply(this, arguments); };
 
@@ -543,12 +546,15 @@
       if (sg){ await frPlay(sg); if (!FR.on) break; await sleep(Math.max(2200, (sg.e - sg.s) * 1800 + 900)); } else await sleep(900);
       if (!FR.on || stepKey() !== k0) break; const n = WG(LESSON).length; if (wi >= n - 1) break; wi++; render(); }
     frStop(); }
-  function frPaint(){ let b = Q('#spFr'); const k = stepKey(); const show = me() && /^words2?$/.test(k || '');
-    if (!show){ if (b) b.hidden = true; if (FR.on && !/^words2?$/.test(k || '')) frStop(); return; }
-    if (!b){ b = document.createElement('div'); b.id = 'spFr'; document.body.appendChild(b); }
-    b.hidden = false; let n = 0; try { n = WG(LESSON).length; } catch(e){}
-    b.innerHTML = '跟讀 ' + (wi + 1) + '/' + n + ' <button type="button">' + (FR.on ? '■ 停' : '▶ 開始') + '</button>';
-    b.querySelector('button').onclick = () => FR.on ? frStop() : frRun(); }
+  /* FRBAR_V1981 Quinn：「跟讀的按鈕擋路」——不再浮在左下角；這一課有生詞錄音才出現，放在下方控制列裡 */
+  function frPaint(){ const old = Q('#spFr'); if (old) old.remove(); const k = stepKey(); const show = me() && /^words2?$/.test(k || '');
+    if (!show){ if (FR.on) frStop(); return; }
+    const src = String((LESSON || {}).src || '').trim(); if (FR.src !== src || !FR.map){ frLoad().then(() => { if (FR.src === src) frPaint(); }); return; }
+    if (!Object.keys(FR.map).length) return;
+    const ct = Q('#ctrl'); if (!ct) return; let b = ct.querySelector('.sp-frb');
+    if (!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost sp-frb'; const gap = ct.querySelector('.gap'); gap ? ct.insertBefore(b, gap) : ct.appendChild(b); }
+    b.textContent = FR.on ? '■ 停止跟讀' : '🔁 跟讀'; b.title = '播這個詞的錄音，停一下讓學生跟著唸，再自動換下一個';
+    b.onclick = () => FR.on ? frStop() : frRun(); }
 
   /* LNAMES_V1970 Quinn：「怎麼看是哪三位？」——「已有 N 位學生送出答案」下面直接列名字 */
   const lnCss = document.createElement('style'); lnCss.textContent = '.sp-lnames{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sp-lnames span{background:#EEF4FB;color:#1E4C86;border-radius:999px;padding:3px 12px;font-size:15px}'; document.head.appendChild(lnCss);
