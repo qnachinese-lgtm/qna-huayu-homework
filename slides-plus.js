@@ -278,6 +278,8 @@
     const han = s => [...s].filter(c => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(c));
     const uniq = a => [...new Set(a)];
     const c0 = cls() && groups.indexOf(cls()) >= 0 ? cls() : (groups[0] || '');
+    /* QZSLIDE_V1964 Quinn：「1 跟 2 都可以，我要兩種」——這裡多一種「聽寫小考」，跟後台「課堂活動 → 隨堂小考」是同一種東西 */
+    const hasAud = (srcDoc.dialogues || []).some(d => Array.isArray(d && d.vocab_segments) && d.vocab_segments.length);
     const W = document.createElement('div'); W.className = 'sp-dlg'; document.body.appendChild(W);
     const close = () => W.remove();
     W.innerHTML = '<div><h3>📝 出課後作業</h3><div style="font-size:14px;color:#5E6B86">用「' + E(L.name || '') + '」的生詞出作業，發給整個團班（之後加入這班的同學也會拿到）。</div>'
@@ -286,6 +288,8 @@
       + '<label class="ck"><input type="checkbox" id="spGt" checked> 🃏 翻牌配對（字和拼音配對，玩完一輪就算完成）</label>'
       + '<label class="ck"><input type="checkbox" id="spWt"> ✍️ 寫字作業</label>'
       + '<div id="spWtBox" hidden style="display:flex;flex-direction:column;gap:8px;padding-left:26px"><label class="f">要寫的字（可以刪掉不要的）<textarea id="spChars" rows="3">' + E(uniq(han(w1.join(''))).join('')) + '</textarea></label><label class="f">每個字寫幾次<select id="spTimes">' + [1,2,3,4,5].map(n => '<option' + (n === 3 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>'
+      + '<label class="ck"><input type="checkbox" id="spQz"> 📝 聽寫小考（學生用自己的帳號作答，成績留在平台）</label>'
+      + '<div id="spQzBox" hidden style="display:flex;flex-direction:column;gap:8px;padding-left:26px"><label class="f">考法<select id="spQzMode">' + [['pinyin','看拼音寫字'],['mean','看意思寫字'],['cloze','看例句填生詞'],['dict','聽錄音寫生詞（這課要有生詞錄音）']].map(x => '<option value="' + x[0] + '"' + (x[0] === 'dict' && !hasAud ? ' disabled' : '') + '>' + x[1] + (x[0] === 'dict' && !hasAud ? '（這課還沒有錄音）' : '') + '</option>').join('') + '</select></label><label class="ck"><input type="checkbox" id="spQzHand"> 用手寫作答（iPad／手機上用手指寫字）</label></div>'
       + '<label class="f">截止日期（可以不填）<input type="date" id="spDue"></label>'
       + '<div class="bt"><button type="button" class="sp-go" style="background:#fff;color:#1E4C86" data-c>取消</button><button type="button" class="sp-go" data-ok>發出去</button></div></div>';
     const members = g => studs.filter(s => !s.deleted_at && !s.is_test && (s.groups || []).indexOf(g) >= 0);
@@ -296,10 +300,11 @@
         : '<div class="ok">✓ ' + E(g) + ' 班 ' + m.filter(s => (s.enroll_status || 'active') === 'active').length + ' 位同學都看得到這一課</div>'; };
     Q('#spCls').onchange = warn; warn();
     Q('#spWt').onchange = () => { Q('#spWtBox').hidden = !Q('#spWt').checked; };
+    Q('#spQz').onchange = () => { Q('#spQzBox').hidden = !Q('#spQz').checked; };
     W.querySelector('[data-c]').onclick = close;
     W.querySelector('[data-ok]').onclick = async () => {
       const g = Q('#spCls').value; if (!g) return toast('請選一個班');
-      const doGt = Q('#spGt').checked, doWt = Q('#spWt').checked; if (!doGt && !doWt) return toast('請至少勾一種作業');
+      const doGt = Q('#spGt').checked, doWt = Q('#spWt').checked, doQz = Q('#spQz').checked; if (!doGt && !doWt && !doQz) return toast('請至少勾一種作業');
       const chars = uniq(han(Q('#spChars').value)); if (doWt && !chars.length) return toast('寫字作業至少要有一個字');
       if (doGt && words.length < 6) return toast('這一課的生詞不到 6 個，排不成一盤翻牌');
       const m = members(g); const ids = m.filter(s => (s.enroll_status || 'active') === 'active').map(s => s.id);
@@ -310,6 +315,8 @@
       try {
         const base = {book, lids:[src], due_date:due, assigned_ids:ids, assigned_groups:[g], read_uids:ru, created_at:now, from:'slides'};
         if (doGt) await db.collection('lessons').add(Object.assign({kind:'gametask', game:'flip', title:'翻牌配對・' + nm}, base));
+        if (doQz){ const md = Q('#spQzMode').value; const mn = {pinyin:'看拼音寫字', mean:'看意思寫字', cloze:'看例句填生詞', dict:'聽寫生詞'}[md] || '';
+          await db.collection('lessons').add({kind:'quiz', title:'聽寫・' + nm + '（' + mn + '）', source_lesson:src, mode:md, quiz_items:'', quiz_audio:[], quiz_live:'', handwrite:Q('#spQzHand').checked, assigned_ids:ids, assigned_groups:[g], due_date:due || null, created_at:now, from:'slides'}); }
         if (doWt) await db.collection('lessons').add(Object.assign({kind:'writetask', title:'寫字・' + nm, chars:chars.join(''), times:Number(Q('#spTimes').value) || 3}, base));
         close(); toast('已發給 ' + g + ' 班' + (due ? '，截止 ' + due : ''));
       } catch(e){ btn.disabled = false; btn.textContent = '發出去'; toast('發不出去：' + ((e && e.message) || e)); }
