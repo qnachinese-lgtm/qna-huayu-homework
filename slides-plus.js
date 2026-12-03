@@ -338,7 +338,7 @@
      每一頁的字會記住，換頁收起來、回來還在；空的框自動刪掉。 ══ */
   const tbCss = document.createElement('style');
   tbCss.textContent = '.sp-txl{position:fixed;inset:0;z-index:66;cursor:text;background:transparent}'
-    + '.sp-tx{position:fixed;z-index:67;padding:2px 4px;border:2px dashed transparent;border-radius:6px}'
+    + '.sp-tx{position:fixed;z-index:67;padding:8px 10px;border:2px dashed transparent;border-radius:8px;cursor:move;touch-action:none}.sp-tx:not(.on) textarea{cursor:move}.sp-tx:hover{border-color:#D9E3F1}'
     + '.sp-tx.on{border-color:#8FB8E8}'
     + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Noto Sans","LXGW WenKai TC","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
     + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Noto Sans","LXGW WenKai TC",sans-serif}'
@@ -397,6 +397,12 @@
     const t = document.createElement('textarea'); t.rows = 1; t.spellcheck = false; t.setAttribute('aria-label', '打字給學生看'); t.style.fontSize = (d.fz || 40) + 'px'; t.style.color = d.c || TXC[0]; t.value = d.t || '';
     box.appendChild(t); document.body.appendChild(box); txFit(t);
     t.addEventListener('input', () => { txFit(t); txPlace(); });
+    /* TXDRAG_V1972 Quinn：「如果打出來，希望移動那個區塊的文字」——直接按住字拖就能移動；只點一下不拖＝進去改字 */
+    box.addEventListener('pointerdown', e => { if (e.button > 0) return; if (document.activeElement === t && e.target === t) return;
+      e.preventDefault(); e.stopPropagation(); const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY; let moved = false;
+      const mv = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return; moved = true; box.style.left = Math.max(0, Math.min(innerWidth - 40, ev.clientX - dx)) + 'px'; box.style.top = Math.max(0, Math.min(innerHeight - 30, ev.clientY - dy)) + 'px'; txPlace(); };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!moved || document.activeElement !== t) t.focus(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); });
     t.addEventListener('focus', () => txBarFor(box));
     t.addEventListener('blur', () => setTimeout(() => { if (document.activeElement === t) return; if (!t.value.trim()){ if (txCur === box) txHide(); box.remove(); return; } if (txCur === box && !(txBar && txBar.contains(document.activeElement))) txHide(); }, 150));
     t.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.preventDefault(); t.blur(); } e.stopPropagation(); });
