@@ -159,6 +159,7 @@
         if ((x.groups || []).indexOf(c) >= 0 && String(x.name || '').trim()) names.push(String(x.name).trim()); });
       names.sort((a, b) => a.localeCompare(b, 'zh-Hant')); } catch(e){}
   }
+  /* SPLESS_V1965 Quinn：「廢話太多」——抽籤面板拿掉說明字 */
   /* ABSENT_V1962 Quinn：「如果當天有一位沒來，怎麼辦？」——點名字就標成「今天沒來」，抽籤會跳過他（只記今天） */
   const abKey = () => 'slides-absent:' + (pickedCls || '') + ':' + new Date().toISOString().slice(0, 10);
   let absent = [];
@@ -170,11 +171,11 @@
     abLoad(); const P = pool(), A = allNames(), left = P.filter(n => picked.indexOf(n) < 0);
     pan.innerHTML = '<div class="sp-head"><div class="sp-tabs"><button type="button" data-t="pick" aria-pressed="' + (tab === 'pick') + '">🎲 抽籤點名</button><button type="button" data-t="time" aria-pressed="' + (tab === 'time') + '">⏳ 沙漏計時</button></div><button class="sp-x" type="button" data-x aria-label="關閉">×</button></div>'
       + (tab === 'pick'
-        ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '按「抽一位」') + '</div>'
-          + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset>全部重來</button></div>'
-          + '<div class="sp-small">' + (names.length && !useNum ? (E(pickedCls) + ' 班 ' + P.length + ' 位' + (absent.length ? '（' + absent.length + ' 位沒來）' : '') + '，抽過的不會再抽到（剩 ' + left.length + ' 位）') : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : '（先在「上課班級」選班，就能抽名字）'))) + '</div>'
-          + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 改用號碼</label></div>' : '')
-          + '<div class="sp-left">' + A.map(n => '<button type="button" data-ab="' + E(n) + '" class="' + (absent.indexOf(n) >= 0 ? 'ab' : picked.indexOf(n) >= 0 ? 'done' : '') + '" title="點一下標成今天沒來／回來了">' + E(n) + '</button>').join('') + '</div><div class="sp-small">點名字可以標成「今天沒來」，抽籤會跳過</div>'
+        ? '<div class="sp-name" id="spName">' + (picked.length ? E(picked[picked.length - 1]) : '？') + '</div>'
+          + '<div class="sp-row"><button type="button" class="sp-go" data-pick>抽一位</button><button type="button" data-reset title="全部重來" aria-label="全部重來">↺</button></div>'
+          + '<div class="sp-small">' + (names.length && !useNum ? ('剩 ' + left.length + ' / ' + P.length) : ('用號碼抽：1 到 <input id="spN" type="number" min="2" max="60" value="' + numN + '" style="width:56px;font:inherit;text-align:center"> 號' + (cls() ? '' : ''))) + '</div>'
+          + (names.length ? '<div class="sp-small"><label><input type="checkbox" id="spUseNum"' + (useNum ? ' checked' : '') + '> 用號碼</label></div>' : '')
+          + '<div class="sp-left">' + A.map(n => '<button type="button" data-ab="' + E(n) + '" class="' + (absent.indexOf(n) >= 0 ? 'ab' : picked.indexOf(n) >= 0 ? 'done' : '') + '" title="點一下標成今天沒來／回來了">' + E(n) + '</button>').join('') + '</div>'
         : '<div class="sp-tm">' + hgSvg(1, false) + '<div class="sp-pre">' + [[30,'30秒'],[60,'1分'],[120,'2分'],[180,'3分'],[300,'5分']].map(x => '<button type="button" data-sec="' + x[0] + '" aria-pressed="' + (tSec === x[0]) + '">' + x[1] + '</button>').join('') + '</div>'
           + '<div class="sp-step"><button type="button" data-dn aria-label="少一點">−</button><b>' + fmt(tSec) + '</b><button type="button" data-up aria-label="多一點">＋</button></div>'
           + '<button type="button" class="sp-start" data-go>⏳ 開始倒數</button></div>');
