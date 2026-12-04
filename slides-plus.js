@@ -36,7 +36,7 @@
 .sp-hasimg>*{grid-column:2}
 .sp-hasimg>.spimg{grid-column:1;grid-row:1/span 4;align-self:center;width:210px;height:210px;margin:0}
 #spBtn{font-size:18px}
-.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
+.sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
 .sp-pan[hidden]{display:none}
 .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .sp-tabs{display:flex;gap:4px;flex:1;background:#EEF4FB;border-radius:14px;padding:4px}
@@ -65,10 +65,10 @@
 .sp-step button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;background:#EEF4FB;color:#1E4C86;font-size:22px;font-weight:700;display:grid;place-items:center}
 .sp-step b{font-size:30px;color:#1E4C86;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
 .sp-start{all:unset;cursor:pointer;width:100%;text-align:center;padding:12px 0;border-radius:14px;background:#1E4C86;color:#fff;font-weight:800;font-size:17px;box-shadow:0 3px 0 #163a68}
-#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
+#spClock{position:fixed;top:84px;right:24px;z-index:8999;background:#fff;border:2px solid #D9E3F1;border-radius:24px;box-shadow:0 14px 40px rgba(30,76,134,.25);padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;cursor:grab;user-select:none;touch-action:none}
 #spClock[hidden]{display:none}
 #spClock .hg{width:calc(110px*var(--ck,1));height:calc(170px*var(--ck,1))}
-#spClock .t{font:800 calc(40px*var(--ck,1))/1 "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
+#spClock .t{font:800 calc(40px*var(--ck,1))/1 "Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;font-variant-numeric:tabular-nums}
 #spClock .bs{display:flex;gap:6px}
 #spClock .bs{gap:10px}
 #spClock .bs button{all:unset;cursor:pointer;width:calc(38px*var(--ck,1));height:calc(38px*var(--ck,1));border-radius:50%;background:#EEF4FB;color:#1E4C86;display:grid;place-items:center}
@@ -88,7 +88,7 @@
 .hg .stream{stroke-dasharray:4 6;animation:spSand .5s linear infinite}
 @keyframes spSand{to{stroke-dashoffset:-10}}
 .sp-dlg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:9500;display:grid;place-items:center;padding:16px}
-.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
+.sp-dlg>div{background:#fff;border-radius:20px;padding:20px;width:min(520px,100%);max-height:calc(100vh - 40px);overflow:auto;font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;display:flex;flex-direction:column;gap:12px}
 .sp-dlg h3{margin:0;color:#1E4C86}
 .sp-dlg label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:#4A5B75}
 .sp-dlg select,.sp-dlg input,.sp-dlg textarea{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #D9E3F1;border-radius:10px;font-weight:400}
@@ -123,8 +123,8 @@
   /* UIFONT_V1960 Quinn：「這裡字體也太醜了」——頁首、課名、頁面標題這些「介面字」改用黑體；投影片內容照舊用楷體 */
   /* KAIFONT_V1969 介面也改用霞鶩文楷（slides.html 已載入），不再下載 Noto Sans */
   const uf = document.createElement('style');
-  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
-    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
+  uf.textContent = '.topbar,.topbar button,.bname .num,.bname .lname,.head,.head h1,#title,#hint,.clschip,.livepill,.tmPanel,.dock .meta,.navb,.ctrl .btn,.wpick,.seg,.chip,.tag{font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif!important;letter-spacing:normal!important}'
+    + '.bname .lname{font-weight:700}.bname .num{font-weight:500}.head h1,#title{font-weight:700;letter-spacing:.02em!important}.sp-pan,.sp-dlg,#spClock{font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}';
   document.head.appendChild(uf);
 
   /* ══ 3. 生詞卡加圖 ══ */
@@ -185,7 +185,7 @@
   const LWI = {};
   async function lwiLoad(id){ LWI[id] = null; try { const d = await fdb().collection('slide_lessons').doc(id).get(); const m = d.exists && d.data().wordImgs; LWI[id] = (m && typeof m === 'object') ? m : null; } catch(e){} if (LWI[id]) { try { if (/^words2?$/.test(curKey())) render(); } catch(e){} } }
   { const v = document.createElement('style'); v.textContent = '#stage.sp-vc{background:#FCF8EF!important}'
-    + '.vc,.vc .big,.vc .zh{font-family:var(--zh)!important}.vc-py,.vc .py,.vc-mean .tr,.vc-pos{font-family:"Noto Sans",var(--zh)!important}'
+    + '.vc,.vc .big,.vc .zh{font-family:var(--zh)!important}.vc-py,.vc .py,.vc-mean .tr,.vc-pos{font-family:"Times New Roman",var(--zh)!important}'
     + '.vc{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:0;padding:0 10px;overflow:hidden}.vc.noimg{grid-template-columns:minmax(0,820px);justify-content:center}'
     + '.vc-l{display:flex;flex-direction:column;gap:14px;min-width:0}'
     + '.vc-head{position:relative;display:flex;align-items:center;justify-content:center;padding:0 0 4px;align-self:stretch}.vc-head>.vc-ic{position:absolute;left:8px;top:50%;transform:translateY(-50%)}.vc-wd{text-align:center}.vc-wbox{position:relative;display:inline-block}.vc-wbox>.vc-pos{position:absolute;left:100%;top:auto;bottom:-6px;transform:none;margin-left:14px;white-space:nowrap;font-size:28px!important;padding:8px 20px!important}'/* VCPOSLOW_V1993 Quinn：詞類放大，放在生詞右邊、靠近拼音那一側 *//* VCMID_V1990 Quinn：生詞放中間、大一點，詞類改到生詞右上角 */
@@ -198,7 +198,7 @@
     + '.vc-ex{background:#E3F0FB;border:2.5px dashed #9CC2E4}.vc-exl{display:flex;flex-direction:column;gap:6px}.vc-e .zh{font-size:26px;line-height:1.5}.vc-e .py{font-size:16px;color:#6B7C93}'
     + '.vc-hl{font-style:normal;color:#D2453A;font-weight:700}'
     + '.vc-r{display:flex;align-items:center;justify-content:center;min-width:0;max-height:100%;overflow:hidden}.vc-r img{max-width:100%;max-height:100%;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:22px;mix-blend-mode:multiply;cursor:zoom-in}'
-    + '.vc-r.two{gap:14px}.vc-r.two img{width:50%}.vc-e .zh{line-height:1.45}/*VCMEANSM_V2001*/.vc-mean{padding:6px 18px!important;gap:12px!important}.vc-mean .tr{font-size:20px!important}.vc-mean .vc-i{font-size:24px!important}/*VCMEANPILL_V2002*/.vc-ic{display:none!important}.vc-mean{align-self:flex-start!important;width:auto!important;max-width:100%;padding:4px 16px 4px 10px!important;gap:8px!important;border-radius:12px!important;box-shadow:none!important}.vc-mean .vc-i{font-size:20px!important}/*VCFIT_V1997*/.vc{grid-template-rows:minmax(0,1fr)}.vc>.vc-r{height:100%;max-height:100%;align-self:stretch}'
+    + '.vc-r.two{gap:14px}.vc-r.two img{width:50%}.vc-e .zh{line-height:1.45}/*VCMEANSM_V2001*/.vc-mean{padding:6px 18px!important;gap:12px!important}.vc-mean .tr{font-size:20px!important}.vc-mean .vc-i{font-size:24px!important}/*VCMEANPILL_V2002*/.vc-ic{display:none!important}.vc-mean{align-self:flex-start!important;width:auto!important;max-width:100%;padding:4px 16px 4px 10px!important;gap:8px!important;border-radius:12px!important;box-shadow:none!important}.vc-mean .vc-i{font-size:20px!important}/*ENTNR_V2007 英文、拼音一律 Times New Roman*//*VCFIT_V1997*/.vc{grid-template-rows:minmax(0,1fr)}.vc>.vc-r{height:100%;max-height:100%;align-self:stretch}'
     + '@media (max-width:1100px){.vc-w{font-size:72px!important}.vc-box{font-size:22px}.vc-e .zh,.vc-mean .tr{font-size:22px!important}.vc-ic{font-size:38px}}';
     document.head.appendChild(v); }
   { const c = document.createElement('style'); c.textContent = '#stage.sp-wimg{display:grid!important;grid-template-columns:minmax(260px,42%) minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr;column-gap:56px;align-items:center}'
@@ -355,7 +355,7 @@
     const rd = L.read && (L.read.paras || []).length ? '<h2>' + E(L.read.title || '短文') + '</h2><div class="dl">' + L.read.paras.map(p => '<p>' + E(p[0]) + (p[1] ? '<br><span class="py">' + E(p[1]) + '</span>' : '') + '</p>').join('') + '</div>' : '';
     const has2 = rows('words2').length;
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + E(L.name || '講義') + '</title><style>'
-      + '@page{size:A4;margin:14mm}body{font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
+      + '@page{size:A4;margin:14mm}body{font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1F2A44;margin:0}h1{font-size:22pt;margin:0 0 2mm;color:#1E4C86}.sub{color:#5E6B86;margin-bottom:6mm}'
       + 'h2{font-size:14pt;color:#1E4C86;border-left:5px solid #8FB8E8;padding-left:8px;margin:7mm 0 3mm}table.w{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #C9D6E8;padding:4px 6px;vertical-align:top;text-align:left}th{background:#EEF4FB}'
       + 'td.h{font-size:14pt;font-weight:700;white-space:nowrap}td.ex{font-size:10pt}.py{color:#5E6B86;font-size:9.5pt}.dl p{margin:0 0 3mm;font-size:12pt;line-height:1.6}.dl .sc{color:#5E6B86;font-style:italic}tr{page-break-inside:avoid}'
       + '.bar{position:fixed;top:0;left:0;right:0;background:#1E4C86;color:#fff;padding:8px 14px;font-size:14px;display:flex;gap:12px;align-items:center}.bar button{font:inherit;padding:4px 12px;border-radius:8px;border:0;cursor:pointer}@media print{.bar{display:none}body{margin:0}}@media screen{body{padding:56px 24px 24px;max-width:900px;margin:0 auto}}'
@@ -438,14 +438,14 @@
   tbCss.textContent = '.sp-txl{position:fixed;inset:0;z-index:66;cursor:text;background:transparent}'
     + '.sp-tx{position:fixed;z-index:67;padding:8px 10px;border:2px dashed transparent;border-radius:8px;cursor:move;touch-action:none}.sp-tx:not(.on) textarea{cursor:move}.sp-tx:hover{border-color:#D9E3F1}'
     + '.sp-tx.on{border-color:#8FB8E8}'
-    + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Noto Sans","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
-    + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Noto Sans",sans-serif}'
+    + '.sp-tx textarea{display:block;border:0;outline:0;resize:none;overflow:hidden;background:transparent;padding:0;margin:0;font-family:"Times New Roman","DFKai-SB","標楷體",sans-serif;font-weight:500;line-height:1.35;white-space:pre;min-width:1ch;caret-color:#1E4C86}'
+    + '.sp-txbar{position:fixed;z-index:68;display:flex;gap:2px;align-items:center;background:#fff;border:1px solid #D9E3F1;border-radius:12px;padding:3px;box-shadow:0 6px 18px rgba(20,50,100,.16);font:500 15px "Times New Roman",sans-serif}'
     + '.sp-txbar button{all:unset;cursor:pointer;min-width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#1E4C86;font-size:17px;font-weight:700;padding:0 4px}'
     + '.sp-txbar button:hover{background:#EEF4FB}.sp-txbar .grip{cursor:move;color:#8A96AD;touch-action:none}'
     + '.sp-txbar .dot{width:18px;height:18px;min-width:18px;border-radius:50%;padding:0;margin:0 3px;box-shadow:0 0 0 2px #fff,0 0 0 3px #D9E3F1}.sp-txbar .dot.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #1E4C86}'
     + '.sp-txbar .sep{width:1px;height:20px;background:#D9E3F1;margin:0 3px}'
     + '#spTxt.on{background:#1E4C86!important;color:#fff!important;border-radius:10px}'
-    + '.sp-tbm{position:fixed;z-index:69;background:#fff;border:1px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:260px;max-width:520px;padding:6px;font-family:"Noto Sans",sans-serif}'
+    + '.sp-tbm{position:fixed;z-index:69;background:#fff;border:1px solid #D9E3F1;border-radius:12px;box-shadow:0 10px 30px rgba(20,50,100,.18);max-height:320px;overflow:auto;min-width:260px;max-width:520px;padding:6px;font-family:"Times New Roman",sans-serif}'
     + '.sp-tbm div{display:flex;gap:4px}.sp-tbm button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;color:#163a68;font-size:17px}.sp-tbm [data-use]{flex:1}.sp-tbm button:hover{background:#EEF4FB}.sp-tbm [data-del]{color:#9AA6BC}.sp-tbm p{margin:8px;color:#5E6B86;font-size:15px}';
   document.head.appendChild(tbCss);
   const TXC = ['#1E4C86', '#C23B3B', '#1F2A44', '#2F8F6B'];
@@ -455,7 +455,7 @@
   const TXS = {};
   const pageKey = () => { try { return [step, typeof wi !== 'undefined' ? wi : '', typeof li !== 'undefined' ? li : '', typeof gi !== 'undefined' ? gi : '', typeof gp !== 'undefined' ? gp : '', typeof ri !== 'undefined' ? ri : '', typeof qi !== 'undefined' ? qi : ''].join('|'); } catch(e){ return ''; } };
   let txKey = null;
-  const meas = document.createElement('span'); meas.style.cssText = 'position:fixed;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;font-family:"Noto Sans",sans-serif;font-weight:500;line-height:1.35';
+  const meas = document.createElement('span'); meas.style.cssText = 'position:fixed;left:-9999px;top:-9999px;white-space:pre;visibility:hidden;font-family:"Times New Roman",sans-serif;font-weight:500;line-height:1.35';
   document.body.appendChild(meas);
   function txFit(t){ const fz = parseFloat(t.style.fontSize) || 40; meas.style.fontSize = fz + 'px'; const lines = (t.value || ' ').split('\n');
     let w = 0; lines.forEach(l => { meas.textContent = l || ' '; w = Math.max(w, meas.getBoundingClientRect().width); });
@@ -531,12 +531,12 @@
   const v7 = document.createElement('style');
   v7.textContent = '.sp-ans{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:-2px 0 10px}.sp-ans span{background:#fff;border:2px solid #D9E3F1;border-radius:10px;padding:4px 10px;font-size:20px;color:#163a68}.sp-ans span i{font-style:normal;font-size:13px;color:#8A96AD;margin-right:6px}.sp-ans .ok{border-color:#1E4C86}.sp-ans .bad{border-color:#E39AA6;color:#B3364B}.sp-ans.none{color:#8A96AD;font-size:15px}'
     + '.sp-miss{margin:14px 0 4px}.sp-miss h3{margin:0 0 8px;font-size:17px;color:#1E4C86}.sp-miss div{display:flex;flex-wrap:wrap;gap:8px}.sp-miss span{border:2px solid #E39AA6;color:#B3364B;border-radius:10px;padding:4px 12px;font-size:20px;background:#fff}.sp-miss span b{font-size:14px;margin-left:8px;font-weight:600}.sp-miss p{margin:0;color:#5E6B86}'
-    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
+    + '#spFr{position:fixed;left:16px;bottom:16px;z-index:65;display:flex;gap:6px;align-items:center;background:#fff;border:2px solid #D9E3F1;border-radius:999px;padding:5px 6px 5px 14px;box-shadow:0 8px 24px rgba(20,50,100,.14);font:600 15px "Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86}'
     + '#spFr button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;background:#1E4C86;color:#fff}#spFr button.off{background:#EEF4FB;color:#8A96AD;cursor:default}'
-    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
+    + '.sp-dlg2{position:fixed;inset:0;z-index:90;background:rgba(15,30,60,.35);display:grid;place-items:center;font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}.sp-dlg2>div{background:#fff;border-radius:20px;padding:22px 24px;width:min(560px,92vw);max-height:86vh;overflow:auto;color:#163a68;position:relative}'
     + '.sp-dlg2 h2{margin:0 0 12px;font-size:22px;color:#1E4C86}.sp-dlg2 .x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;font-size:22px;color:#5E6B86}.sp-dlg2 table{width:100%;border-collapse:collapse;font-size:15px}.sp-dlg2 td,.sp-dlg2 th{text-align:left;padding:8px 6px;border-bottom:1px solid #D9E3F1}.sp-dlg2 th{color:#5E6B86;font-weight:600}'
     + '.sp-dlg2 .qr{width:220px;margin:6px auto 10px}.sp-dlg2 .qr svg{width:100%;height:auto}.sp-dlg2 .btns{display:flex;gap:8px;justify-content:center;margin-top:12px}.sp-dlg2 .btns button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:2px solid #1E4C86;color:#1E4C86;font-weight:700}.sp-dlg2 .btns .pri{background:#1E4C86;color:#fff}.sp-dlg2 .muted{color:#5E6B86;font-size:14px;text-align:center}'
-    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
+    + '#spRemote{position:fixed;inset:0;z-index:99999;background:#EEF4FB;display:flex;flex-direction:column;font-family:"Times New Roman","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif;color:#1E4C86;padding:20px;box-sizing:border-box;gap:14px}#spRemote .now{text-align:center}#spRemote .now b{display:block;font-size:30px}#spRemote .now small{font-size:16px;color:#5E6B86}'
     + '#spRemote .pad{flex:1;display:grid;grid-template-rows:1fr 2fr;gap:14px}#spRemote button{all:unset;cursor:pointer;border-radius:24px;display:grid;place-items:center;font-size:64px;font-weight:800;-webkit-tap-highlight-color:transparent;user-select:none}#spRemote .pv{background:#fff;border:3px solid #1E4C86}#spRemote .nx{background:#1E4C86;color:#fff}#spRemote button:active{transform:scale(.98);opacity:.85}';
   document.head.appendChild(v7);
   const todayS = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -711,7 +711,7 @@
     if (tools && !Q('#spBtn')){ const b = document.createElement('button'); b.id = 'spBtn'; b.type = 'button'; b.className = 'small ic'; b.title = '抽籤點名・計時器'; b.setAttribute('aria-label', '抽籤點名・計時器'); b.textContent = '🎲';
       b.onclick = async () => { if (!pan.hidden){ pan.hidden = true; return; } await loadNames(); paint(); pan.hidden = false; };
       tools.insertBefore(b, fs || null); }
-    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字（T）'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Noto Sans\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
+    if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字（T）'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Times New Roman\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
       r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button>';
