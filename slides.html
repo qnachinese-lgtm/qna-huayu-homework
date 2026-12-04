@@ -720,6 +720,7 @@ ruby.clpyx{cursor:pointer}
 .scls{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;line-height:18px;vertical-align:1px}
 .wmark{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;white-space:nowrap;font-family:var(--zh);font-size:72px;font-weight:700;letter-spacing:.08em;color:var(--navy);opacity:.06}
 .wmark[hidden]{display:none}
+/* WMHIDEIMG_V1996 */#app:has(.vc-r img) .wmark,#app:has(#stage.sp-wimg) .wmark{display:none}
 .clschip{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--navy);cursor:pointer}
 .cpcard{background:#fff;border-radius:24px;padding:34px 38px;box-shadow:0 24px 60px rgba(30,76,134,.18);width:min(520px,100%);box-sizing:border-box}
 .cpcard h2{margin:0 0 20px;font-size:26px;color:var(--navy);text-align:center}
@@ -1116,7 +1117,8 @@ function WG(L){ const out = []; let cur = null, last = null;
   return out; }
 /* EXAB_V1 例句是對話時 A、B 分行 */
 const brAB = t => esc(t).replace(/(\S)\s*([AB甲乙][：:])/g, "$1<br>$2");
-const exList = exs => exs.length ? `<ol class="wexs${exs.length === 1 ? " one" : ""}">${exs.map(e=>`<li><div class="zh">${brAB(e[0])}</div><div class="py">${esc(e[1])}</div></li>`).join("")}</ol>` : "";
+/* EXNUM_V1989 例句自己已經寫了（1）（2），就不再加 1. 2. */
+const exList = exs => exs.length ? `<ol class="wexs${(exs.length === 1 || exs.every(e=>/^\s*[（(]\s*\d+\s*[）)]/.test(String(e[0]||"")))) ? " one" : ""}">${exs.map(e=>`<li><div class="zh">${brAB(e[0])}</div><div class="py">${esc(e[1])}</div></li>`).join("")}</ol>` : "";
 /* AVATAR_V1 人物頭像照片 */
 const avImg = a => { const z = +a.z||1, ar = +a.ar||1, x = a.x==null?.5:+a.x, y = a.y==null?.5:+a.y;
   return `<img src="${esc(a.url)}" alt="" style="width:${z*100}%;left:${50 - x*z*100}%;top:${50 - y*z*ar*100}%">`; };
@@ -2560,7 +2562,7 @@ async function psRun(){ const f = liveDb(); if(!f || !db) return;
 /* LIVELOOP_V1 只有正在看的那個分頁會換題，不會好幾個分頁互搶 */
 document.addEventListener("visibilitychange", () => { if(!document.hidden && LIVE.code){ LIVE.sig = ""; livePush(); } });
 function liveUnsub(){ if(LIVE.unA){ LIVE.unA(); LIVE.unA = null; } if(LIVE.unS){ LIVE.unS(); LIVE.unS = null; } livePill(); }
-function livePill(){ const p = $("#livePill"); if(!p) return; p.hidden = !(LIVE.code && LIVE.open && db); const n = new Set(LIVE.ans.map(d => d.name)).size; p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.8M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg><b>${n}</b>`; p.title = `作答中・${n} 人`; p.setAttribute("aria-label", p.title); }/* TBICON_V1 */
+function livePill(){ const p = $("#livePill"); if(!p) return; /* LPILLCUR_V1992 Quinn：「這裡沒有學生回答，請不要出現 3」——只算這一頁這一題的作答人數，沒人答就不顯示 */ let _c = null; try { _c = liveCur(); } catch(e){} const n = _c ? new Set(LIVE.ans.filter(d => d.q === _c.key || String(d.q || "").indexOf(_c.key + ":") === 0).map(d => d.name)).size : 0; p.hidden = !(LIVE.code && LIVE.open && db) || !n; p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.8M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg><b>${n}</b>`; p.title = `作答中・${n} 人`; p.setAttribute("aria-label", p.title); }/* TBICON_V1 */
 function liveSub(){ liveUnsub(); if(!LIVE.code || !db || /[?&]join=/i.test(location.search)) return; const ref = liveDb().collection("slide_live").doc(LIVE.code);
   LIVE.unS = ref.onSnapshot(s => { LIVE.open = !!(s.exists && s.data().open); if(!LIVE.open){ liveUnsub(); LIVE.code = null; try { localStorage.removeItem("slides-live"); } catch(e){} } else if(!document.hidden && !s.metadata.hasPendingWrites && ((s.data().cur || {}).key || "") !== ((liveCur() || {}).key || "")){ LIVE.sig = ""; livePush(); } /* LIVELOOP_V2 只比對題目代號，不再無限重寫 */ livePill(); }, () => {});
   LIVE.unA = ref.collection("answers").onSnapshot(s => { LIVE.ans = s.docs.map(d => ({_id: d.id, ...d.data()})); livePill(); psSync(); if($("#modal").hidden){ document.querySelectorAll("#stage .sans").forEach(x => { if(!x.querySelector(".sform")) x.innerHTML = ""; }); paintAns(); gFit(); } }, err => console.warn("live answers", err)); }
@@ -2870,6 +2872,6 @@ fillSel(); LESSON = lessons.find(x=>x.id===curId) || SAMPLE; applyFlow();
 shuffle(); render(); fit();
 </script>
 <script src="radical-btn.js"></script>
-<script src="slides-plus.js?v=1987"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
+<script src="slides-plus.js?v=2002"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
 </body>
 </html>

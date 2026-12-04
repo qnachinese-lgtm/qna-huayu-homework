@@ -1719,6 +1719,7 @@ function renderDashboard(){
     ${_hstat('grades','📥','待批改',_pend,'份',(_pend&&_wmax!=null&&_wmax>=7)?'#A33227':(_pend?'#1E4C86':''))}
     ${IS_OWNER?_hstat('pay','💳','還沒收到',oweList.length,'位',oweList.length?'#A33227':''):''}
     ${IS_OWNER?_hstatInc(_totNow):''/* INCHIDE_V1299 */}
+    ${IS_OWNER?(function(){/* EARN_V2004 本月實賺：這個月上了課、賺到多少（不是收到多少）；跟本月收入同一顆〔顯示〕 */try{const ym=_today.slice(0,7);const rr=earnRows(ym);const m=earnSum(rr),t=earnSum(rr,_today);return `<div class="hst hst-txt" data-act="earnView" data-id="${ym}"><div class="t"><span>本月實賺</span><span class="grow"></span><button type="button" class="inc-eye" data-act="dashInc" title="${DASHINC?'蓋起來':'看這個月賺了多少'}">${DASHINC?'隱藏':'顯示'}</button><span class="ic">💵</span></div><div class="v inc-v"${DASHINC?' style="color:#1F6A54"':''}>${DASHINC?_incLines(m):'<span class="inc-dots">••••••</span>'}</div><div class="muted" style="font-size:12px;margin-top:2px">今天 ${DASHINC?esc(earnStr(t)):'••••'}</div></div>`;}catch(_){return '';}})():''}
     <!-- LEADDUP_V1300 「新報名」這個框拿掉了。
          同一件事在同一個畫面上出現兩次：標題旁邊那顆紅色的「📥 N 筆新報名」
          跟這個框讀的是同一個數字、點下去也是同一個地方（招生・官網的報名名單）。
@@ -20829,7 +20830,7 @@ H.planSave=async()=>{const v=$('#pl-cls').value;const date=$('#pl-date').value;i
   try{if(v.indexOf('I:')===0){await addItvPlanned(itvById(v.slice(2)),rows);await loadAll();}
       else if(v.indexOf('S:')===0){await addStudentPlanned(studentById(v.slice(2)),rows);}
       else{await addPlanned(v.slice(2),rows);}
-    toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課')+'，已幫你切到月曆');closeModal();S.calView='month';S.calMonth=date.slice(0,7);S.tab='calendar';render();window.scrollTo(0,0);}catch(e){if(btn){btn.disabled=false;btn.textContent='✅ 加入預排';}toast('失敗：'+((e&&e.message)||e));}};
+    /* STAYTAB_V1988 Quinn：「排完課，也請保留在這個頁面」——在今日總覽排課就留在今日總覽，不再跳去月曆 */if(S.tab==='dashboard'){toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課'));closeModal();render();}else{toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課')+'，已幫你切到月曆');closeModal();S.calView='month';S.calMonth=date.slice(0,7);S.tab='calendar';render();window.scrollTo(0,0);}}catch(e){if(btn){btn.disabled=false;btn.textContent='✅ 加入預排';}toast('失敗：'+((e&&e.message)||e));}};
 /* FIX2PLAN_V785 固定時段轉預排。
    推算範圍：今天起 28 天。那天已經點名、或已經有預排，就跳過。
    一天一位學生（或一個團班）只會有一堂，跟 addPlanned 的規則一致。 */
@@ -27858,3 +27859,62 @@ H.pstudDel=async(id)=>{if(!IS_OWNER)return toast('只有主管理員可以刪除
   try{const ss=(await fs.collection('pstudents').doc(id).collection('sessions').get()).docs;for(let i=0;i<ss.length;i+=400){const b=fs.batch();ss.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit();}
     await fs.collection('pstudents').doc(id).delete();PS.list=PS.list.filter(z=>z.id!==id);PS.view=null;toast('已刪除');psRender();}
   catch(e){toast('刪不掉：'+((e&&e.message)||e));}};
+
+/* EARN_V2004 / EARNFIX_V2005 Quinn：「能不能幫我做一個『實際賺到』的費用，就類似當天教了誰，賺了多少錢，而不是預收那些」
+   「本月收入」是這個月「收到」多少錢（學生付款的日期）；這裡是這個月「上了課、賺到」多少錢：
+   逐堂看上課記錄，每一堂照帳單同一套算法（lessonFee：單堂價、團班級距、試學價都一樣），
+   不管學生錢付了沒有、是不是之前預付的。
+   算進來：有記錄的上課；團班請假（照收）。
+   不算：免費的堂、一對一請假（要補課、不收錢）、測試學生。 */
+function earnRows(ym){
+  const out=[];
+  (S.students||[]).forEach(s=>{
+    if(!s||s.is_test)return;
+    (Array.isArray(s.class_log)?s.class_log:[]).forEach(e=>{
+      if(!e||!e.date||String(e.date).slice(0,7)!==ym||e.free)return;
+      const grp=eIsGrp(s,e);
+      if(!grp&&e.status==='leave')return;
+      let f=null;try{f=lessonFee(s,e);}catch(_){f=null;}
+      out.push({date:String(e.date).slice(0,10),sid:s.id,name:String((s&&s.name)||'').trim(),f:f,cur:billCur(s),grp:grp,leave:e.status==='leave',
+        time:e.time||e.start||'',h:(typeof logHours==='function'?logHours(e):null)});
+    });
+  });
+  return out.sort((a,b)=>b.date.localeCompare(a.date)||String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
+}
+function earnSum(rows,day){const o={};rows.forEach(r=>{if(day&&r.date!==day)return;if(r.f==null)return;o[r.cur]=Math.round(((o[r.cur]||0)+r.f)*100)/100;});return o;}
+function earnStr(o,sep){const ks=curKeys(o,v=>v);return ks.length?ks.map(c=>money(o[c],c)).join(sep||' ＋ '):'0';}
+let EARN_YM=null;
+H.earnView=(ym)=>{
+  ym=(ym&&/^\d{4}-\d{2}$/.test(ym))?ym:(EARN_YM||localToday().slice(0,7));EARN_YM=ym;
+  const rows=earnRows(ym);
+  const tot=earnSum(rows);
+  const unk=rows.filter(r=>r.f==null).length;
+  const shift=(n)=>{const d=new Date(ym+'-01T00:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+  const WD=['日','一','二','三','四','五','六'];
+  const days=[];rows.forEach(r=>{if(!days.length||days[days.length-1]!==r.date)days.push(r.date);});
+  const dayHtml=days.map(d=>{
+    const dr=rows.filter(r=>r.date===d);const dt=new Date(d+'T00:00:00');
+    return `<div class="ern-day"><div class="ern-dh"><b>${Number(d.slice(5,7))}/${Number(d.slice(8,10))}（${WD[dt.getDay()]}）</b><span class="muted">${dr.length} 堂</span><span class="grow"></span><b class="ern-amt">${esc(earnStr(earnSum(dr)))}</b></div>`
+      +dr.map(r=>`<div class="ern-row" data-act="stuDetail" data-id="${esc(r.sid)}"><span class="ern-nm">${esc(r.name)}</span>`
+        +`<span class="ern-tag">${r.grp?'團班':'一對一'}</span>`
+        +(r.h!=null?`<span class="muted">${r.h} 小時</span>`:'')
+        +(r.leave?'<span class="ern-tag ern-lv">請假照收</span>':'')
+        +`<span class="grow"></span>`
+        +(r.f==null?'<span class="ern-unk">沒填單價</span>':`<span>${esc(money(r.f,r.cur))}</span>`)+`</div>`).join('')
+      +`</div>`;}).join('');
+  openModal(`<div class="modal wide"><div class="modal-head"><h3>💵 實際賺到</h3><button class="x" data-act="closeModal">×</button></div>
+  <div class="modal-body">
+    <style>.ern-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ern-nav b{font-size:17px;min-width:90px;text-align:center}
+    .ern-tot{background:#EEF7F2;border-radius:14px;padding:14px 16px;margin-bottom:14px}.ern-tot .n{font-size:24px;font-weight:800;color:#1F6A54}
+    .ern-day{border:1px solid #E3E9F2;border-radius:12px;padding:8px 12px;margin-bottom:10px}
+    .ern-dh{display:flex;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:1px dashed #E3E9F2;margin-bottom:4px}.ern-amt{color:#1F6A54}
+    .ern-row{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:14.5px;cursor:pointer;border-radius:8px;white-space:nowrap}.ern-row>*{flex:none}.ern-row .ern-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ern-row .grow{flex:1 1 auto}.ern-row:hover{background:#F6F8FC}
+    .ern-nm{font-weight:600}.ern-tag{font-size:12px;background:#EEF4FB;color:#1E4C86;border-radius:999px;padding:1px 8px}.ern-lv{background:#FFF4DE;color:#A86A00}
+    .ern-unk{font-size:12.5px;color:#A33227}</style>
+    <div class="ern-nav"><button class="btn btn-sm" data-act="earnView" data-id="${shift(-1)}">‹ 上個月</button><b>${esc(ym)}</b><button class="btn btn-sm" data-act="earnView" data-id="${shift(1)}">下個月 ›</button></div>
+    <div class="ern-tot"><div class="muted" style="font-size:12.5px">這個月上課賺到（${rows.length} 堂）</div><div class="n">${esc(earnStr(tot))}</div>
+      ${unk?`<div class="ern-unk" style="margin-top:4px">另外有 ${unk} 堂沒填單價，沒有算進去</div>`:''}</div>
+    ${dayHtml||'<div class="muted">這個月還沒有上課記錄。</div>'}
+    <div class="muted" style="font-size:12px;margin-top:8px">照上課記錄逐堂算，跟學生帳單的算法一樣；不管學生付了沒有、是不是預付。團班請假照收所以算進來；一對一請假、免費的堂不算。點名字可以看那位學生。</div>
+  </div></div>`);
+};
