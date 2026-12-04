@@ -20829,7 +20829,7 @@ H.planSave=async()=>{const v=$('#pl-cls').value;const date=$('#pl-date').value;i
   try{if(v.indexOf('I:')===0){await addItvPlanned(itvById(v.slice(2)),rows);await loadAll();}
       else if(v.indexOf('S:')===0){await addStudentPlanned(studentById(v.slice(2)),rows);}
       else{await addPlanned(v.slice(2),rows);}
-    toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課')+'，已幫你切到月曆');closeModal();S.calView='month';S.calMonth=date.slice(0,7);S.tab='calendar';render();window.scrollTo(0,0);}catch(e){if(btn){btn.disabled=false;btn.textContent='✅ 加入預排';}toast('失敗：'+((e&&e.message)||e));}};
+    /* STAYTAB_V1988 Quinn：「排完課，也請保留在這個頁面」——在今日總覽排課就留在今日總覽，不再跳去月曆 */if(S.tab==='dashboard'){toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課'));closeModal();render();}else{toast('已預排 '+rows.length+(v.indexOf('I:')===0?' 次練習':' 堂課')+'，已幫你切到月曆');closeModal();S.calView='month';S.calMonth=date.slice(0,7);S.tab='calendar';render();window.scrollTo(0,0);}}catch(e){if(btn){btn.disabled=false;btn.textContent='✅ 加入預排';}toast('失敗：'+((e&&e.message)||e));}};
 /* FIX2PLAN_V785 固定時段轉預排。
    推算範圍：今天起 28 天。那天已經點名、或已經有預排，就跳過。
    一天一位學生（或一個團班）只會有一堂，跟 addPlanned 的規則一致。 */
