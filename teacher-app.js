@@ -245,6 +245,8 @@ function feeListStr(s){
 function lessonFee(s,e){
   /* FEEOVR_V1633 這一堂另外講好的價錢（例如試學價），有填就用它 */
   if(e&&e.fee_override!=null&&e.fee_override!==''&&!isNaN(Number(e.fee_override)))return Number(e.fee_override);
+  /* SINGLEFEE_V1985 團班學生沒買整套、單堂付費的那段期間，每堂用單堂價；改成買整套後，之前單堂那幾堂還是照單堂價算 */
+  if(e&&s&&Array.isArray(s.fee_spans)&&eIsGrp(s,e)){const sp=s.fee_spans.find(x=>x&&x.amt!=null&&!isNaN(Number(x.amt))&&String(e.date||'')>=String(x.from||'')&&(!x.to||String(e.date||'')<=x.to));if(sp)return Number(sp.amt);}
   const ti=eIsGrp(s,e)?tierInfoOf(s):null;/* BOTH_V1485 一對一那幾堂不套團班的級距 */
   if(ti){const h=logHours(e);if(h!=null){const m=ti.tiers.find(x=>Math.abs(Number(x.h)-h)<0.01);if(m)return Number(m.amt);}}
   const _tu=eTuition(s,e);/* BOTH_V1485 */
@@ -6235,6 +6237,8 @@ function studentModal(st){const e=!!(st&&st.id);st=st||{};
     </div></div>
     ${IS_OWNER?`<div class="form-sec hide" data-g="c"><div class="form-sec-h">💰 收費設定 <span class="hint" style="font-weight:400">（這裡只設怎麼收費；實際繳了多少看下面的「繳費」）</span></div><div class="form-grid">
      <div class="field"><label>學費單價 <span class="hint">越南盾打千位（350＝350,000 VND）</span></label><input id="f-fee" type="number" value="${st.tuition??''}" placeholder="請填一堂或一小時多少錢"></div>
+     <div class="field"><label>團班付費方式 <span class="hint">沒買整套、一次付幾堂的選「單堂付費」</span></label><select id="f-paymode"><option value="pack"${(Array.isArray(st.fee_spans)&&st.fee_spans.some(x=>x&&!x.to))?'':' selected'}>買整套（照班級價）</option><option value="single"${(Array.isArray(st.fee_spans)&&st.fee_spans.some(x=>x&&!x.to))?' selected':''}>單堂付費</option></select></div>
+     <div class="field"><label>單堂價 <span class="hint">單堂付費時一堂多少（250＝250,000 VND）</span></label><input id="f-fee-single" type="number" value="${esc(String(((Array.isArray(st.fee_spans)?st.fee_spans:[]).find(x=>x&&!x.to)||(Array.isArray(st.fee_spans)?st.fee_spans[st.fee_spans.length-1]:null)||{}).amt??''))}" placeholder="例如 250"></div><!-- SINGLEFEE_V1985 -->
      <div class="field"><label>一對一單價 <span class="hint">班別選「兩種都有」才用得到</span></label><input id="f-fee2" type="number" value="${st.tuition_solo??''}" placeholder="上課記錄標成一對一的那幾堂用這個價"></div>
      <div class="field"><label>計費方式</label><select id="f-feeunit"><option value="session"${st.fee_unit!=='hour'?' selected':''}>每堂</option><option value="hour"${st.fee_unit==='hour'?' selected':''}>每小時</option></select></div>
      <div class="field"><label>一對一計費方式 <span class="hint">班別選「兩種都有」才用得到</span></label><select id="f-feeunit2"><option value="session"${st.fee_unit_solo!=='hour'?' selected':''}>每堂</option><option value="hour"${st.fee_unit_solo==='hour'?' selected':''}>每小時</option></select></div>
@@ -18991,6 +18995,13 @@ H.saveStudent=async(id)=>{const name=$('#f-name').value.trim();if(!name)return t
       currency:$('#f-cur').value}:{}),
     avatar:(($('#f-avatar')&&$('#f-avatar').value)||'').trim(),first_class:$('#f-first-date').value||null,first_slot:(fslot&&fslot.value!=='')?Number(fslot.value):null,sessions_start:null,meet_url:(($('#f-meet')&&$('#f-meet').value)||'').trim(),drive_url:(($('#f-drive')&&$('#f-drive').value)||'').trim(),gp_lang:(($('#f-gplang')&&$('#f-gplang').value)||''),/* GPLANG_V1461 */...(IS_OWNER?{pay_acct:(($('#f-pay-acct')&&$('#f-pay-acct').value)||''),pay_remind_on:!!($('#f-payremind')&&$('#f-payremind').checked),bill_group:(($('#f-billgrp')&&$('#f-billgrp').value)||'').trim()}:{}),notes:$('#f-notes').value.trim(),groups:(($('#f-groups')&&$('#f-groups').value)||'').split(/[、,，;；]/).map(x=>x.trim()).filter(Boolean)};
   Object.assign(common,slifeRead());/* LIFE_V1106 手動填的優先 */
+  /* SINGLEFEE_V1985 單堂付費的期間記在 fee_spans：切成單堂付費就開一段，改回買整套就把這段收在昨天 */
+  try{if(IS_OWNER&&$('#f-paymode')){const _o=id?(S.students||[]).find(x=>x.id===id):null;const sp=(_o&&Array.isArray(_o.fee_spans))?_o.fee_spans.map(x=>Object.assign({},x)):[];const op=sp.find(x=>x&&!x.to);
+    const _y=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const _t=new Date();const td=_y(_t);const _yd=new Date(_t);_yd.setDate(_yd.getDate()-1);const yd=_y(_yd);
+    const amt=$('#f-fee-single').value===''?null:Number($('#f-fee-single').value);
+    if($('#f-paymode').value==='single'&&amt!=null&&!isNaN(amt)){if(op)op.amt=amt;else sp.push({from:sp.length?td:'2000-01-01',to:null,amt});}
+    else if($('#f-paymode').value!=='single'&&op){if(yd<String(op.from||''))sp.splice(sp.indexOf(op),1);else op.to=yd;}
+    common.fee_spans=sp;}}catch(e){}
   /* LIFE_V1106 狀態一改就把對應的日期補上（本來沒填才補） */
   try{const _old=id?(S.students||[]).find(x=>x.id===id):null;
     const _st=common.enroll_status;
