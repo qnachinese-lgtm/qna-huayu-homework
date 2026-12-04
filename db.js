@@ -204,3 +204,13 @@
   function go() { if (document.getElementById('supp-plug-js')) return; var s = document.createElement('script'); s.id = 'supp-plug-js'; s.src = 'supp-plug.js?v=1'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ══════ RADICAL_LOADER 常用部首練習外掛（RADSTUDY_V1）══════
+   老師後台（teacher.html）和學生端（student.html）自動載入 radical-plug.js：
+   學生首頁多一張「常用部首練習」卡片，老師派的部首練習作業出現在「待完成」；老師後台「教學」選單多一個「常用部首練習」。
+   練習本身在 radical-study.html。跟漢字遊戲一樣，teacher.html／student.html 不用寫任何東西。這一段請保留。 */
+(function () {
+  if (!/\/(teacher|student)(\.html)?$/.test(location.pathname)) return;
+  function go() { if (document.getElementById('radical-plug-js')) return; var s = document.createElement('script'); s.id = 'radical-plug-js'; s.src = 'radical-plug.js?v=1'; document.body.appendChild(s); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
