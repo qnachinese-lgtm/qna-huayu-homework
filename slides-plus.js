@@ -145,6 +145,7 @@
   }
   function curKey(){ try { return STEPS[step] && STEPS[step].key; } catch(e){ return ''; } }
   function addPic(){
+    try { const s0 = Q('#stage'); if (s0) s0.classList.remove('sp-wimg'); } catch(e){}
     const k = curKey(); if (!/^words2?$/.test(k)) return;
     const st = Q('#stage'); if (!st || st.querySelector('.wbook')) return;
     let w = ''; try { const it = WG(LESSON)[wi]; w = it && it.r && it.r[0]; } catch(e){}
@@ -153,17 +154,61 @@
     if (lid && lid !== 'sample' && !(lid in LWI)) lwiLoad(lid);
     const lm = lid && LWI[lid];
     const list = (lm && lm[wk]) ? [].concat(lm[wk]).filter(Boolean) : (wk && PIC[wk] ? [PIC[wk]] : []);
+    const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg') || st.querySelector('.vc')) return;
+    /* VCARD_V1989 Quinn：「這樣設計不好看」＋給的參考圖——生詞・詞類・拼音、黃框意思、藍虛線框例句（生詞標紅）、右邊大圖 */
+    if (box.querySelector('.big')){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
+      if (it && it.r){ const r = it.r, ws = String(r[0] || ''), hl = t => { const x = E(t || ''); return ws ? x.split(E(ws)).join('<em class="vc-hl">' + E(ws) + '</em>') : x; };
+        /* VCPOS_V1989 Quinn：「詞類比較不明顯」——詞類改成拼音旁邊的彩色標籤，不同詞類不同顏色 */
+        const vcPosC = p => /^Adv/i.test(p) ? 'p-adv' : /^Vs/i.test(p) ? 'p-vs' : /^V/i.test(p) ? 'p-v' : /^N/i.test(p) ? 'p-n' : 'p-o';
+        const pos = String(r[2] || '').replace(/^[（(]\s*|\s*[）)]$/g, '').trim();
+        const exs = (it.exs || []).filter(e => e && e[0]);
+        const pics = list.length ? '<div class="vc-r' + (list.length > 1 ? ' two' : '') + '">' + list.map(u => '<img alt="" src="' + E(u) + '">').join('') + '</div>' : '';
+        const tag = st.querySelector(':scope>.tag');
+        st.innerHTML = (tag ? tag.outerHTML : '') + '<div class="vc pop' + (list.length ? '' : ' noimg') + '"><div class="vc-l">'
+          + '<div class="vc-head">'
+          + '<span class="vc-ic">📖</span><div class="vc-wd"><div><b class="big vc-w">' + E(ws) + '</b></div><div class="vc-pyl"><span class="py vc-py">' + E(r[1] || '') + '</span>' + (pos ? '<span class="vc-pos ' + vcPosC(pos) + '">' + E(pos) + '</span>' : '') + '</div></div></div>'
+          + (r[3] ? '<div class="vc-box vc-mean"><span class="vc-i">💡</span><div class="tr">' + E(r[3]) + '</div></div>' : '')
+          + (exs.length ? '<div class="vc-box vc-ex"><span class="vc-i">✏️</span><div class="vc-exl">' + exs.map(e => '<div class="vc-e"><div class="zh">' + hl(e[0]) + '</div>' + (e[1] ? '<div class="py">' + E(e[1]) + '</div>' : '') + '</div>').join('') + '</div></div>' : '')
+          + '</div>' + pics + '</div>';
+        st.classList.add('sp-vc');
+        st.querySelectorAll('.vc-r img').forEach(t => t.onclick = () => { const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
+        return; } }
     if (!list.length) return;
-    const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg')) return;
     let im;
     if (list.length === 1){ im = document.createElement('img'); im.className = 'spimg'; im.alt = ''; im.src = list[0]; }
     else { im = document.createElement('div'); im.className = 'spimg spimgs'; im.innerHTML = list.map(u => '<img alt="" src="' + E(u) + '">').join(''); }
     im.addEventListener('click', ev => { const t = ev.target.closest('img'); if (!t) return; const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
-    box.insertBefore(im, box.firstChild); box.classList.add('sp-hasimg');
+    /* WIMG2_V1989 */
+    st.insertBefore(im, box); st.classList.add('sp-wimg');
   }
   const LWI = {};
   async function lwiLoad(id){ LWI[id] = null; try { const d = await fdb().collection('slide_lessons').doc(id).get(); const m = d.exists && d.data().wordImgs; LWI[id] = (m && typeof m === 'object') ? m : null; } catch(e){} if (LWI[id]) { try { if (/^words2?$/.test(curKey())) render(); } catch(e){} } }
-  { const c = document.createElement('style'); c.textContent = '.sp-hasimg>.spimgs{display:flex!important;gap:12px;width:auto!important;height:auto!important;background:none!important}.spimgs img{width:190px;height:190px;object-fit:contain;border-radius:16px;background:#fff}.sp-hasimg>.spimg,.spimgs img{cursor:zoom-in}'; document.head.appendChild(c); }
+  { const v = document.createElement('style'); v.textContent = '#stage.sp-vc{background:#FCF8EF!important}'
+    + '.vc,.vc .big,.vc .zh{font-family:var(--zh)!important}.vc-py,.vc .py,.vc-mean .tr,.vc-pos{font-family:"Noto Sans",var(--zh)!important}'
+    + '.vc{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:0;padding:0 10px;overflow:hidden}.vc.noimg{grid-template-columns:minmax(0,820px);justify-content:center}'
+    + '.vc-l{display:flex;flex-direction:column;gap:14px;min-width:0}'
+    + '.vc-head{position:relative;display:flex;align-items:center;gap:22px;padding:4px 6px 6px;align-self:flex-start}'
+    + '.vc-ic{font-size:46px;line-height:1}'
+    + '.vc-w{font-size:66px!important;line-height:1.1!important;color:#4A3427!important;font-weight:700}.vc-pyl{display:flex;align-items:center;gap:14px;margin-top:2px;flex-wrap:wrap}.vc-pos{display:inline-block;font-size:22px;font-weight:700;line-height:1;padding:7px 14px;border-radius:999px;color:#fff;letter-spacing:.02em;box-shadow:0 2px 0 rgba(0,0,0,.08)}.vc-pos.p-v{background:#E2574C}.vc-pos.p-n{background:#3B8BD4}.vc-pos.p-vs{background:#E8962E}.vc-pos.p-adv{background:#8A6BC8}.vc-pos.p-o{background:#4FA36A}'
+    + '.vc-py{font-size:28px!important;color:#4A3427!important;font-style:normal!important}'
+    + '.vc-box{display:flex;align-items:center;gap:20px;border-radius:16px;padding:12px 22px;font-size:26px;line-height:1.5;color:#3B2F28}'
+    + '.vc-i{font-size:36px;line-height:1;flex:none}'
+    + '.vc-mean{background:#FBE49A;box-shadow:0 4px 0 rgba(200,160,60,.18)}.vc-mean .tr{font-size:26px!important;color:#3B2F28!important}'
+    + '.vc-ex{background:#E3F0FB;border:2.5px dashed #9CC2E4}.vc-exl{display:flex;flex-direction:column;gap:6px}.vc-e .zh{font-size:26px;line-height:1.5}.vc-e .py{font-size:16px;color:#6B7C93}'
+    + '.vc-hl{font-style:normal;color:#D2453A;font-weight:700}'
+    + '.vc-r{display:flex;align-items:center;justify-content:center;min-width:0;max-height:100%;overflow:hidden}.vc-r img{max-width:100%;max-height:100%;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:22px;mix-blend-mode:multiply;cursor:zoom-in}'
+    + '.vc-r.two{gap:14px}.vc-r.two img{width:50%}'
+    + '@media (max-width:1100px){.vc-w{font-size:54px!important}.vc-box{font-size:22px}.vc-e .zh,.vc-mean .tr{font-size:22px!important}.vc-ic{font-size:38px}}';
+    document.head.appendChild(v); }
+  { const c = document.createElement('style'); c.textContent = '#stage.sp-wimg{display:grid!important;grid-template-columns:minmax(260px,42%) minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr;column-gap:56px;align-items:center}'
+    + '#stage.sp-wimg>.tag{grid-column:1/-1;grid-row:1;align-self:start}'
+    + '#stage.sp-wimg>.spimg{grid-column:1;grid-row:2/5;justify-self:end;align-self:center;width:min(100%,400px)!important;height:auto!important;max-height:100%;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.04) contrast(1.04);background:none!important;border-radius:20px;margin:0!important}'
+    + '#stage.sp-wimg>.spimgs{display:flex!important;gap:14px;width:min(100%,520px)!important;aspect-ratio:auto}#stage.sp-wimg>.spimgs img{flex:1;min-width:0;width:auto;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:multiply;filter:brightness(1.04) contrast(1.04);background:none}'
+    + '#stage.sp-wimg>.center.pop{grid-column:2;grid-row:2;align-self:end;align-items:flex-start!important;text-align:left!important;justify-content:flex-end!important;flex:none!important;gap:4px}'
+    + '#stage.sp-wimg>.center.pop .big{font-size:96px!important;line-height:1.15!important}#stage.sp-wimg>.center.pop .wmeta{justify-content:flex-start}'
+    + '#stage.sp-wimg>.wexc{grid-column:2;grid-row:3;align-self:start;height:auto!important;max-height:none!important;overflow:visible!important;border-top:0!important;margin-top:22px!important;padding:18px 0 0!important;text-align:left!important;max-width:720px;border-top:2px solid #E6EDF7!important}'
+    + '#stage.sp-wimg>.wexc>.tag{justify-content:flex-start!important}#stage.sp-wimg>.wexc .wexs{display:flex}#stage.sp-wimg>.wexc .wexs li .zh{font-size:30px;line-height:1.6}'
+    + '#stage.sp-wimg>.spimgs{height:auto!important;background:none!important}.spimgs img{width:190px;height:190px;object-fit:contain;border-radius:16px;background:#fff}.sp-hasimg>.spimg,.spimgs img{cursor:zoom-in}'; document.head.appendChild(c); }
 
   /* ══ 1. 記住上到哪一頁 ══ */
   let restoredFor = null;
