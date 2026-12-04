@@ -20919,6 +20919,34 @@ H.fixSkip=async(key)=>{
     render();toast('這一天不會再自動出現了');
   }catch(e){toast(writeErr('沒辦法記住',e));}
 };
+/* FIXMOVE_V1984 Quinn：「000團班昨天不上，想改成今天晚上，但是沒有修改按鈕」——
+   固定時段的某一堂改到別的日期／時間：原本那天標成「這天不上」（fix_skip），新的那天加一筆預排。
+   每週固定時段本身不變。 */
+H.fixMove=(key)=>{const p=String(key).split('::');const tgt=p[0],date=p[1],st=p[2]||'',en=p[3]||'';
+  const t=new Date();const today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  let label='';try{label=tgt.indexOf('S:')===0?('👤 '+esc((studentById(tgt.slice(2))||{}).name||'')):('👥 '+esc(tgt.slice(2))+' 團班');}catch(e){}
+  openModal(`<div class="modal"><div class="modal-head"><h3>✏️ 改時間 · ${label}</h3><button class="x" data-act="closeModal">×</button></div>
+   <div class="modal-body"><div class="form-grid">
+     <div class="field full"><label>原本</label><div style="padding:8px 0;color:var(--muted)">${esc(date)}${st?('　'+esc(st)+(en?'～'+esc(en):'')):''}</div></div>
+     <div class="field"><label>改到哪一天</label><input id="fm-date" type="date" min="2000-01-01" max="2100-12-31" value="${esc(date<today?today:date)}"></div>
+     <div class="field full"><label>時段</label><div style="display:flex;align-items:center;gap:8px"><input id="fm-start" class="hhmm" type="text" inputmode="numeric" maxlength="5" placeholder="開始時間" style="flex:1" value="${esc(st)}"><span>～</span><input id="fm-end" class="hhmm" type="text" inputmode="numeric" maxlength="5" placeholder="結束時間" style="flex:1" value="${esc(en)}"></div></div>
+     <div class="field full"><label>備註 <span class="hint">選填</span></label><input id="fm-note" type="text" value="${esc('補 '+date.slice(5).replace('-','/')+' 的課')}"></div>
+   </div>
+   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" data-act="fixMoveSave" data-id="${esc(key)}">💾 改好了</button></div>
+   </div></div>`);};
+H.fixMoveSave=async(key)=>{const p=String(key).split('::');const tgt=p[0],date=p[1],st=p[2]||'';
+  const nd=($('#fm-date')&&$('#fm-date').value)||'';if(!nd)return toast('請選日期');
+  const start=hhmmNorm(($('#fm-start')&&$('#fm-start').value)||'');const end=hhmmNorm(($('#fm-end')&&$('#fm-end').value)||'');const note=($('#fm-note')&&$('#fm-note').value||'').trim();
+  const btn=document.querySelector('[data-act="fixMoveSave"]');if(btn){btn.disabled=true;btn.textContent='儲存中…';}
+  try{await ensureAuthFresh();const k=fixSkipKey(date,st);const row={date:nd,start,end,note};
+    if(tgt.indexOf('S:')===0){const s=studentById(tgt.slice(2));if(!s)return;
+      const list=fixSkipListS(s).filter(x=>x!==k).concat([k]);await DB.update('students',s.id,{fix_skip:list});s.fix_skip=list;
+      await addStudentPlanned(s,[row]);}
+    else{const cls=tgt.indexOf('G:')===0?tgt.slice(2):tgt;
+      const list=fixSkipListC(cls).filter(x=>x!==k).concat([k]);await saveClassMeta(cls,{fix_skip:list});
+      await addPlanned(cls,[row]);}
+    closeModal();render();toast('已改到 '+nd+(start?('　'+start):''));
+  }catch(e){if(btn){btn.disabled=false;btn.textContent='💾 改好了';}toast(writeErr('沒辦法改',e));}};
 H.planDel=async(key)=>{const p=String(key).split('::');const tgt=p[0],date=p[1];const _st=(p.length>2?p[2]:null);/* SAMEDAY_V1229 */
   /* TDDEL_V889 從今天的課也按得到了，刪之前先問一次；
      而且要重畫「目前這一頁」，本來寫死 renderCalendar()，在首頁按了畫面不會變。 */
@@ -26996,7 +27024,7 @@ function tcOpsHtml(it,m){
   const meetB=meet?('<span class="tc-meet">'+meet+'</span>'):'';
   const k=(x)=>esc(x||'');let main='',more='';
   if(it.type==='fix'){const key=(it.s?('S:'+it.s.id):('G:'+it.cls))+'::'+it.date+'::'+(it.start||'')+'::'+(it.end||'');
-    main=B('rollFixed',key,'✍️ 去點名','pri');more=B('fixSkip',(it.s?('S:'+it.s.id):('G:'+it.cls))+'::'+it.date+'::'+(it.start||''),'🗑 這天不上','del');}
+    main=B('rollFixed',key,'✍️ 去點名','pri');more=B('fixMove',key,'✏️ 改時間')/* FIXMOVE_V1984 */+B('fixSkip',(it.s?('S:'+it.s.id):('G:'+it.cls))+'::'+it.date+'::'+(it.start||''),'🗑 這天不上','del');}
   else if(it.type==='splan'){const key='S:'+it.s.id+'::'+it.date+'::'+(it.start||'');main=B('rollPlanned',key,'✍️ 去點名','pri');more=B('planEdit',key,'✏️ 修改')+B('planDel',key,'🗑 刪除','del');}
   else if(it.type==='plan'){const key=it.cls+'::'+it.date+'::'+(it.start||'');main=B('rollPlanned',key,'✍️ 去點名','pri');more=B('planEdit',key,'✏️ 修改')+B('planDel',key,'🗑 刪除','del');}
   else if(it.type==='glog'){main=B('classRoll',it.grp,'✏️ 改點名','pri');}
