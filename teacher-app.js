@@ -27879,6 +27879,8 @@ function earnRows(ym){
         time:e.time||e.start||'',h:(typeof logHours==='function'?logHours(e):null)});
     });
   });
+  /* EARNITV_V2008 面試練習也算：只算勾了「已完成」的那幾次，用那一次填的練習費 */
+  try{if(typeof itvAll==='function')itvAll().forEach(c=>{if(!c||(typeof itvIsLost==='function'&&itvIsLost(c)))return;itvSessions(c).forEach(e=>{if(!e||!e.date||String(e.date).slice(0,7)!==ym||!e.done)return;const f=(e.fee!=null&&e.fee!==''&&!isNaN(Number(e.fee)))?Number(e.fee):null;out.push({date:String(e.date).slice(0,10),sid:null,name:String(c.name||'').trim(),f:f,cur:e.currency||'VND',grp:false,itv:true,leave:false,time:e.start||'',h:null});});});}catch(_){}
   return out.sort((a,b)=>b.date.localeCompare(a.date)||String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
 }
 function earnSum(rows,day){const o={};rows.forEach(r=>{if(day&&r.date!==day)return;if(r.f==null)return;o[r.cur]=Math.round(((o[r.cur]||0)+r.f)*100)/100;});return o;}
@@ -27895,8 +27897,8 @@ H.earnView=(ym)=>{
   const dayHtml=days.map(d=>{
     const dr=rows.filter(r=>r.date===d);const dt=new Date(d+'T00:00:00');
     return `<div class="ern-day"><div class="ern-dh"><b>${Number(d.slice(5,7))}/${Number(d.slice(8,10))}（${WD[dt.getDay()]}）</b><span class="muted">${dr.length} 堂</span><span class="grow"></span><b class="ern-amt">${esc(earnStr(earnSum(dr)))}</b></div>`
-      +dr.map(r=>`<div class="ern-row" data-act="stuDetail" data-id="${esc(r.sid)}"><span class="ern-nm">${esc(r.name)}</span>`
-        +`<span class="ern-tag">${r.grp?'團班':'一對一'}</span>`
+      +dr.map(r=>`<div class="ern-row"${r.sid?` data-act="stuDetail" data-id="${esc(r.sid)}"`:''}><span class="ern-nm">${esc(r.name)}</span>`
+        +`<span class="ern-tag"${r.itv?' style="background:#F3ECFB;color:#6D28D9"':''}>${r.itv?'面試練習':(r.grp?'團班':'一對一')}</span>`
         +(r.h!=null?`<span class="muted">${r.h} 小時</span>`:'')
         +(r.leave?'<span class="ern-tag ern-lv">請假照收</span>':'')
         +`<span class="grow"></span>`
@@ -27915,6 +27917,6 @@ H.earnView=(ym)=>{
     <div class="ern-tot"><div class="muted" style="font-size:12.5px">這個月上課賺到（${rows.length} 堂）</div><div class="n">${esc(earnStr(tot))}</div>
       ${unk?`<div class="ern-unk" style="margin-top:4px">另外有 ${unk} 堂沒填單價，沒有算進去</div>`:''}</div>
     ${dayHtml||'<div class="muted">這個月還沒有上課記錄。</div>'}
-    <div class="muted" style="font-size:12px;margin-top:8px">照上課記錄逐堂算，跟學生帳單的算法一樣；不管學生付了沒有、是不是預付。團班請假照收所以算進來；一對一請假、免費的堂不算。點名字可以看那位學生。</div>
+    <div class="muted" style="font-size:12px;margin-top:8px">照上課記錄逐堂算，跟學生帳單的算法一樣；不管學生付了沒有、是不是預付。團班請假照收所以算進來；一對一請假、免費的堂不算。面試練習只算勾了「已完成」的那幾次。點名字可以看那位學生。</div>
   </div></div>`);
 };
