@@ -19,7 +19,8 @@
     t.innerHTML = '<span>' + E(msg) + '</span>' + (btn ? '<button type="button">' + E(btn.t) + '</button>' : '');
     t.hidden = false; clearTimeout(t._h);
     if (btn) t.querySelector('button').onclick = () => { t.hidden = true; btn.f(); };
-    t._h = setTimeout(() => { t.hidden = true; }, btn ? 8000 : 3500);
+    t._h = setTimeout(() => { t.hidden = true; }, btn ? 4000 : 2500);/* TOASTQUICK_V1994 Quinn：「這個按鈕不要一直出現，會擋到」——縮短時間，按任何鍵或點別的地方就收起來 */
+    { const off = e => { if (e.type === 'pointerdown' && t.contains(e.target)) return; t.hidden = true; document.removeEventListener('keydown', off, true); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => { document.addEventListener('keydown', off, true); document.addEventListener('pointerdown', off, true); }, 400); }
   }
 
   /* ── 樣式 ── */
