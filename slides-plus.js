@@ -148,11 +148,22 @@
     const k = curKey(); if (!/^words2?$/.test(k)) return;
     const st = Q('#stage'); if (!st || st.querySelector('.wbook')) return;
     let w = ''; try { const it = WG(LESSON)[wi]; w = it && it.r && it.r[0]; } catch(e){}
-    const src = w && PIC[String(w).trim()]; if (!src) return;
+    /* LWIMG_V1987 這一課自己的生詞圖（slide_lessons 的 wordImgs：{生詞: 圖 或 [圖1, 圖2]}），有就優先用；兩個例句就兩張並排 */
+    const lid = LESSON && LESSON.id, wk = String(w || '').trim();
+    if (lid && lid !== 'sample' && !(lid in LWI)) lwiLoad(lid);
+    const lm = lid && LWI[lid];
+    const list = (lm && lm[wk]) ? [].concat(lm[wk]).filter(Boolean) : (wk && PIC[wk] ? [PIC[wk]] : []);
+    if (!list.length) return;
     const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg')) return;
-    const im = document.createElement('img'); im.className = 'spimg'; im.alt = ''; im.src = src;
+    let im;
+    if (list.length === 1){ im = document.createElement('img'); im.className = 'spimg'; im.alt = ''; im.src = list[0]; }
+    else { im = document.createElement('div'); im.className = 'spimg spimgs'; im.innerHTML = list.map(u => '<img alt="" src="' + E(u) + '">').join(''); }
+    im.addEventListener('click', ev => { const t = ev.target.closest('img'); if (!t) return; const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
     box.insertBefore(im, box.firstChild); box.classList.add('sp-hasimg');
   }
+  const LWI = {};
+  async function lwiLoad(id){ LWI[id] = null; try { const d = await fdb().collection('slide_lessons').doc(id).get(); const m = d.exists && d.data().wordImgs; LWI[id] = (m && typeof m === 'object') ? m : null; } catch(e){} if (LWI[id]) { try { if (/^words2?$/.test(curKey())) render(); } catch(e){} } }
+  { const c = document.createElement('style'); c.textContent = '.sp-hasimg>.spimgs{display:flex!important;gap:12px;width:auto!important;height:auto!important;background:none!important}.spimgs img{width:190px;height:190px;object-fit:contain;border-radius:16px;background:#fff}.sp-hasimg>.spimg,.spimgs img{cursor:zoom-in}'; document.head.appendChild(c); }
 
   /* ══ 1. 記住上到哪一頁 ══ */
   let restoredFor = null;
