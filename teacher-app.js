@@ -1719,7 +1719,7 @@ function renderDashboard(){
     ${_hstat('grades','📥','待批改',_pend,'份',(_pend&&_wmax!=null&&_wmax>=7)?'#A33227':(_pend?'#1E4C86':''))}
     ${IS_OWNER?_hstat('pay','💳','還沒收到',oweList.length,'位',oweList.length?'#A33227':''):''}
     ${IS_OWNER?_hstatInc(_totNow):''/* INCHIDE_V1299 */}
-    ${IS_OWNER?(function(){/* EARN_V2004 本月實賺：這個月上了課、賺到多少（不是收到多少）；跟本月收入同一顆〔顯示〕 */try{const ym=_today.slice(0,7);const rr=earnRows(ym);const m=earnSum(rr),t=earnSum(rr,_today);return `<div class="hst hst-txt" data-act="earnView" data-id="${ym}"><div class="t"><span>本月實賺</span><span class="grow"></span><span class="ic">💵</span></div><div class="v inc-v"${DASHINC?' style="color:#1F6A54"':''}>${DASHINC?_incLines(m):'<span class="inc-dots">••••••</span>'}</div><div class="muted" style="font-size:12px;margin-top:2px">今天 ${DASHINC?esc(earnStr(t)):'••••'}</div></div>`;}catch(_){return '';}})():''}
+    ${IS_OWNER?(function(){/* EARN_V2004 本月實賺：這個月上了課、賺到多少（不是收到多少）；跟本月收入同一顆〔顯示〕 */try{const ym=_today.slice(0,7);const rr=earnRows(ym);const m=earnSum(rr),t=earnSum(rr,_today);return `<div class="hst hst-txt" data-act="earnView" data-id="${ym}"><div class="t"><span>本月實賺</span><span class="grow"></span><button type="button" class="inc-eye" data-act="dashInc" title="${DASHINC?'蓋起來':'看這個月賺了多少'}">${DASHINC?'隱藏':'顯示'}</button><span class="ic">💵</span></div><div class="v inc-v"${DASHINC?' style="color:#1F6A54"':''}>${DASHINC?_incLines(m):'<span class="inc-dots">••••••</span>'}</div><div class="muted" style="font-size:12px;margin-top:2px">今天 ${DASHINC?esc(earnStr(t)):'••••'}</div></div>`;}catch(_){return '';}})():''}
     <!-- LEADDUP_V1300 「新報名」這個框拿掉了。
          同一件事在同一個畫面上出現兩次：標題旁邊那顆紅色的「📥 N 筆新報名」
          跟這個框讀的是同一個數字、點下去也是同一個地方（招生・官網的報名名單）。
@@ -27860,7 +27860,7 @@ H.pstudDel=async(id)=>{if(!IS_OWNER)return toast('只有主管理員可以刪除
     await fs.collection('pstudents').doc(id).delete();PS.list=PS.list.filter(z=>z.id!==id);PS.view=null;toast('已刪除');psRender();}
   catch(e){toast('刪不掉：'+((e&&e.message)||e));}};
 
-/* EARN_V2004 Quinn：「能不能幫我做一個『實際賺到』的費用，就類似當天教了誰，賺了多少錢，而不是預收那些」
+/* EARN_V2004 / EARNFIX_V2005 Quinn：「能不能幫我做一個『實際賺到』的費用，就類似當天教了誰，賺了多少錢，而不是預收那些」
    「本月收入」是這個月「收到」多少錢（學生付款的日期）；這裡是這個月「上了課、賺到」多少錢：
    逐堂看上課記錄，每一堂照帳單同一套算法（lessonFee：單堂價、團班級距、試學價都一樣），
    不管學生錢付了沒有、是不是之前預付的。
@@ -27875,7 +27875,7 @@ function earnRows(ym){
       const grp=eIsGrp(s,e);
       if(!grp&&e.status==='leave')return;
       let f=null;try{f=lessonFee(s,e);}catch(_){f=null;}
-      out.push({date:String(e.date).slice(0,10),sid:s.id,name:snm(s.name),f:f,cur:billCur(s),grp:grp,leave:e.status==='leave',
+      out.push({date:String(e.date).slice(0,10),sid:s.id,name:String((s&&s.name)||'').trim(),f:f,cur:billCur(s),grp:grp,leave:e.status==='leave',
         time:e.time||e.start||'',h:(typeof logHours==='function'?logHours(e):null)});
     });
   });
@@ -27908,7 +27908,7 @@ H.earnView=(ym)=>{
     .ern-tot{background:#EEF7F2;border-radius:14px;padding:14px 16px;margin-bottom:14px}.ern-tot .n{font-size:24px;font-weight:800;color:#1F6A54}
     .ern-day{border:1px solid #E3E9F2;border-radius:12px;padding:8px 12px;margin-bottom:10px}
     .ern-dh{display:flex;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:1px dashed #E3E9F2;margin-bottom:4px}.ern-amt{color:#1F6A54}
-    .ern-row{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:14px;cursor:pointer;border-radius:8px}.ern-row:hover{background:#F6F8FC}
+    .ern-row{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:14.5px;cursor:pointer;border-radius:8px;white-space:nowrap}.ern-row>*{flex:none}.ern-row .ern-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ern-row .grow{flex:1 1 auto}.ern-row:hover{background:#F6F8FC}
     .ern-nm{font-weight:600}.ern-tag{font-size:12px;background:#EEF4FB;color:#1E4C86;border-radius:999px;padding:1px 8px}.ern-lv{background:#FFF4DE;color:#A86A00}
     .ern-unk{font-size:12.5px;color:#A33227}</style>
     <div class="ern-nav"><button class="btn btn-sm" data-act="earnView" data-id="${shift(-1)}">‹ 上個月</button><b>${esc(ym)}</b><button class="btn btn-sm" data-act="earnView" data-id="${shift(1)}">下個月 ›</button></div>
