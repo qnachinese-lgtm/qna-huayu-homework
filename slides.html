@@ -2561,7 +2561,7 @@ async function psRun(){ const f = liveDb(); if(!f || !db) return;
 /* LIVELOOP_V1 只有正在看的那個分頁會換題，不會好幾個分頁互搶 */
 document.addEventListener("visibilitychange", () => { if(!document.hidden && LIVE.code){ LIVE.sig = ""; livePush(); } });
 function liveUnsub(){ if(LIVE.unA){ LIVE.unA(); LIVE.unA = null; } if(LIVE.unS){ LIVE.unS(); LIVE.unS = null; } livePill(); }
-function livePill(){ const p = $("#livePill"); if(!p) return; p.hidden = !(LIVE.code && LIVE.open && db); const n = new Set(LIVE.ans.map(d => d.name)).size; p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.8M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg><b>${n}</b>`; p.title = `作答中・${n} 人`; p.setAttribute("aria-label", p.title); }/* TBICON_V1 */
+function livePill(){ const p = $("#livePill"); if(!p) return; /* LPILLCUR_V1992 Quinn：「這裡沒有學生回答，請不要出現 3」——只算這一頁這一題的作答人數，沒人答就不顯示 */ let _c = null; try { _c = liveCur(); } catch(e){} const n = _c ? new Set(LIVE.ans.filter(d => d.q === _c.key || String(d.q || "").indexOf(_c.key + ":") === 0).map(d => d.name)).size : 0; p.hidden = !(LIVE.code && LIVE.open && db) || !n; p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7.5" r="3.5"/><path d="M22 20v-1.5a4 4 0 0 0-3-3.8M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg><b>${n}</b>`; p.title = `作答中・${n} 人`; p.setAttribute("aria-label", p.title); }/* TBICON_V1 */
 function liveSub(){ liveUnsub(); if(!LIVE.code || !db || /[?&]join=/i.test(location.search)) return; const ref = liveDb().collection("slide_live").doc(LIVE.code);
   LIVE.unS = ref.onSnapshot(s => { LIVE.open = !!(s.exists && s.data().open); if(!LIVE.open){ liveUnsub(); LIVE.code = null; try { localStorage.removeItem("slides-live"); } catch(e){} } else if(!document.hidden && !s.metadata.hasPendingWrites && ((s.data().cur || {}).key || "") !== ((liveCur() || {}).key || "")){ LIVE.sig = ""; livePush(); } /* LIVELOOP_V2 只比對題目代號，不再無限重寫 */ livePill(); }, () => {});
   LIVE.unA = ref.collection("answers").onSnapshot(s => { LIVE.ans = s.docs.map(d => ({_id: d.id, ...d.data()})); livePill(); psSync(); if($("#modal").hidden){ document.querySelectorAll("#stage .sans").forEach(x => { if(!x.querySelector(".sform")) x.innerHTML = ""; }); paintAns(); gFit(); } }, err => console.warn("live answers", err)); }
@@ -2871,6 +2871,6 @@ fillSel(); LESSON = lessons.find(x=>x.id===curId) || SAMPLE; applyFlow();
 shuffle(); render(); fit();
 </script>
 <script src="radical-btn.js"></script>
-<script src="slides-plus.js?v=1991"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
+<script src="slides-plus.js?v=1992"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
 </body>
 </html>

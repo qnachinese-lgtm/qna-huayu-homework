@@ -702,7 +702,7 @@
 
   /* 每次換頁都要做的事 */
   const _r3 = render;
-  render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} return out; };
+  render = function(){ const out = _r3.apply(this, arguments); try { gexApply(); } catch(e){} try { logSave(); } catch(e){} try { rcPush(); } catch(e){} try { frPaint(); } catch(e){} try { livePill(); } catch(e){}/* LPILLCUR_V1992 */ return out; };
 
   /* ══ 按鈕 ══ */
   function mount(){
