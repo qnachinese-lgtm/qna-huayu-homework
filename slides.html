@@ -1147,11 +1147,11 @@ const gExSec = ex => `<div class="gsec gexs"><button type="button" class="gtag g
 const PCOL = ["var(--sky)","#C9DCF4","#DCCEF7","#CFE7E0","#B7D0EE"];/* NOYEL_V1965 句型色塊也不用黃色 */
 
 /* FLOW_V1 每一課自己挑步驟、排順序；同一套教材沿用 */
-const STEP_DEFS = {start:"開始", warm:"暖身", words:"生詞", words2:"短文生詞", text:"對話", text2:"對話二", read:"短文", dict:"聽寫", grammar:"語法", grammar2:"短文語法", clmap:"人物與路線", speak:"口說", qa:"問題與討論", qa2:"短文討論", culture:"文化", draw:"抽卡練習", order:"看圖排序", review:"複習"};
+const STEP_DEFS = {start:"開始", warm:"暖身", words:"生詞", words2:"短文生詞", text:"對話", text2:"對話二", read:"短文", dict:"聽寫", grammar:"語法", grammar2:"短文語法", clmap:"人物與路線", clpeople:"人物", speak:"口說", qa:"問題與討論", qa2:"短文討論", culture:"文化", draw:"抽卡練習", order:"看圖排序", review:"複習"};
 const DEFAULT_FLOW = ["start","words","text","dict","grammar","draw","review"];
 const flowOf = L => { const f = (L && Array.isArray(L.flow) && L.flow.length) ? L.flow.filter(k=>STEP_DEFS[k]) : DEFAULT_FLOW; return f[0]==="start" ? f : ["start", ...f.filter(k=>k!=="start")]; };
 let STEPS = DEFAULT_FLOW.map(k=>({key:k, name:STEP_DEFS[k]}));
-function applyFlow(){ const fl = flowOf(LESSON); STEPS = fl.map(k=>({key:k, name: k==="words" && isClL() ? "詞語解釋" : k==="read" && isClL() ? "原文" : k==="qa" && fl.includes("qa2") ? "對話討論" : k==="words" && fl.includes("words2") ? (fl.includes("text2") ? "生詞一" : "對話生詞") : fl.includes("text2") && k==="words2" ? "生詞二" : fl.includes("text2") && k==="text" ? "對話一" : k==="grammar" && fl.includes("grammar2") ? "對話語法" : STEP_DEFS[k]})); /* DLG2_V1 當代中文：生詞一、對話一、生詞二、對話二 */ step = Math.min(step, STEPS.length-1); }
+function applyFlow(){ const fl = flowOf(LESSON); STEPS = fl.map(k=>({key:k, name: k==="clmap" && fl.includes("clpeople") ? "路線" : k==="words" && isClL() ? "詞語解釋" : k==="read" && isClL() ? "原文" : k==="qa" && fl.includes("qa2") ? "對話討論" : k==="words" && fl.includes("words2") ? (fl.includes("text2") ? "生詞一" : "對話生詞") : fl.includes("text2") && k==="words2" ? "生詞二" : fl.includes("text2") && k==="text" ? "對話一" : k==="grammar" && fl.includes("grammar2") ? "對話語法" : STEP_DEFS[k]})); /* DLG2_V1 當代中文：生詞一、對話一、生詞二、對話二 */ step = Math.min(step, STEPS.length-1); }
 let gp = 0, gShow = false, gRev = {};
 /* GBLANK_V1 語法答案寫在空格線上（像聽寫），空格大小先留好，顯示答案時不會跳動 */
 /* GALIGN_V1 參考答案寫的是整句（例：我們坐著聊天吧，一直站著太累了）→ 對照題目，只取出空格裡的字（著、著） */
@@ -1413,8 +1413,9 @@ function render(){
       <div class="note"><b>建議</b><br>先讓學生兩人一組討論，再請幾位分享。</div>` : "";
   }
   /* CLBOOK_V1 人物與路線：路線一站一站、人物卡片 */
-  if(k==="clmap"){ const M = LESSON.clmap || {}, R = M.route || [], PP = M.people || [];
-    $("#title").textContent = "人物與路線"; $("#hint").textContent = "";
+  /* CLSPLIT_V2009 流程裡有「人物」這一步時，路線、人物分成兩頁，不用捲動 */
+  if(k==="clmap"||k==="clpeople"){ const M = LESSON.clmap || {}, SPL = flowOf(LESSON).includes("clpeople"), R = (SPL && k==="clpeople") ? [] : (M.route || []), PP = (SPL && k==="clmap") ? [] : (M.people || []);
+    $("#title").textContent = SPL ? (k==="clmap" ? "路線" : "人物") : "人物與路線"; $("#hint").textContent = "";
     st.innerHTML = `<div class="pop clmapv">${R.length ? `<div class="clsec">路線</div><div class="clroute">${R.map((r, i) => `${i ? `<span class="clarr">→</span>` : ""}<div class="clstop"><b>${esc(r.name||"")}</b><small>${esc(r.note||"")}</small></div>`).join("")}</div>` : ""}
       ${PP.length ? `<div class="clsec">人物</div><div class="clppl">${PP.map(p => `<div class="clp1" data-side="${esc(p.side||"")}"><b>${esc(p.name||"")}</b><span class="clside">${esc(p.side||"")}</span><small>${esc(p.note||"")}</small></div>`).join("")}</div>` : ""}
       ${!R.length && !PP.length ? `<div class="center"><div class="tr" style="visibility:visible">這一課還沒有人物與路線。</div></div>` : ""}</div>`;
@@ -2872,6 +2873,6 @@ fillSel(); LESSON = lessons.find(x=>x.id===curId) || SAMPLE; applyFlow();
 shuffle(); render(); fit();
 </script>
 <script src="radical-btn.js"></script>
-<script src="slides-plus.js?v=2007"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
+<script src="slides-plus.js?v=2009"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
 </body>
 </html>
