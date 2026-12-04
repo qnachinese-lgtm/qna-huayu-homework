@@ -30,6 +30,10 @@
 #spToast button{all:unset;cursor:pointer;background:#fff;color:#1E4C86;font-weight:700;border-radius:999px;padding:4px 12px;font-size:14px}
 .spimg{width:150px;height:150px;object-fit:contain;border-radius:18px;background:#fff;margin-bottom:4px}
 .sp-hasimg .big{font-size:70px!important}
+/* WIMGSIDE_V1983 Quinn：圖片放上面要捲動——改成圖片在左、生詞在右 */
+.sp-hasimg{display:grid!important;grid-template-columns:auto auto;column-gap:40px;align-content:center;justify-content:center;justify-items:center}
+.sp-hasimg>*{grid-column:2}
+.sp-hasimg>.spimg{grid-column:1;grid-row:1/span 4;align-self:center;width:210px;height:210px;margin:0}
 #spBtn{font-size:18px}
 .sp-pan{position:fixed;top:70px;right:20px;width:340px;max-width:calc(100vw - 32px);background:#fff;border:2px solid var(--line,#D9E3F1);border-radius:20px;box-shadow:0 14px 40px rgba(30,76,134,.22);z-index:9000;padding:14px;font-family:"Noto Sans","DFKai-SB","BiauKai","標楷體","KaiTi",sans-serif}
 .sp-pan[hidden]{display:none}
@@ -489,13 +493,13 @@
   /* GFIT2_V1981 Quinn：「儘量不要讓我捲動」——語法頁放不下時，字一點一點縮小（最小到 72%），盡量一頁看完 */
   function gFit2(){ const st = Q('#stage'); if (!st || !/^grammar/.test(stepKey() || '')) return; let g = 1; st.style.setProperty('--gs', 1);
     for (let i = 0; i < 14 && st.scrollHeight > st.clientHeight + 2 && g > 0.72; i++){ g = +(g - 0.02).toFixed(2); st.style.setProperty('--gs', g); } }
-  function gexApply(){ document.querySelectorAll('#stage .gexs').forEach((sec, i) => { const n = gexMem[gexKey(i)] || 0, lis = sec.querySelectorAll('.gex li');
+  function gexApply(){ document.querySelectorAll('#stage .gexs').forEach((sec, i) => { const k0 = gexKey(i), n = (k0 in gexMem) ? gexMem[k0] : 1e9/* EXSHOW_V1983 例句預設直接顯示 */, lis = sec.querySelectorAll('.gex li');
     lis.forEach((li, j) => { li.hidden = j >= n; }); const b = sec.querySelector('[data-gexs]'); if (b){ b.classList.toggle('on', n > 0); b.textContent = n >= lis.length && lis.length ? '例句' : '例句 ▸'; } }); try { gFit2(); } catch(e){} }
   function gexStep(d){ const secs = [...document.querySelectorAll('#stage .gexs')]; if (!secs.length) return false;
-    if (d > 0){ for (let i = 0; i < secs.length; i++){ const n = secs[i].querySelectorAll('.gex li').length, k = gexKey(i); if ((gexMem[k] || 0) < n){ gexMem[k] = n; gexApply(); return true; }/* EXALL_V1981 一次全部出現 */ } return false; }
-    for (let i = secs.length - 1; i >= 0; i--){ const k = gexKey(i); if (gexMem[k] > 0){ gexMem[k] = 0; gexApply(); return true; } } return false; }
+    if (d > 0){ for (let i = 0; i < secs.length; i++){ const n = secs[i].querySelectorAll('.gex li').length, k = gexKey(i); if (((k in gexMem) ? gexMem[k] : 1e9) < n){ gexMem[k] = n; gexApply(); return true; }/* EXALL_V1981 一次全部出現 */ } return false; }
+    return false; }
   document.addEventListener('click', e => { const b = e.target.closest('#stage [data-gexs]'); if (!b) return; e.stopPropagation(); const secs = [...document.querySelectorAll('#stage .gexs')], i = secs.indexOf(b.closest('.gexs')), k = gexKey(i), n = secs[i].querySelectorAll('.gex li').length;
-    gexMem[k] = (gexMem[k] || 0) >= n ? 0 : n; gexApply(); }, true);
+    gexMem[k] = ((k in gexMem) ? gexMem[k] : 1e9) >= n ? 0 : n; gexApply(); }, true);
   const _adv = advance;
   advance = function(d){ try { if (/^grammar/.test(stepKey()) && gexStep(d)) return; } catch(e){} return _adv.apply(this, arguments); };
 
