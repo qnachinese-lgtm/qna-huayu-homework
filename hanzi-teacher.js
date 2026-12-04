@@ -437,6 +437,8 @@ try{ if ((S.students || []).length || (S.lessons || []).length){ splitHz(); rend
   function lockOf(s, e){
     try {
       if (!s || !e || L(e) || hasOvr(e)) return null;
+      /* SINGLEFEE_V1986 單堂付費的期間：鎖單堂價，不鎖班級級距 */
+      if (Array.isArray(s.fee_spans) && typeof eIsGrp === 'function' && eIsGrp(s, e)){ var d0 = String(e.date || ''); var sp = s.fee_spans.find(function(x){ return x && x.amt != null && !isNaN(Number(x.amt)) && d0 >= String(x.from || '') && (!x.to || d0 <= x.to); }); if (sp) return { amt: Number(sp.amt), at: new Date().toISOString().slice(0, 10) }; }
       var ti = (typeof eIsGrp === 'function' && eIsGrp(s, e) && typeof tierInfoOf === 'function') ? tierInfoOf(s) : null;
       if (ti){ var h = logHours(e); if (h != null){ var m = ti.tiers.find(function(x){ return Math.abs(Number(x.h) - h) < 0.01; }); if (m) return { amt: Number(m.amt), at: new Date().toISOString().slice(0, 10) }; } }
       var u = oT(s, e); if (u == null || u === '' || isNaN(Number(u))) return null;
