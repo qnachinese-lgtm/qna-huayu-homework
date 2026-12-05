@@ -14083,6 +14083,8 @@ function renderStudentProfile(){
   else if(tab==='perf')body=spPerfTab(s);/* PERF_V1541 */
   else body=spPayTab(s,bill,cur);
 
+  /* SPV3_V2013 新版學生頁；出錯就退回舊版 */
+  try{el.innerHTML=spV3Page({s:s,tab:tab,A:A,logs:logs,bill:bill,nx:nx,pend:pend,cur:cur,used:used,chips:chips,sc:sc,body:body});return;}catch(err){console.warn('SPV3',err);}
   el.innerHTML='<div class="sp-wrap">'
     +'<div class="sp-back"><button class="btn btn-sm btn-ghost" data-act="stuBack">← 回學生列表</button></div>'
     +'<div class="sp-hd">'
@@ -27922,3 +27924,139 @@ H.earnView=(ym)=>{
 
 /* SPCLEAR_V2011 Quinn：「學生那邊的內容，有些點擊進去看不太懂」——每個分頁下面加一句這一頁在看什麼 */
 function spTabHint(t){const H={ov:'最近的上課、回饋單和學習進度，一頁看完',log:'每一堂課：日期、時數、這堂多少錢、課後小結；右邊可以寫這堂的回饋單，或修改這一堂',hw:'老師派的每一份作業和分數',perf:'學生做練習題的答對率，按題型分開，看哪一種最弱',pay:'收到的每一筆學費，跟上課費用對帳'};return H[t]?'<div style="font-size:13px;color:#6B7890;padding:8px 2px 0">💡 '+H[t]+'</div>':'';}
+
+/* ══════ SPV3_V2013 Quinn：學生頁重新設計，選了第三版（日曆＋要處理的事）
+   上面：漸層大卡（名字、兩句白話現況、記一堂課＋四顆按鈕）
+   分頁：總覽／上課記錄／學費／作業／練習答對率／報告與工具
+   總覽：上課日曆＋要處理的事＋學費圓環＋最近上課；原本總覽的細節收在最下面「更多資料」 ══════ */
+function spV3Css(){if(document.getElementById('spv3-css'))return;const c=document.createElement('style');c.id='spv3-css';
+c.textContent='.v3-hero{background:linear-gradient(120deg,#FDE7D9,#E7F0FB);border-radius:26px;padding:24px 28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}'
++'.v3-av{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:46px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer;flex:none}'
++'.v3-id{flex:1 1 360px;min-width:0}.v3-nm{font-size:30px;font-weight:800;color:#2B2A33;line-height:1.2}'
++'.v3-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.v3-meta .tag{margin:0}'
++'.v3-say{font-size:16.5px;margin-top:10px;line-height:1.7;color:#2B2A33}.v3-say b{font-weight:800}.v3-say .r{color:#C2405A}'
++'.v3-acts{display:flex;flex-direction:column;gap:8px;min-width:220px}'
++'.v3-pri{background:#2B2A33;color:#fff;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}'
++'.v3-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v3-mini .btn,.v3-mini a{background:#fff;border:0;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);justify-content:center;text-align:center}'
++'.v3-more{background:transparent!important;box-shadow:none!important;color:#6A6475;font-size:13px}'
++'.v3-tabs{display:flex;gap:24px;margin:22px 4px 16px;border-bottom:1px solid #EAE4DA;flex-wrap:wrap}'
++'.v3-tab{background:none;border:0;padding:0 0 12px;font:inherit;font-size:16px;color:#8A8494;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}'
++'.v3-tab .n{font-size:13px;margin-left:4px;opacity:.8}.v3-tab.on{color:#2B2A33;font-weight:800;border-bottom-color:#E8667E}'
++'.v3-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}@media(max-width:900px){.v3-grid{grid-template-columns:1fr}}'
++'.v3-box{background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,.04)}'
++'.v3-box h3{margin:0 0 14px;font-size:17px;display:flex;align-items:center;gap:8px}.v3-box h3 .sm{font-weight:400;color:#8A8494;font-size:13px;margin-left:auto;display:flex;gap:6px;align-items:center}'
++'.v3-nav{background:none;border:1px solid #EAE4DA;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;color:#6A6475;cursor:pointer}'
++'.v3-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.v3-cal .h{font-size:12px;color:#8A8494}'
++'.v3-cal .c{min-height:62px;border-radius:12px;background:#F6F2EC;font-size:13px;color:#8A8494;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-between}'
++'.v3-cal .c.x{background:transparent}.v3-cal .c.t{outline:2px solid #E8667E}'
++'.v3-cal .c.on{background:#E3F4EA;color:#1F7A52;font-weight:700}.v3-cal .c.lv{background:#FFF4DE;color:#A86A00;font-weight:700}.v3-cal .c.pl{background:#EEF4FB;color:#1E4C86;font-weight:700}'
++'.v3-cal .c small{font-weight:400;font-size:11px;line-height:1.3}'
++'.v3-lg{display:flex;gap:12px;font-size:12px;color:#8A8494;margin-top:10px}.v3-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}'
++'.v3-todo{display:flex;flex-direction:column;gap:10px}.v3-td{display:flex;align-items:center;gap:12px;border-radius:14px;padding:11px 14px;background:#FFF5F2}'
++'.v3-td.y{background:#FFF8E6}.v3-td.b{background:#EEF4FB}.v3-td.g{background:#EEF8F2}.v3-td .i{font-size:22px}.v3-td .t{flex:1;font-size:14.5px;line-height:1.45}.v3-td .t small{display:block;color:#8A8494;font-size:12.5px}'
++'.v3-td .btn{background:#2B2A33;color:#fff;border:0;white-space:nowrap}'
++'.v3-money{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.v3-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none}'
++'.v3-ring>div{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-size:12px;color:#8A8494;line-height:1.3}.v3-ring b{display:block;font-size:16px;color:#2B2A33}'
++'.v3-ml{display:grid;grid-template-columns:auto auto;gap:4px 22px;font-size:14px}.v3-ml b{text-align:right}'
++'.v3-tb{width:100%;border-collapse:collapse;font-size:14px}.v3-tb th{font-size:12px;color:#8A8494;font-weight:400;text-align:left;padding:6px 8px}.v3-tb td{padding:10px 8px;border-top:1px solid #F1ECE4}'
++'.v3-no{color:#C2405A;font-size:13px}.v3-link{background:none;border:0;color:#6A6475;font:inherit;font-size:13px;cursor:pointer}'
++'.v3-extra{margin-top:18px}.v3-extra>summary{cursor:pointer;color:#6A6475;font-size:14px;padding:6px 4px}';
+document.head.appendChild(c);}
+let SPV3_CAL=null;
+H.spCal=(ym)=>{SPV3_CAL={sid:S.stuId,ym:ym};render();};
+function spV3Facts(s,A,logs,bill,nx,cur){
+  const held=logs.filter(x=>x.e.status!=='leave');
+  const last=held.length?String(held[0].e.date):'';
+  const today=localToday();
+  const wk=last?Math.floor((new Date(today+'T00:00:00')-new Date(last+'T00:00:00'))/604800000):null;
+  let fee=null;try{if(held.length&&typeof lessonFee==='function')fee=lessonFee(s,held[0].e);}catch(e){}
+  if(fee==null&&s.tuition!=null&&s.tuition!==''&&!isNaN(Number(s.tuition)))fee=Number(s.tuition);
+  const left=(bill&&bill.due<-0.01)?-bill.due:0;
+  const nLeft=(left&&fee)?Math.floor(left/fee+1e-6):null;
+  const noNote=held.filter(x=>!String(x.e.note||'').trim()).length;
+  return {last:last,wk:wk,fee:fee,left:left,nLeft:nLeft,noNote:noNote,held:held};}
+function spV3Say(s,A,F,bill,nx,cur,used){
+  const u=(typeof unitLabel==='function')?unitLabel(s):'堂';
+  const p1='上了 <b>'+A.att+' 堂</b>'+((used!=null&&u!=='堂')?'（'+((typeof fmtQty==='function')?fmtQty(used):used)+' '+u+'）':'')+(A.rate!=null?'，出席率 <b>'+A.rate+'%</b>':'')+(A.leave?'，請假 '+A.leave+' 次':'')+(A.absent?'，缺席 '+A.absent+' 次':'')+'。';
+  const bits=[];
+  if(nx)bits.push('下次上課 <b>'+esc(nx)+'</b>');
+  else if(F.wk!=null&&F.wk>=2)bits.push('已經 <b class="r">'+F.wk+' 週</b>沒上課');
+  else if(!A.total)bits.push('還沒開始上課');
+  if(IS_OWNER&&bill){
+    if(bill.due>0.01)bits.push('學費還欠 <b class="r">'+money(bill.due,cur)+'</b>');
+    else if(F.left)bits.push('學費還剩 <b>'+money(F.left,cur)+'</b>'+(F.nLeft!=null?'，大約夠上 <b'+(F.nLeft<=2?' class="r"':'')+'>'+F.nLeft+' 堂</b>':''));
+    else if(A.total)bits.push('學費已結清');}
+  return p1+(bits.length?'<br>'+bits.join('，')+'。':'');}
+function spV3Cal(s,logs,nx){
+  const today=localToday();
+  let ym=(SPV3_CAL&&SPV3_CAL.sid===s.id&&SPV3_CAL.ym)||(logs.length&&String(logs[0].e.date).slice(0,7)>=today.slice(0,7)?today.slice(0,7):(logs.length?String(logs[0].e.date).slice(0,7):today.slice(0,7)));
+  const y=Number(ym.slice(0,4)),m=Number(ym.slice(5,7));
+  const shift=n=>{const d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+  const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),pad=(first.getDay()+6)%7;
+  const by={};logs.forEach(x=>{const d=String(x.e.date);if(d.slice(0,7)===ym)(by[d]=by[d]||[]).push(x.e);});
+  const pl={};try{(typeof studentPlanned==='function'?studentPlanned(s):[]).forEach(p=>{if(p&&p.date&&String(p.date).slice(0,7)===ym&&!by[p.date])pl[p.date]=p;});}catch(e){}
+  let h='';['一','二','三','四','五','六','日'].forEach(w=>h+='<div class="h">'+w+'</div>');
+  for(let i=0;i<pad;i++)h+='<div class="c x"></div>';
+  for(let d=1;d<=days;d++){const ds=ym+'-'+String(d).padStart(2,'0');const L=by[ds];const P=pl[ds];
+    let cls='c',sub='';
+    if(L){const lv=L.every(e=>e.status==='leave');cls+=lv?' lv':' on';
+      sub=L.map(e=>e.status==='leave'?'請假':(String(e.start||'')+((typeof logHours==='function'&&logHours(e)!=null)?'・'+logHours(e)+'h':''))).join('<br>');}
+    else if(P){cls+=' pl';sub='預排 '+esc(P.start||'');}
+    if(ds===today)cls+=' t';
+    h+='<div class="'+cls+'"><span>'+d+'</span><small>'+sub+'</small></div>';}
+  const n=Object.keys(by).reduce((a,k)=>a+by[k].filter(e=>e.status!=='leave').length,0);
+  return '<div class="v3-box"><h3>📅 '+y+' 年 '+m+' 月上課日曆<span class="sm">'+n+' 堂'
+    +'<button type="button" class="v3-nav" data-act="spCal" data-id="'+shift(-1)+'">‹ 上個月</button><button type="button" class="v3-nav" data-act="spCal" data-id="'+shift(1)+'">下個月 ›</button></span></h3>'
+    +'<div class="v3-cal">'+h+'</div><div class="v3-lg"><span><i style="background:#E3F4EA"></i>有上課</span><span><i style="background:#FFF4DE"></i>請假</span><span><i style="background:#EEF4FB"></i>已預排</span><span><i style="outline:2px solid #E8667E;background:#fff"></i>今天</span></div></div>';}
+function spV3Todo(s,A,F,bill,nx,cur,pend){
+  const it=[];const td=(c,i,t,sub,act,id,lab)=>'<div class="v3-td '+c+'"><span class="i">'+i+'</span><div class="t">'+t+(sub?'<small>'+sub+'</small>':'')+'</div>'+(act?'<button type="button" class="btn btn-sm" data-act="'+act+'" data-id="'+esc(id||'')+'">'+lab+'</button>':'')+'</div>';
+  const enr=(typeof enrollOf==='function')?enrollOf(s):'active';
+  if(!nx&&enr==='active')it.push(td('','📅','還沒排下一堂',F.last?'最後一堂是 '+esc(F.last)+(F.wk?'，'+F.wk+' 週前':''):'還沒有上課記錄','planClass',s.class_type==='團班'?((typeof stuGroups==='function'&&stuGroups(s)[0])||''):('S:'+s.id),'排課'));
+  if(IS_OWNER&&bill&&bill.due>0.01)it.push(td('','💳','學費還欠 '+money(bill.due,cur),'','payments',s.id,'記繳費'));
+  else if(IS_OWNER&&F.nLeft!=null&&F.nLeft<=2)it.push(td('y','💰','學費快用完','還剩 '+money(F.left,cur)+'，大約 '+F.nLeft+' 堂','remindMsg',s.id,'提醒他'));
+  if(pend)it.push(td('b','📥',pend+' 份作業等妳批改','學生已經交了','stuTab','hw','去批改'));
+  if(F.noNote)it.push(td('b','✍️',F.noNote+' 堂沒寫課後小結','學生在自己頁面看得到','stuTab','log','去補'));
+  try{const w=(typeof pfWeakest==='function')?pfWeakest(s.id):null;if(w){const pc=pfPct(w.ok,w.tot);if(pc<60)it.push(td('y','📊','最弱題型：'+esc(w.lab)+' '+pc+'%',w.ok+' / '+w.tot+' 題','stuTab','perf','看看'));}}catch(e){}
+  return '<div class="v3-box"><h3>✅ 要處理的事<span class="sm">'+it.length+' 件</span></h3><div class="v3-todo">'
+    +(it.length?it.join(''):td('g','👍','目前沒有要處理的事','',null))+'</div></div>';}
+function spV3Money(s,bill,F,cur){
+  if(!IS_OWNER||!bill)return '';
+  const paid=Math.round((bill.paid||0)*100)/100,ch=Math.round(((bill.charge||0)-(bill.waived||0))*100)/100;
+  let pct=0,lab='',val='',col='#F5B83D';
+  if(bill.due>0.01){lab='還欠';val=money(bill.due,cur);col='#E8667E';pct=ch?Math.min(100,bill.due/ch*100):100;}
+  else if(F.left){lab='還剩';val=money(F.left,cur);pct=paid?Math.max(2,F.left/paid*100):0;}
+  else{lab=bill.items&&bill.items.length?'已結清':'還沒開始';val='';pct=0;}
+  return '<div class="v3-box"><h3>💰 學費<span class="sm"><button type="button" class="v3-link" data-act="stuTab" data-id="pay">看繳費記錄 →</button></span></h3><div class="v3-money">'
+    +'<div class="v3-ring" style="background:conic-gradient('+col+' 0 '+pct+'%,#EFE9E1 '+pct+'% 100%)"><div><span>'+lab+'<b>'+esc(val)+'</b></span></div></div>'
+    +'<div class="v3-ml"><span>已收</span><b>'+money(paid,cur)+'</b><span>已上課</span><b>'+money(ch,cur)+'</b>'+(F.fee!=null?'<span>每堂</span><b>'+money(F.fee,cur)+'</b>':'')+'</div></div></div>';}
+function spV3Recent(s,logs,cur){
+  const R=logs.slice(0,5);if(!R.length)return '';
+  const rows=R.map(x=>{const e=x.e;const lv=e.status==='leave',ab=e.status==='absent';
+    let fee='';if(IS_OWNER){const grp=(typeof eIsGrp==='function')?eIsGrp(s,e):(s.class_type==='團班');const bl=!e.free&&(grp||!lv);let f=null;try{f=bl&&typeof lessonFee==='function'?lessonFee(s,e):null;}catch(er){}fee='<td style="text-align:right">'+(bl?(f==null?'<span class="v3-no">沒填單價</span>':money(f,cur)):'—')+'</td>';}
+    const h=(typeof logHours==='function')?logHours(e):null;
+    return '<tr><td><b>'+esc(String(e.date).slice(5).replace('-','/'))+'</b> '+esc(spWd(e.date))+'</td><td>'+esc((e.start||'')+(e.end?'–'+e.end:''))+'</td><td>'+(h!=null?h:'—')+'</td>'
+      +'<td>'+(lv?'<span class="sp-pill lv">請假</span>':ab?'<span class="sp-pill ab">缺席</span>':'<span class="sp-pill" style="background:#E3F4EA;color:#1F7A52">出席</span>')+'</td>'
+      +'<td>'+(e.note?esc(e.note):(lv?'':'<span class="v3-no">還沒寫</span>'))+'</td>'+fee
+      +'<td style="text-align:right"><button type="button" class="btn btn-sm" data-act="editLogRow" data-id="'+s.id+'::'+x.i+'">✏️ 修改</button></td></tr>';}).join('');
+  return '<div class="v3-box" style="margin-top:18px"><h3>🕒 最近上課<span class="sm"><button type="button" class="v3-link" data-act="stuTab" data-id="log">看全部 '+logs.length+' 堂 →</button></span></h3>'
+    +'<div style="overflow-x:auto"><table class="v3-tb"><tr><th>日期</th><th>時間</th><th>時數</th><th>狀態</th><th>課後小結</th>'+(IS_OWNER?'<th style="text-align:right">費用</th>':'')+'<th></th></tr>'+rows+'</table></div></div>';}
+function spV3Page(o){
+  spV3Css();const s=o.s;
+  const F=spV3Facts(s,o.A,o.logs,o.bill,o.nx,o.cur);
+  const meta=o.chips+'<span class="tag">📖 '+esc(s.textbook||'—')+'</span>'
+    +((typeof fmtSchedule==='function'&&fmtSchedule(s)&&fmtSchedule(s)!=='—')?'<span class="tag">🕒 '+esc(fmtSchedule(s))+'</span>':'');
+  const meet=/^https?:\/\//i.test(s.meet_url||'')?'<a class="btn btn-sm" href="'+esc(s.meet_url)+'" target="_blank" rel="noopener">🎥 進教室</a>':'<button type="button" class="btn btn-sm" data-act="editStudent" data-id="'+s.id+'" title="還沒設定教室連結，按這裡去填">🎥 設定教室</button>';
+  const acts='<div class="v3-acts"><button type="button" class="v3-pri" data-act="classLog" data-id="'+s.id+'">📝 記一堂課</button><div class="v3-mini">'
+    +meet+(IS_OWNER?'<button type="button" class="btn btn-sm" data-act="payments" data-id="'+s.id+'">💰 記繳費</button>':'')
+    +'<button type="button" class="btn btn-sm" data-act="fbOpen" data-id="'+s.id+'">💬 寫回饋單</button><button type="button" class="btn btn-sm" data-act="editStudent" data-id="'+s.id+'">✏️ 編輯資料</button></div></div>';
+  const T=(k,lab,n,act)=>'<button type="button" class="v3-tab'+(o.tab===k?' on':'')+'" data-act="'+(act||'stuTab')+'" data-id="'+(act?s.id:k)+'">'+lab+(n!=null?'<span class="n">'+n+'</span>':'')+'</button>';
+  const tabs='<div class="v3-tabs">'+T('ov','總覽')+T('log','上課記錄',o.A.total)+(IS_OWNER?T('pay','學費',(s.payments||[]).length):'')+T('hw','作業',o.sc.length)+T('perf','練習答對率')+T('tools','報告與工具',null,'stuTools')+'</div>';
+  let body=o.body;
+  if(o.tab==='ov')body='<div class="v3-grid">'+spV3Cal(s,o.logs,o.nx)+'<div style="display:flex;flex-direction:column;gap:18px">'+spV3Todo(s,o.A,F,o.bill,o.nx,o.cur,o.pend)+spV3Money(s,o.bill,F,o.cur)+'</div></div>'
+    +spV3Recent(s,o.logs,o.cur)+'<details class="v3-extra"><summary>更多資料（學費設定、進度、回饋單⋯）</summary><div style="margin-top:10px">'+o.body+'</div></details>';
+  return '<div class="sp-wrap">'
+    +'<div class="sp-back"><button class="btn btn-sm btn-ghost" data-act="stuBack">← 回學生列表</button></div>'
+    +'<div class="v3-hero"><div class="v3-av" data-act="avPick" data-id="'+s.id+'" title="換頭像">'+((typeof avEmoji==='function')?avEmoji(s):'🙂')+'</div>'
+    +'<div class="v3-id"><div class="v3-nm">'+esc(s.name||'')+'</div><div class="v3-meta">'+meta+'</div><div class="v3-say">'+spV3Say(s,o.A,F,o.bill,o.nx,o.cur,o.used)+'</div></div>'+acts+'</div>'
+    +(typeof chkinCard==='function'?chkinCard(s):'')
+    +tabs+'<div class="sp-body">'+body+'</div></div>';}
