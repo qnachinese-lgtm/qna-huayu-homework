@@ -2760,14 +2760,21 @@ function qAlign(){ try { document.querySelectorAll(".gqs").forEach(g => { const 
     if(ok) ps.forEach(p => p.style.minWidth = Math.ceil(w) + "px"); else g.classList.add("qstack"); }); } catch(e){} }
 (function(){ const _r = render; render = function(){ _r(); qAlign(); setTimeout(qAlign, 450); }; })();
 window.addEventListener("resize", () => qAlign());
-/* TZOOM_V1 對話、短文頁：A− A＋ 放大縮小（記在這台電腦） */
+/* TZOOM_V1 對話、短文頁：A− A＋ 放大縮小（記在這台電腦）
+   PZOOM_V2018 Quinn：「每一頁PPT那邊希望可以縮小放大」——改成每一種頁面都有 A− 100% A＋，
+   各頁分開記（生詞卡放大不會影響語法頁）；點中間的百分比回到 100%；鍵盤 + / − 也可以。 */
 var TZ; try { TZ = +localStorage.getItem("slides-tz") || 1; } catch(e){ TZ = 1; }
-function tzApply(){ const k = STEPS[step] && STEPS[step].key, on = ["text","text2","read"].includes(k), st = $("#stage"); if(!st) return; st.classList.toggle("tzoom", on && TZ !== 1); st.style.setProperty("--tz", TZ);
-  const ct = $("#ctrl"); if(!on || !ct || ct.querySelector(".tzbar")) return; const b = document.createElement("span"); b.className = "tzbar";
-  b.innerHTML = `<button type="button" class="btn ghost" data-tz="-1" title="字變小" aria-label="字變小">A−</button><span class="tzv">${Math.round(TZ*100)}%</span><button type="button" class="btn ghost" data-tz="1" title="字變大" aria-label="字變大">A＋</button>`;
-  const gap = ct.querySelector(".gap"); gap ? ct.insertBefore(b, gap) : ct.appendChild(b); }
+var TZM; try { TZM = JSON.parse(localStorage.getItem("slides-tzm") || "{}") || {}; } catch(e){ TZM = {}; }
+function tzKey(){ return STEPS[step] && STEPS[step].key; }
+function tzGet(k){ if(TZM[k] != null) return +TZM[k] || 1; return ["text","text2","read"].includes(k) ? TZ : 1; }
+function tzApply(){ const k = tzKey(), on = !!k && k !== "start", st = $("#stage"); if(!st) return; const z = on ? tzGet(k) : 1; st.classList.toggle("tzoom", on && z !== 1); st.style.setProperty("--tz", z);
+  const ct = $("#ctrl"); if(!ct) return; let b = ct.querySelector(".tzbar"); if(!on){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement("span"); b.className = "tzbar"; const gap = ct.querySelector(".gap"); gap ? ct.insertBefore(b, gap) : ct.appendChild(b); }
+  b.innerHTML = `<button type="button" class="btn ghost" data-tz="-1" title="縮小（鍵盤 −）" aria-label="縮小">A−</button><button type="button" class="tzv" data-tz="0" title="回到 100%" style="all:unset;cursor:pointer;min-width:3.2em;text-align:center">${Math.round(z*100)}%</button><button type="button" class="btn ghost" data-tz="1" title="放大（鍵盤 +）" aria-label="放大">A＋</button>`; }
 (function(){ const _r = render; render = function(){ _r(); try { tzApply(); } catch(e){} }; })();
-document.addEventListener("click", e => { const b = e.target.closest("[data-tz]"); if(!b) return; TZ = Math.max(0.8, Math.min(2, +((TZ||1) + 0.2 * (+b.dataset.tz)).toFixed(1))); try { localStorage.setItem("slides-tz", TZ); } catch(err){} render(); });
+function tzStep(d){ const k = tzKey(); if(!k || k === "start") return; const cur = tzGet(k); const v = d === 0 ? 1 : Math.max(0.6, Math.min(2, +(cur + 0.1 * d).toFixed(1))); TZM[k] = v; try { localStorage.setItem("slides-tzm", JSON.stringify(TZM)); } catch(err){} render(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-tz]"); if(!b) return; tzStep(+b.dataset.tz); });
+document.addEventListener("keydown", e => { if(e.ctrlKey || e.metaKey || e.altKey) return; const tg = e.target; if(tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return; if(e.key === "+" || e.key === "=") { tzStep(1); e.preventDefault(); } else if(e.key === "-" || e.key === "_") { tzStep(-1); e.preventDefault(); } });
 /* 學生端：slides.html?join=代碼 */
 /* JOINAUTH_V1 學生用學習平台的帳號登入再作答；答案會自動存進他自己的練習題 */
 (function joinApp(){ const m = location.search.match(/[?&]join=([A-Z0-9]{4,10})/i); if(!m) return;
@@ -2873,6 +2880,6 @@ fillSel(); LESSON = lessons.find(x=>x.id===curId) || SAMPLE; applyFlow();
 shuffle(); render(); fit();
 </script>
 <script src="radical-btn.js"></script>
-<script src="slides-plus.js?v=2012"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
+<script src="slides-plus.js?v=2018"></script><!-- SLIDEPLUS_V1959 記住頁數、抽籤計時、生詞圖、課後作業、講義 -->
 </body>
 </html>
