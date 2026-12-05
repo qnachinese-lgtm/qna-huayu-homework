@@ -14010,7 +14010,7 @@ function spStatPill(e){
   if(!e)return '';
   if(e.status==='leave')return '<span class="sp-pill lv">請假</span>';
   if(e.status==='absent')return '<span class="sp-pill ab">缺席</span>';
-  return '';}
+  return '<span class="sp-pill" style="background:#EAF6EF;color:#2F8F6B">✓ 出席</span>';/* SPCLEAR_V2011 本來出席是空白，看起來像沒填 */}
 
 function renderStudentProfile(){
   spCss();
@@ -14042,12 +14042,10 @@ function renderStudentProfile(){
 
   const acts='<button class="btn btn-sm btn-primary" data-act="classLog" data-id="'+s.id+'">📝 記一堂課</button>'
     +'<button class="btn btn-sm" data-act="fbOpen" data-id="'+s.id+'">💬 寫回饋單</button>'
-    +'<button class="btn btn-sm" data-act="wkReport" data-id="'+s.id+'" title="整理這一週的狀況，複製給學生或家長">📋 週報</button>'
     +(IS_OWNER?'<button class="btn btn-sm" data-act="payments" data-id="'+s.id+'">💰 記繳費</button>':'')
-    +'<button class="btn btn-sm" data-act="editStudent" data-id="'+s.id+'">✏️ 編輯</button>'
-    +'<button class="btn btn-sm" data-act="stuExport" data-id="'+s.id+'">📤 匯出</button>'
+    +'<button class="btn btn-sm" data-act="editStudent" data-id="'+s.id+'" title="改學生的基本資料、學費、上課時間">✏️ 編輯資料</button>'
     +(/^https?:\/\//i.test(s.meet_url||'')?'<a class="btn btn-sm btn-accent" href="'+esc(s.meet_url)+'" target="_blank" rel="noopener">🎥 教室</a>':'')
-    +'<button class="btn btn-sm btn-ghost" data-act="stuTools" data-id="'+s.id+'">⋯ 更多工具</button>';
+    +'<button class="btn btn-sm btn-ghost" data-act="stuTools" data-id="'+s.id+'" title="週報、匯出、學習報告、證書、提醒訊息⋯">⋯ 更多（週報、匯出⋯）</button>';
 
   const tiles='<div class="sp-tiles">'
     +'<div class="sp-tile"><div class="k">已上</div><div class="v">'+((used==null)?'—':((typeof fmtQty==='function'?fmtQty(used):used)+' '+((typeof unitLabel==='function')?unitLabel(s):'堂')))+'</div><div class="s">共 '+A.total+' 筆記錄</div></div>'
@@ -14061,9 +14059,9 @@ function renderStudentProfile(){
              連上課記錄都沒有＝還沒開始。寫「已結清」兩種都不對。 */
           const _sub=(bill.unknown>0)?'還沒設定學費':'還沒開始上課';
           return '<div class="sp-tile"><div class="k">目前結餘</div><div class="v" style="color:var(--muted,#8E9CAF)">—</div><div class="s">'+_sub+'</div></div>';}
-        return '<div class="sp-tile '+(Math.abs(bill.due)<0.01?'ok':(bill.due>0?'due':''))+'"><div class="k">目前結餘</div><div class="v">'
-        +(Math.abs(bill.due)<0.01?'已結清':(bill.due>0?('尚欠 '+money(bill.due,cur)):('預繳 '+money(-bill.due,cur))))
-        +'</div><div class="s">應收 '+money(Math.round((bill.charge-(bill.waived||0))*100)/100,cur)+((bill.waived>0)?('<span style="opacity:.75">（原本 '+money(bill.charge,cur)+'，少收 '+money(bill.waived,cur)+'）</span>'):'')+'</div></div>';})():'')/* WVSHOW_V1631 應收要扣掉已處理（少收）的部分 */
+        return '<div class="sp-tile '+(Math.abs(bill.due)<0.01?'ok':(bill.due>0?'due':''))+'"><div class="k">學費結餘</div><div class="v">'
+        +(Math.abs(bill.due)<0.01?'已結清':(bill.due>0?('還欠 '+money(bill.due,cur)):('預付還剩 '+money(-bill.due,cur))))
+        +'</div><div class="s">已收 '+money(Math.round((bill.paid||0)*100)/100,cur)+' − 上課費 '+money(Math.round((bill.charge-(bill.waived||0))*100)/100,cur)+((bill.waived>0)?('<span style="opacity:.75">（原本 '+money(bill.charge,cur)+'，少收 '+money(bill.waived,cur)+'）</span>'):'')+'</div></div>';})():'')/* WVSHOW_V1631 應收要扣掉已處理（少收）的部分 */
     +'<div class="sp-tile"><div class="k">下次上課</div><div class="v">'+(nx?esc(nx):'—')+'</div><div class="s">'+(nx?esc(spWd(nx)):'還沒排')+'</div></div>'
     /* PERF2_V1542 最弱題型放進最上面那排數字卡，點一下就進「做題狀況」。
        本來只有進分頁才看得到，她說「藏得有點深」。 */
@@ -14076,7 +14074,7 @@ function renderStudentProfile(){
     +'</div>';
 
   const T=(k,label,n)=>'<button class="sp-tab'+(tab===k?' on':'')+'" type="button" data-act="stuTab" data-id="'+k+'">'+label+(n!=null?'<span class="n">'+n+'</span>':'')+'</button>';
-  const tabs='<div class="sp-tabs">'+T('ov','總覽',null)+T('log','上課記錄',A.total)+T('hw','作業成績',sc.length)+T('perf','做題狀況',null)/* PERF_V1541 */+(IS_OWNER?T('pay','繳費與對帳',(s.payments||[]).length):'')+'</div>';
+  const tabs='<div class="sp-tabs">'+T('ov','總覽',null)+T('log','上課記錄',A.total)+T('hw','作業成績',sc.length)+T('perf','做題狀況',null)/* PERF_V1541 */+(IS_OWNER?T('pay','繳費與對帳',(s.payments||[]).length):'')+'</div>'+spTabHint(tab);
 
   let body='';
   if(tab==='ov')body=spOverview(s,logs,fbs,fbSums,prog,sc,scOk,scTot);
@@ -14182,15 +14180,15 @@ function spLogTab(s,logs,fbs){
       +'<td>'+tm+'</td><td class="c">'+qty+'</td>'
       +'<td>'+spStatPill(e)+(e.free?'<span class="sp-pill fr">免費</span>':'')+(e.makeup?'<span class="sp-pill mk">補課</span>':'')+'</td>'
       +(IS_OWNER?'<td class="r">'+fee+'</td>':'')
-      +'<td>'+esc(e.note||'')+(e.video?' <a href="'+esc(e.video)+'" target="_blank" rel="noopener" style="color:#A33227">🎬</a>':'')+'</td>'
-      +'<td class="c"><button class="btn btn-sm" type="button" data-act="fbRow" data-id="'+s.id+'::'+i+'" title="寫這一堂的回饋單">'+(has?'💬 ✓':'💬')+'</button> '
-      +'<button class="btn btn-sm" type="button" data-act="editLogRow" data-id="'+s.id+'::'+i+'">✏️</button></td></tr>';}).join('');
+      +'<td>'+(e.note?esc(e.note):'<span style="color:#B8C2D0">沒寫</span>')+(e.video?' <a href="'+esc(e.video)+'" target="_blank" rel="noopener" style="color:#A33227">🎬</a>':'')+'</td>'
+      +'<td class="c"><button class="btn btn-sm" type="button" data-act="fbRow" data-id="'+s.id+'::'+i+'" title="寫這一堂的回饋單">'+(has?'💬 回饋單 ✓':'💬 寫回饋單')+'</button> '
+      +'<button class="btn btn-sm" type="button" data-act="editLogRow" data-id="'+s.id+'::'+i+'" title="改這一堂的日期、時間、狀態、課後小結">✏️ 修改</button></td></tr>';}).join('');
   return '<div class="sp-bar"><button class="btn btn-sm btn-primary" data-act="classLog" data-id="'+s.id+'">📝 記一堂課</button>'
     +'<span class="grow"></span>'
     +'<button class="btn btn-sm" data-act="stuMonthMsg" data-id="'+s.id+'" title="把這個月上了幾堂、還剩幾堂做成一段話，複製去貼給學生">\u{1F4CB} 這個月的訊息</button>'
     +'</div>'/* MONTHMSG_V1205 */
     +(logs.length?('<div class="sp-scroll"><table class="sp-tb"><thead><tr><th>日期</th><th>時段</th><th class="c">'+(hourly?'時數':'堂')+'</th><th>狀態</th>'
-      +(IS_OWNER?'<th class="r">這堂費用</th>':'')+'<th>課後小結</th><th class="c">操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>')
+      +(IS_OWNER?'<th class="r">這堂費用</th>':'')+'<th>課後小結 <span style="font-weight:400;color:#8E9CAF;font-size:12px">學生看得到</span></th><th class="c">操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>')
       :'<div class="sp-empty">還沒有上課記錄，按上面「＋ 記一堂課」開始。</div>');}
 
 /* SPDUE_V681 「還沒交的作業」本來只縮在「批改・成績」最下面一個摺疊區，
@@ -14559,6 +14557,7 @@ H.stuTools=(sid)=>{const s=(S.students||[]).find(x=>x.id===sid);if(!s)return;
   const g=(t,b)=>'<div class="smore-g"><div class="smore-t">'+t+'</div><div class="smore-b">'+b+'</div></div>';
   openModal('<div class="modal"><div class="modal-head"><h3>⋯ 更多工具 · '+snm(s.name||'')+'</h3><button class="x" data-act="closeModal">×</button></div>'
    +'<div class="modal-body">'
+   +g('📋 常用','<button class="btn btn-sm" data-act="wkReport" data-id="'+sid+'" title="整理這一週的狀況，複製給學生或家長">📋 週報</button>'+'<button class="btn btn-sm" data-act="stuExport" data-id="'+sid+'" title="把這位學生的上課、作業、繳費存成檔案">📤 匯出資料</button>')
    +g('📄 報告與證書','<button class="btn btn-sm" data-act="fbSumOpen" data-id="'+sid+'">📋 學習總結</button>'
       +'<button class="btn btn-sm" data-act="repOpen" data-id="'+sid+'">📄 學習報告</button>'
       +'<button class="btn btn-sm" data-act="report" data-id="'+sid+'">📊 學習報表</button>'
@@ -27920,3 +27919,6 @@ H.earnView=(ym)=>{
     <div class="muted" style="font-size:12px;margin-top:8px">照上課記錄逐堂算，跟學生帳單的算法一樣；不管學生付了沒有、是不是預付。團班請假照收所以算進來；一對一請假、免費的堂不算。面試練習只算勾了「已完成」的那幾次。點名字可以看那位學生。</div>
   </div></div>`);
 };
+
+/* SPCLEAR_V2011 Quinn：「學生那邊的內容，有些點擊進去看不太懂」——每個分頁下面加一句這一頁在看什麼 */
+function spTabHint(t){const H={ov:'最近的上課、回饋單和學習進度，一頁看完',log:'每一堂課：日期、時數、這堂多少錢、課後小結；右邊可以寫這堂的回饋單，或修改這一堂',hw:'老師派的每一份作業和分數',perf:'學生做練習題的答對率，按題型分開，看哪一種最弱',pay:'收到的每一筆學費，跟上課費用對帳'};return H[t]?'<div style="font-size:13px;color:#6B7890;padding:8px 2px 0">💡 '+H[t]+'</div>':'';}
