@@ -208,6 +208,23 @@
     if (e.key === 'PageDown' || e.key === 'PageUp'){ e.preventDefault(); const z = document.querySelector('.wszoom'); if (z) z.remove(); try { advance(e.key === 'PageDown' ? 1 : -1); } catch(err){} return; }
     if (e.key === 'b' || e.key === 'B' || e.key === '.'){ const d = document.createElement('div'); d.id = 'spBlack'; d.onclick = () => d.remove(); document.body.appendChild(d); e.preventDefault(); }
   }, true);
+  /* AUTOUP_V2023 Quinn：「投影片希望是即時更新，不用重新整理」——課的內容本來就即時更新（LIVEUPD_V1948）；
+     這段管「網站程式更新」：每 2 分鐘看一次有沒有新版，有的話：分頁在背景就直接換新版；正在上課就等下一次翻頁時順便換，停在同一頁 */
+  (function(){
+    const cur = (() => { const s = document.querySelector('script[src*="slides-plus.js"]'); const m = s && /[?&]v=(\d+)/.exec(s.getAttribute('src') || ''); return m ? m[1] : ''; })();
+    let au = null; try { au = JSON.parse(sessionStorage.getItem('slides-au') || 'null'); sessionStorage.removeItem('slides-au'); } catch(e){}
+    if (au && typeof render === 'function'){ const _ra = render; render = function(){ if (au && LESSON && LESSON.id === au.id && STEPS[au.s]){ step = au.s; wi = au.w || 0; restoredFor = au.id; au = null; } return _ra.apply(this, arguments); }; setTimeout(() => { au = null; }, 30000); }
+    if (!cur) return;
+    let ready = false, busy = false;
+    const safe = () => { const md = Q('#modal'); return !(md && !md.hidden) && !document.querySelector('.wszoom,#spBlack') && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('input,textarea,select,[contenteditable="true"]')); };
+    const swap = () => { if (!safe()) return false; try { LS.set('slides-step', step); savePos(); sessionStorage.setItem('slides-au', JSON.stringify({id: LESSON && LESSON.id, s: step, w: wi})); } catch(e){} location.reload(); return true; };
+    async function check(){ if (busy || ready) return; busy = true;
+      try { const h = await (await fetch('slides.html?au=' + Date.now(), {cache: 'no-store'})).text(); const m = /slides-plus\.js\?v=(\d+)/.exec(h); if (m && m[1] !== cur && +m[1] > +cur){ ready = true; if (document.hidden) swap(); } } catch(e){}
+      busy = false; }
+    setInterval(check, 120000); setTimeout(check, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden){ if (ready) swap(); } else check(); });
+    if (typeof go === 'function'){ const _g = go; go = function(){ const o = _g.apply(this, arguments); if (ready) setTimeout(swap, 0); return o; }; }
+  })();
   { const v = document.createElement('style'); v.textContent = '#stage.sp-vc{background:#FCF8EF!important}'
     + '.vc,.vc .big,.vc .zh{font-family:var(--zh)!important}.vc-py,.vc .py,.vc-mean .tr,.vc-pos{font-family:"Times New Roman",var(--zh)!important}'
     + '.vc{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:0;padding:0 10px;overflow:hidden}.vc.noimg{grid-template-columns:minmax(0,820px);justify-content:center}'
