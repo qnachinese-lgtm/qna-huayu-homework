@@ -184,6 +184,30 @@
   }
   const LWI = {};
   async function lwiLoad(id){ LWI[id] = null; try { const d = await fdb().collection('slide_lessons').doc(id).get(); const m = d.exists && d.data().wordImgs; LWI[id] = (m && typeof m === 'object') ? m : null; } catch(e){} if (LWI[id]) { try { if (/^words2?$/.test(curKey())) render(); } catch(e){} } }
+  /* PRELOAD_V2022 Quinn 選 5：一進這一課就先把生詞圖下載好，翻到生詞頁不用等圖慢慢跑出來 */
+  const PRE = new Set(), TRY = new Set();
+  function preloadL(id){ try { if (!id || id === 'sample' || PRE.has(id) || !(id in LWI)) return; PRE.add(id);
+      const urls = new Set(); const m = LWI[id]; if (m) Object.keys(m).forEach(k => [].concat(m[k]).forEach(u => u && urls.add(u)));
+      try { WG(LESSON).forEach(it => { const w = it && it.r && String(it.r[0] || '').trim(); if (w && PIC[w] && !(m && m[w])) urls.add(PIC[w]); }); } catch(e){}
+      let i = 0; const arr = [...urls]; (function nx(){ arr.slice(i, i + 6).forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; }); i += 6; if (i < arr.length) setTimeout(nx, 250); })();
+    } catch(e){} }
+  if (typeof render === 'function'){ const _rp = render; render = function(){ const o = _rp.apply(this, arguments);
+      try { const id = LESSON && LESSON.id; if (id && id !== 'sample' && !TRY.has(id)){ TRY.add(id); ((id in LWI) ? new Promise(r => setTimeout(r, 2500)) : lwiLoad(id)).then(() => preloadL(id)); } } catch(e){}
+      return o; }; }
+  /* IMGZOOM_V2022 Quinn 選 2：課文、對話旁邊的圖也可以點一下放大（生詞圖、練習圖本來就可以），Esc 或再點一下關掉 */
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#stage .tpic img, #stage img.wimg'); if (!t || document.querySelector('.wszoom')) return;
+    e.preventDefault(); const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
+  { const c = document.createElement('style'); c.textContent = '#stage .tpic img,#stage img.wimg{cursor:zoom-in}#spBlack{position:fixed;inset:0;background:#000;z-index:99999;cursor:none}'; document.head.appendChild(c); }
+  /* CLICKER_V2022 Quinn 選 3：簡報筆的上一頁／下一頁（PageUp/PageDown）可以翻投影片；B 或 . 鍵黑幕，再按一次回來 */
+  document.addEventListener('keydown', e => {
+    const bk = Q('#spBlack'); if (bk){ bk.remove(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.key === 'Escape'){ const z = document.querySelector('.wszoom'); if (z){ z.remove(); e.preventDefault(); return; } }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tg = e.target; if (tg && (tg.isContentEditable || (tg.closest && tg.closest('input,textarea,select')))) return;
+    const md = Q('#modal'); if (md && !md.hidden) return;
+    if (e.key === 'PageDown' || e.key === 'PageUp'){ e.preventDefault(); const z = document.querySelector('.wszoom'); if (z) z.remove(); try { advance(e.key === 'PageDown' ? 1 : -1); } catch(err){} return; }
+    if (e.key === 'b' || e.key === 'B' || e.key === '.'){ const d = document.createElement('div'); d.id = 'spBlack'; d.onclick = () => d.remove(); document.body.appendChild(d); e.preventDefault(); }
+  }, true);
   { const v = document.createElement('style'); v.textContent = '#stage.sp-vc{background:#FCF8EF!important}'
     + '.vc,.vc .big,.vc .zh{font-family:var(--zh)!important}.vc-py,.vc .py,.vc-mean .tr,.vc-pos{font-family:"Times New Roman",var(--zh)!important}'
     + '.vc{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:0;padding:0 10px;overflow:hidden}.vc.noimg{grid-template-columns:minmax(0,820px);justify-content:center}'
