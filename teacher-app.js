@@ -28060,3 +28060,64 @@ function spV3Page(o){
     +'<div class="v3-id"><div class="v3-nm">'+esc(s.name||'')+'</div><div class="v3-meta">'+meta+'</div><div class="v3-say">'+spV3Say(s,o.A,F,o.bill,o.nx,o.cur,o.used)+'</div></div>'+acts+'</div>'
     +(typeof chkinCard==='function'?chkinCard(s):'')
     +tabs+'<div class="sp-body">'+body+'</div></div>';}
+
+
+/* ERNV2_V2024 Quinn：「排版好醜」（實際賺到）——重新排：
+   上面總額大卡＋一對一／團班／面試練習三格；每天一張卡，左邊大日期、右邊當天合計；
+   每一堂兩行：名字（長名字會換行，不會把金額擠出畫面）＋下面一行小字（類型・時數・請假照收），金額固定靠右 */
+H.earnView=(ym)=>{
+  ym=(ym&&/^\d{4}-\d{2}$/.test(ym))?ym:(EARN_YM||localToday().slice(0,7));EARN_YM=ym;
+  const rows=earnRows(ym);
+  const tot=earnSum(rows);
+  const unk=rows.filter(r=>r.f==null).length;
+  const shift=(n)=>{const d=new Date(ym+'-01T00:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+  const WD=['日','一','二','三','四','五','六'];
+  const kind=r=>r.itv?'itv':(r.grp?'grp':'solo');
+  const KN={solo:'一對一',grp:'團班',itv:'面試練習'};
+  const byK={solo:[],grp:[],itv:[]};rows.forEach(r=>byK[kind(r)].push(r));
+  const kTile=k=>{const rr=byK[k];return `<div class="e2-k e2-k-${k}"><div class="e2-kl">${KN[k]}</div><div class="e2-kv">${rr.length?esc(earnStr(earnSum(rr))):'—'}</div><div class="e2-ks">${rr.length} 堂</div></div>`;};
+  const days=[];rows.forEach(r=>{if(!days.length||days[days.length-1]!==r.date)days.push(r.date);});
+  const dayHtml=days.map(d=>{
+    const dr=rows.filter(r=>r.date===d);const dt=new Date(d+'T00:00:00');const wd=dt.getDay();
+    return `<div class="e2-day">`
+      +`<div class="e2-dh"><div class="e2-date${wd===0||wd===6?' we':''}"><span class="e2-md">${Number(d.slice(5,7))}/${Number(d.slice(8,10))}</span><span class="e2-wd">週${WD[wd]}</span></div>`
+      +`<div class="e2-dn">${dr.length} 堂</div><div class="e2-dt">${esc(earnStr(earnSum(dr)))}</div></div>`
+      +dr.map(r=>{const k=kind(r);
+        const meta=[`<span class="e2-tag e2-t-${k}">${KN[k]}</span>`];
+        if(r.h!=null)meta.push(`<span>${esc(String(r.h))} 小時</span>`);
+        if(r.time)meta.push(`<span>${esc(String(r.time).slice(0,5))}</span>`);
+        if(r.leave)meta.push('<span class="e2-tag e2-t-lv">請假照收</span>');
+        return `<div class="e2-row"${r.sid?` data-act="stuDetail" data-id="${esc(r.sid)}"`:''}>`
+          +`<div class="e2-main"><div class="e2-nm">${esc(r.name)}</div><div class="e2-meta">${meta.join('')}</div></div>`
+          +(r.f==null?'<div class="e2-amt e2-unk">沒填單價</div>':`<div class="e2-amt">${esc(money(r.f,r.cur))}</div>`)
+          +`</div>`;}).join('')
+      +`</div>`;}).join('');
+  openModal(`<div class="modal wide"><div class="modal-head"><h3>💵 實際賺到</h3><button class="x" data-act="closeModal">×</button></div>
+  <div class="modal-body">
+    <style>
+    .e2-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}.e2-nav b{font-size:18px;min-width:96px;text-align:center;color:#26354D}
+    .e2-hero{background:linear-gradient(135deg,#2F8F6F,#1F6A54);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:10px}
+    .e2-hero .l{font-size:13px;opacity:.85}.e2-hero .n{font-size:30px;font-weight:800;line-height:1.2;margin-top:2px;word-break:break-word}.e2-hero .s{font-size:12.5px;opacity:.85;margin-top:4px}
+    .e2-ks3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .e2-k{border-radius:14px;padding:10px 12px;background:#F5F7FB;min-width:0}.e2-kl{font-size:12px;color:#6B7890;font-weight:600}.e2-kv{font-size:15.5px;font-weight:800;color:#26354D;margin-top:2px;word-break:break-word}.e2-ks{font-size:12px;color:#8A96AB}
+    .e2-k-solo{background:#EEF4FB}.e2-k-grp{background:#EEF7F2}.e2-k-itv{background:#F5EFFC}
+    .e2-day{background:#fff;border:1px solid #E6EBF3;border-radius:16px;margin-bottom:12px;overflow:hidden}
+    .e2-dh{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#F8FAFD;border-bottom:1px solid #EEF1F6}
+    .e2-date{display:flex;align-items:baseline;gap:6px}.e2-md{font-size:18px;font-weight:800;color:#26354D}.e2-wd{font-size:13px;color:#6B7890;font-weight:600}.e2-date.we .e2-wd{color:#C2410C}
+    .e2-dn{font-size:12.5px;color:#6B7890;background:#fff;border:1px solid #E6EBF3;border-radius:999px;padding:1px 9px}
+    .e2-dt{margin-left:auto;font-weight:800;color:#1F6A54;font-size:15.5px;white-space:nowrap}
+    .e2-row{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}.e2-row+.e2-row{border-top:1px solid #F1F3F7}.e2-row:hover{background:#F8FAFD}
+    .e2-main{flex:1 1 auto;min-width:0}.e2-nm{font-weight:700;color:#26354D;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+    .e2-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:3px;font-size:12.5px;color:#6B7890}
+    .e2-tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px}.e2-t-solo{background:#EEF4FB;color:#1E4C86}.e2-t-grp{background:#E7F5EE;color:#1F6A54}.e2-t-itv{background:#F3ECFB;color:#6D28D9}.e2-t-lv{background:#FFF4DE;color:#A86A00}
+    .e2-amt{flex:none;font-weight:700;color:#26354D;font-size:15px;white-space:nowrap;text-align:right}.e2-unk{color:#A33227;font-size:12.5px;font-weight:600}
+    .e2-note{font-size:12px;color:#8A96AB;margin-top:10px;line-height:1.6}
+    @media (max-width:520px){.e2-ks3{gap:6px}.e2-k{padding:8px 9px}.e2-kv{font-size:13.5px}.e2-hero .n{font-size:26px}}
+    </style>
+    <div class="e2-nav"><button class="btn btn-sm" data-act="earnView" data-id="${shift(-1)}">‹ 上個月</button><b>${Number(ym.slice(0,4))} 年 ${Number(ym.slice(5,7))} 月</b><button class="btn btn-sm" data-act="earnView" data-id="${shift(1)}">下個月 ›</button></div>
+    <div class="e2-hero"><div class="l">這個月上課賺到</div><div class="n">${esc(earnStr(tot))}</div><div class="s">共 ${rows.length} 堂・${days.length} 天有課${unk?`・另有 ${unk} 堂沒填單價，沒算進去`:''}</div></div>
+    <div class="e2-ks3">${kTile('solo')}${kTile('grp')}${kTile('itv')}</div>
+    ${dayHtml||'<div class="muted" style="text-align:center;padding:24px 0">這個月還沒有上課記錄。</div>'}
+    <div class="e2-note">照上課記錄逐堂算，跟學生帳單的算法一樣，不管學生付了沒有。團班請假照收所以算進來；一對一請假、免費的堂不算。面試練習只算勾了「已完成」的。點一列可以看那位學生。</div>
+  </div></div>`);
+};
