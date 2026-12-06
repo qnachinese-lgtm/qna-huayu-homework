@@ -1151,7 +1151,7 @@ const STEP_DEFS = {start:"開始", warm:"暖身", words:"生詞", words2:"短文
 const DEFAULT_FLOW = ["start","words","text","dict","grammar","draw","review"];
 const flowOf = L => { const f = (L && Array.isArray(L.flow) && L.flow.length) ? L.flow.filter(k=>STEP_DEFS[k]) : DEFAULT_FLOW; return f[0]==="start" ? f : ["start", ...f.filter(k=>k!=="start")]; };
 let STEPS = DEFAULT_FLOW.map(k=>({key:k, name:STEP_DEFS[k]}));
-function applyFlow(){ const fl = flowOf(LESSON); STEPS = fl.map(k=>({key:k, name: k==="clmap" && fl.includes("clpeople") ? "路線" : k==="words" && isClL() ? "詞語解釋" : k==="read" && isClL() ? "原文" : k==="qa" && fl.includes("qa2") ? "對話討論" : k==="words" && fl.includes("words2") ? (fl.includes("text2") ? "生詞一" : "對話生詞") : fl.includes("text2") && k==="words2" ? "生詞二" : fl.includes("text2") && k==="text" ? "對話一" : k==="grammar" && fl.includes("grammar2") ? "對話語法" : STEP_DEFS[k]})); /* DLG2_V1 當代中文：生詞一、對話一、生詞二、對話二 */ step = Math.min(step, STEPS.length-1); }
+function applyFlow(){ const fl = flowOf(LESSON); STEPS = fl.map(k=>({key:k, name: k==="clmap" && fl.includes("clpeople") ? "路線" : k==="words" && isClL() ? "詞語解釋" : k==="read" && isClL() ? "原文" : k==="qa" && fl.includes("qa2") ? "對話討論" : k==="words" && fl.includes("words2") ? (fl.includes("text2") ? "生詞一" : "對話生詞") : fl.includes("text2") && k==="words2" ? "生詞二" : fl.includes("text2") && k==="text" ? "對話一" : k==="grammar" && fl.includes("grammar2") ? "對話語法" : STEP_DEFS[k]})); { const SN = (LESSON && LESSON.stepNames) || {}; STEPS.forEach(x => { const o = SN[x.key]; if(o && o.name) x.name = o.name; }); }/* STEPNAME_V1 */ /* DLG2_V1 當代中文：生詞一、對話一、生詞二、對話二 */ step = Math.min(step, STEPS.length-1); }
 let gp = 0, gShow = false, gRev = {};
 /* GBLANK_V1 語法答案寫在空格線上（像聽寫），空格大小先留好，顯示答案時不會跳動 */
 /* GALIGN_V1 參考答案寫的是整句（例：我們坐著聊天吧，一直站著太累了）→ 對照題目，只取出空格裡的字（著、著） */
@@ -1697,8 +1697,12 @@ function fromDoc(id, d){
     speak: cells(d.speak,2).filter(r=>r[0]), qa: cells(d.qa,2).filter(r=>r[0]), qa2: cells(d.qa2,2).filter(r=>r[0]), qaSplit: !!d.qaSplit, culture: {title: d.cultTitle || "", paras: rows(d.cultText), img: d.cultImg || null},
     dict: cells(d.dict,3).map(r=>{r[0]=normRole(r[0]);return r}).filter(r=>r[2]), audio: d.audio && d.audio.url ? {url:d.audio.url, name:d.audio.name||"", path:d.audio.path||""} : null, readAudio: d.readAudio && d.readAudio.url ? {url:d.readAudio.url, name:d.readAudio.name||""} : null, clmap: d.clmap && typeof d.clmap === "object" ? d.clmap : null, clpy: Array.isArray(d.clpy) ? d.clpy : [],
     orderImgs: Array.isArray(d.orderImgs) ? d.orderImgs.filter(x=>x && x.url) : [],
-    cards: cells(d.cards,5).filter(r=>r[1]), review: rows(d.review), homework: rows(d.homework), src: d.src || "" };
+    cards: cells(d.cards,5).filter(r=>r[1]), review: rows(d.review), homework: rows(d.homework), src: d.src || "", stepNames: d.stepNames && typeof d.stepNames === "object" ? d.stepNames : null };
 }
+/* STEPNAME_V1 每一課可以自己改步驟名稱、頁面標題、提示（stepNames：{warm:{name:"暖身二", title:"暖身二：看圖猜一猜", hint:"…", note:"…"}}） */
+{ const _rd = render; render = function(){ _rd.apply(this, arguments); const k = STEPS[step] && STEPS[step].key, o = LESSON && LESSON.stepNames && LESSON.stepNames[k]; if(!o || typeof o !== "object") return;
+  if(o.title) $("#title").textContent = o.title; if(o.hint != null) $("#hint").textContent = o.hint;
+  if(o.note != null){ const n = document.querySelector("#ctrl .note"); if(n){ if(o.note) n.innerHTML = "<b>建議</b><br>" + esc(o.note); else n.remove(); } } }; }
 function toDoc(L){
   return { num: Number(L.num)||0, name: L.name, pinyin: L.pinyin, textTitle: L.textTitle||"", goals: join(L.goals), words: join(L.words), words2: join(L.words2||[]),
     dialog: join(L.dialog), dialog2: join(L.dialog2||[]), textTitle2: L.textTitle2||"", grammars: GR(L).map(g=>({title: g.title||"", pattern:(g.pattern||[]).join("＋"), gex: join(g.examples), note: g.note||"", seg: g.seg||"", exs: (g.exs||[]).map(x=>({instr: x.instr||"", opts: join(x.opts||[]), qs: join(x.qs||[]), qimgs: x.qimgs||[], img: x.img && x.img.url && !x.img.local ? {url: x.img.url, path: x.img.path||""} : null})), blocks: g.blocks ? g.blocks.map(b=>({label: b.label||"", text: b.text||"", ex: join(b.ex||[])})) : null})), cast: castOf(L), avatars: cleanAv(L.avatars),
@@ -2073,7 +2077,7 @@ $("#edSave").onclick = async () => {
   const isNew = !editingId || editingId==="sample";
   const id = isNew ? ED._id : editingId;
   const body = { ...d, num: Number(d.num)||0, updatedAt: Date.now() };
-  { const prev = lessons.find(x=>x.id===id); if(prev && prev.readAudio && prev.readAudio.url) body.readAudio = {url: prev.readAudio.url, name: prev.readAudio.name||""}; if(prev && prev.clmap) body.clmap = prev.clmap; if(prev && prev.clpy && prev.clpy.length) body.clpy = prev.clpy; }
+  { const prev = lessons.find(x=>x.id===id); if(prev && prev.readAudio && prev.readAudio.url) body.readAudio = {url: prev.readAudio.url, name: prev.readAudio.name||""}; if(prev && prev.clmap) body.clmap = prev.clmap; if(prev && prev.clpy && prev.clpy.length) body.clpy = prev.clpy; if(prev && prev.stepNames) body.stepNames = prev.stepNames;/* STEPNAME_V1 */ }
   const L = fromDoc(id, body); if(ED.audio && ED.audio.local) L.audio = ED.audio; if(ED.warmImg && ED.warmImg.local) L.warm.img = ED.warmImg; if(ED.cultImg && ED.cultImg.local) L.culture.img = ED.cultImg; L.textImgs = ED.textImgs.slice(); L.orderImgs = ED.orderImgs.slice();
   if(!db){ lessons = lessons.filter(x=>x.id!==id).concat(L); useLesson(id); afterSave(id, L); return; }
   $("#edSave").disabled = true; msg("儲存中…");
