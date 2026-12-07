@@ -1108,7 +1108,8 @@ function exSplit(zh, py){ const M = /[（(]\s*[0-9０-９]+\s*[)）]/g, cut = t 
   if((String(zh||"").match(M)||[]).length < 2) return [[zh, py||""]];
   const zs = cut(zh), ps = cut(py); return zs.map((z, i) => [z, ps.length === zs.length ? ps[i] : (i ? "" : (ps.length ? "" : ""))]); }
 /* WORDS2_V1 對話生詞、短文生詞分開 */
-const wKey = () => (STEPS[step] && STEPS[step].key === "words2") ? "words2" : "words";
+const wKey = () => { const k = STEPS[step] && STEPS[step].key; return k === "words2" || k === "words3" ? k : "words"; };/* READ2_V1 生詞三 */
+const RD = k => ((k === "read2" ? LESSON.read2 : LESSON.read) || {});/* READ2_V1 短文二（一課兩篇課文） */
 function WG(L){ const out = []; let cur = null, last = null;
   (L[wKey()]||[]).forEach(r=>{ const t = r[6]||"";
     if(t==="ex"){ if(last && r[4]) last.exs.push(...exSplit(r[4], r[5])); return; }
@@ -1147,7 +1148,7 @@ const gExSec = ex => `<div class="gsec gexs"><button type="button" class="gtag g
 const PCOL = ["var(--sky)","#C9DCF4","#DCCEF7","#CFE7E0","#B7D0EE"];/* NOYEL_V1965 句型色塊也不用黃色 */
 
 /* FLOW_V1 每一課自己挑步驟、排順序；同一套教材沿用 */
-const STEP_DEFS = {start:"開始", warm:"暖身", words:"生詞", words2:"短文生詞", text:"對話", text2:"對話二", read:"短文", dict:"聽寫", grammar:"語法", grammar2:"短文語法", clmap:"人物與路線", clpeople:"人物", speak:"口說", qa:"問題與討論", qa2:"短文討論", culture:"文化", draw:"抽卡練習", order:"看圖排序", review:"複習"};
+const STEP_DEFS = {start:"開始", warm:"暖身", words:"生詞", words2:"短文生詞", text:"對話", text2:"對話二", read:"短文", read2:"短文二", words3:"生詞三", dict:"聽寫", grammar:"語法", grammar2:"短文語法", clmap:"人物與路線", clpeople:"人物", speak:"口說", qa:"問題與討論", qa2:"短文討論", culture:"文化", draw:"抽卡練習", order:"看圖排序", review:"複習"};
 const DEFAULT_FLOW = ["start","words","text","dict","grammar","draw","review"];
 const flowOf = L => { const f = (L && Array.isArray(L.flow) && L.flow.length) ? L.flow.filter(k=>STEP_DEFS[k]) : DEFAULT_FLOW; return f[0]==="start" ? f : ["start", ...f.filter(k=>k!=="start")]; };
 let STEPS = DEFAULT_FLOW.map(k=>({key:k, name:STEP_DEFS[k]}));
@@ -1261,7 +1262,7 @@ function renderSteps(){
   $("#prev").disabled = step===0; $("#next").disabled = false;
 }
 function go(i){
-  { const ok = STEPS[step] && STEPS[step].key, nk = STEPS[Math.max(0, Math.min(STEPS.length-1, i))]; if(nk && ok !== nk.key && /^words2?$/.test(nk.key)) wi = 0; }
+  { const ok = STEPS[step] && STEPS[step].key, nk = STEPS[Math.max(0, Math.min(STEPS.length-1, i))]; if(nk && ok !== nk.key && /^words[23]?$/.test(nk.key)) wi = 0; }
   stopTimer(); stopSp(); step = Math.max(0, Math.min(STEPS.length-1, i)); gi = 0; gp = 0; gShow = false; gRev = {}; ri = -1; si = 0; qi = -1; qShow = false; qRev = {}; dShow = false; dRev = {}; oPerm = null; oPick = []; oCheck = false; oStory = false; wOpen = -1; if(AUD) AUD.pause();
   try { localStorage.setItem("slides-step", step) } catch(e) {}
   li = -1; render();
@@ -1269,7 +1270,7 @@ function go(i){
 function toggles(){
   /* PTHIDE_V1 這一步沒有拼音、翻譯就不顯示這兩個按鈕 */
   { const k = STEPS[step] && STEPS[step].key, has = r => r && (String(r[0]||"").trim() || String(r[1]||"").trim());
-    const rows = (k==="words"||k==="words2") ? (LESSON[k]||[]).map(w=>[w[1]||w[5], w[3]]) : k==="text" ? (LESSON.dialog||[]).map(d=>[d[3], d[4]]) : k==="text2" ? (LESSON.dialog2||[]).map(d=>[d[3], d[4]]) : k==="read" ? ((LESSON.read||{}).paras||[]).map(p=>[isClL() ? "" : p[1], p[2]]) : isGK(k) ? gIds(LESSON, k).flatMap(i=>(GR(LESSON)[i].examples||[]).map(e=>[e[1], ""])) : k==="draw" ? (LESSON.cards||[]).map(c=>[c[3], c[4]]) : null;
+    const rows = (k==="words"||k==="words2"||k==="words3") ? (LESSON[k]||[]).map(w=>[w[1]||w[5], w[3]]) : k==="text" ? (LESSON.dialog||[]).map(d=>[d[3], d[4]]) : k==="text2" ? (LESSON.dialog2||[]).map(d=>[d[3], d[4]]) : (k==="read"||k==="read2") ? (RD(k).paras||[]).map(p=>[isClL() ? "" : p[1], p[2]]) : isGK(k) ? gIds(LESSON, k).flatMap(i=>(GR(LESSON)[i].examples||[]).map(e=>[e[1], ""])) : k==="draw" ? (LESSON.cards||[]).map(c=>[c[3], c[4]]) : null;
     if(rows && !rows.some(has)) return ""; }
   return `<h3>顯示</h3><div class="chips">
     <button class="chip" aria-pressed="${showPy}" data-t="py">拼音</button>
@@ -1288,12 +1289,12 @@ function render(){
       ${isClL() && LESSON.goals.length ? `<div class="clintro">${LESSON.goals.map(g => { const t = Array.isArray(g) ? g.filter(Boolean).join("：") : String(g), m = t.match(/^([^：]{1,6})：([\s\S]*)$/); return m ? `<div><b>${esc(m[1])}</b><span>${esc(m[2])}</span></div>` : `<div><span>${esc(t)}</span></div>`; }).join("")}</div>` : LESSON.goals.length?`<ol class="goals">${LESSON.goals.map(g=>`<li>${esc(Array.isArray(g)?g.filter(Boolean).join("："):g)}</li>`).join("")}</ol>`:""}</div>`;
     ct.innerHTML = "";
   }
-  if(k==="words" || k==="words2"){
+  if(k==="words" || k==="words2" || k==="words3"){
     const WGS = WG(LESSON);
     if(!WGS.length){ $("#title").textContent="生詞卡"; $("#hint").textContent=""; st.innerHTML=`<div class="center"><div class="tr">這一課還沒有生詞，按右上角「老師」→「編輯／匯入」加入。</div></div>`; ct.innerHTML=""; return; }
     wi = Math.min(wi, WGS.length-1);
     const it = WGS[wi], w = it.r, rich = it.subs.length || it.exs.length > 1;
-    $("#title").textContent = isClL() ? "詞語解釋" : k==="words2" ? (flowOf(LESSON).includes("text2") ? "生詞二" : "短文生詞") : flowOf(LESSON).includes("text2") ? "生詞一" : flowOf(LESSON).includes("words2") ? "對話生詞" : "生詞卡";
+    $("#title").textContent = isClL() ? "詞語解釋" : k==="words3" ? "生詞三" : k==="words2" ? (flowOf(LESSON).includes("text2") ? "生詞二" : "短文生詞") : flowOf(LESSON).includes("text2") ? "生詞一" : flowOf(LESSON).includes("words2") ? "對話生詞" : "生詞卡";
     $("#hint").textContent = "按 ← → 換生詞";
     if(it.subs.length){ const row = (x, sub) => `<div class="wbk ${sub?'sub':''}"><div class="whead"><b class="ww">${esc(x.r[0])}</b><span class="py">${esc(x.r[1])}</span><span class="wpos">${esc(x.r[2])}</span><span class="tr">${esc(x.r[3])}</span></div>${x.exs.map(e=>`<div class="wex"><div class="zh">${brAB(e[0])}</div><div class="py">${esc(e[1])}</div></div>`).join("")}</div>`;
       st.innerHTML = `<div class="tag"><span>${isClL() ? "詞語" : "生詞"} ${wi+1}</span></div><div class="wbook pop">${row(it,false)}${it.subs.map(x=>row(x,true)).join("")}</div>`; }
@@ -1358,9 +1359,9 @@ function render(){
       <ol class="goals" style="flex:1;margin:0">${qs.map((q,i)=>`<li style="font-size:28px" data-wq="${i}">${esc(q)}</li>`).join("") || `<li>還沒有暖身問題，按右上角「老師」→「編輯／匯入」加入。</li>`}</ol></div>`;
     ct.innerHTML = `<div class="note" style="margin-top:0"><b>建議</b><br>先讓學生看圖猜一猜今天的主題，再一題一題問。</div>`;
   }
-  if(k==="read"){
-    const r = LESSON.read || {}, ps0 = r.paras || [], CG = isClL() ? clGroups(ps0) : null, ps = CG ? CG.map(g=>g.row) : ps0;
-    { const rt = String(r.title||"").trim().replace(/^(短文|閱讀|課文)\s*[一二三四五六七八九十0-9０-９]*\s*[：:]\s*/, ""); $("#title").textContent = (isClL() ? "原文" : "短文") + (rt && !/^[（(]/.test(rt) ? "：" + rt : ""); } if(isClL()) $("#hint").innerHTML = `<span class="cllg"><span class="cl-pn">人名</span>　<span class="cl-ln">地名</span>　<mark class="clhl" style="cursor:default">有解釋的詞</mark></span>`; else $("#hint").textContent = "按「下一段」一段一段帶讀";
+  if(k==="read" || k==="read2"){
+    const r = RD(k), ps0 = r.paras || [], CG = isClL() ? clGroups(ps0) : null, ps = CG ? CG.map(g=>g.row) : ps0;
+    { const rt = String(r.title||"").trim().replace(/^(短文|閱讀|課文)\s*[一二三四五六七八九十0-9０-９]*\s*[：:]\s*/, ""); $("#title").textContent = (isClL() ? "原文" : k==="read2" ? "短文二" : "短文") + (rt && !/^[（(]/.test(rt) ? "：" + rt : ""); } if(isClL()) $("#hint").innerHTML = `<span class="cllg"><span class="cl-pn">人名</span>　<span class="cl-ln">地名</span>　<mark class="clhl" style="cursor:default">有解釋的詞</mark></span>`; else $("#hint").textContent = "按「下一段」一段一段帶讀";
     /* CLPARA_V1 長的短文（像文言文）一段一段顯示；{人名}[地名] 的括號拿掉，改成顏色和底線 */
     const big = isClL();/* RPARA_V1 只有文言文才一段一頁 */ if(big && ri === -1) ri = 0;
     const solo = big && ri >= 0;
@@ -1384,7 +1385,7 @@ function render(){
       <div class="meta">${CG ? `<select class="rsel" data-rsel aria-label="選段落"><option value="-2"${ri<0?" selected":""}>全部</option>${CG.map((g,j)=>`<option value="${j}"${j===ri?" selected":""}>${g.lab}</option>`).join("")}</select>` : ri<0?"全部":"第 "+(ri+1)+" 段"}・共 ${ps0.length} 段</div>`;
     if(rau){ setAudio(rau); updA(); }
     /* READFIT_V1 短文整篇放進框裡，不用捲 */
-    { const box = st.querySelector(".paras"); if(box){ st.style.overflow = (TZ||1) > 1 ? "auto" : "hidden"; let fs = isCl ? 28 : solo ? 32 : 24;/* CLRUBY_V1 文言文字一樣大 */
+    { const box = st.querySelector(".paras"); if(box){ st.style.overflow = (TZ||1) > 1 ? "auto" : "hidden"; let fs = isCl ? 28 : solo ? 32 : 30;/* READ2_V1 字先放大，太長再自動縮小 *//* CLRUBY_V1 文言文字一樣大 */
       const fitIt = () => { box.style.setProperty("--rfs", fs + "px"); };
       fitIt(); while(!isCl && (TZ||1) <= 1 && fs > 15 && st.scrollHeight > st.clientHeight + 1){ fs -= 1; fitIt(); }
       st.style.overflow = ""; } }
@@ -1582,7 +1583,7 @@ document.addEventListener("click", e=>{
   if(a==="aback" && AUD){ AUD.currentTime = Math.max(0, AUD.currentTime - 5); }
   if(a==="arestart" && AUD){ AUD.currentTime = 0; AUD.play().catch(()=>{}); }
   if(a==="dshow"){ dShow = !dShow; dRev = {}; render(); }
-  if(a==="rnext"){ const n = ((LESSON.read||{}).paras||[]).length; if(n){ ri = (ri+1) % n; render(); } }
+  if(a==="rnext"){ const n = (RD(STEPS[step] && STEPS[step].key).paras||[]).length; if(n){ ri = (ri+1) % n; render(); } }
   if(a==="rall"){ ri = -2; render(); }
   if(a==="qnext"){ const n = (LESSON[STEPS[step].key==="qa2"?"qa2":"qa"]||[]).length; if(n){ qi = (qi+1) % n; render(); } }
   if(a==="qall"){ qi = -1; render(); }
@@ -1598,9 +1599,9 @@ document.addEventListener("click", e=>{
 });
 /* ONENAV_V1 只有一組上一頁／下一頁：先換步驟裡的生詞、句子、段落、語法頁，換完才到下一步 */
 function advance(d){ const k = STEPS[step].key;
-  if(k==="words" || k==="words2"){ const n = WG(LESSON).length; if(d>0 && wCover && wOpen !== wi){ wOpen = wi; return render(); } if(d>0 && wi<n-1){ wi++; return render(); } if(d<0 && wi>0){ wi--; return render(); } }
+  if(k==="words" || k==="words2" || k==="words3"){ const n = WG(LESSON).length; if(d>0 && wCover && wOpen !== wi){ wOpen = wi; return render(); } if(d>0 && wi<n-1){ wi++; return render(); } if(d<0 && wi>0){ wi--; return render(); } }
   if(k==="text" || k==="text2"){ const n = (k==="text2" ? (LESSON.dialog2||[]) : LESSON.dialog).length; if(d>0 && li<n-1){ li++; return render(); } if(d<0 && li>0){ li--; return render(); } }
-  if(k==="read"){ const n = isClL() ? clGroups((LESSON.read||{}).paras||[]).length : ((LESSON.read||{}).paras||[]).length; if(d>0 && ri<n-1){ ri++; return render(); } if(d<0 && ri>0){ ri--; return render(); } }
+  if(k==="read" || k==="read2"){ const n = isClL() ? clGroups(RD(k).paras||[]).length : (RD(k).paras||[]).length; if(d>0 && ri<n-1){ ri++; return render(); } if(d<0 && ri>0){ ri--; return render(); } }
   if(k==="qa" || k==="qa2"){ const n = (LESSON[k]||[]).length; if(d>0 && qi<n-1){ qi++; return render(); } if(d<0 && qi>0){ qi--; return render(); } }
   /* GREVEAL_V1 語法練習：按下一頁先一題一題顯示答案，全部顯示完才換頁；上一頁先一題一題收回 */
   if(isGK(k) && gp > 0 && !gShow){ const ex = (GR(LESSON)[gi].exs||[])[gp-1], qs = ex ? (ex.qs||[]) : [], idx = qs.map((q,i)=>q[1] ? i : -1).filter(i=>i>=0);
@@ -1693,7 +1694,7 @@ function fromDoc(id, d){
         blocks: Array.isArray(g.blocks) && g.blocks.length ? g.blocks.map(b=>({label: b.label || "", text: b.text || "", ex: cells(b.ex,2).filter(r=>r[0])})) : null })),
     cast: d.cast || null, avatars: d.avatars && typeof d.avatars === "object" ? d.avatars : {},
     book: d.book || "", flow: Array.isArray(d.flow) ? d.flow.filter(k=>STEP_DEFS[k]) : null,
-    warm: {qs: rows(d.warmQs), img: d.warmImg || null}, read: {title: d.readTitle || "", paras: cells(d.readParas,3).filter(r=>r[0])},
+    warm: {qs: rows(d.warmQs), img: d.warmImg || null}, read: {title: d.readTitle || "", paras: cells(d.readParas,3).filter(r=>r[0])}, read2: {title: d.read2Title || "", paras: cells(d.read2Paras,3).filter(r=>r[0])}, words3: cells(d.words3,7).map(r=>{ if(!/^(sub|ex)$/.test(r[6])) r[6] = ""; return r; }),
     speak: cells(d.speak,2).filter(r=>r[0]), qa: cells(d.qa,2).filter(r=>r[0]), qa2: cells(d.qa2,2).filter(r=>r[0]), qaSplit: !!d.qaSplit, culture: {title: d.cultTitle || "", paras: rows(d.cultText), img: d.cultImg || null},
     dict: cells(d.dict,3).map(r=>{r[0]=normRole(r[0]);return r}).filter(r=>r[2]), audio: d.audio && d.audio.url ? {url:d.audio.url, name:d.audio.name||"", path:d.audio.path||""} : null, readAudio: d.readAudio && d.readAudio.url ? {url:d.readAudio.url, name:d.readAudio.name||""} : null, clmap: d.clmap && typeof d.clmap === "object" ? d.clmap : null, clpy: Array.isArray(d.clpy) ? d.clpy : [],
     orderImgs: Array.isArray(d.orderImgs) ? d.orderImgs.filter(x=>x && x.url) : [],
@@ -1768,9 +1769,11 @@ const SECS = [
   {k:"goals", name:"學習目標", cols:["學習目標"], w:"1fr", tip:""},
   {k:"words", name:"生詞", cols:["類型","生詞","拼音","詞性","翻譯","例句","例句拼音"], idx:[6,0,1,2,3,4,5], size:7, w:"60px 100px 120px 70px 1fr 1.3fr 1.3fr", tip:"點「類型」切換：生詞／相關詞／例句"},
   {k:"words2", name:"短文生詞", cols:["類型","生詞","拼音","詞性","翻譯","例句","例句拼音"], idx:[6,0,1,2,3,4,5], size:7, w:"60px 100px 120px 70px 1fr 1.3fr 1.3fr", tip:"點「類型」切換：生詞／相關詞／例句"},
+  {k:"words3", name:"生詞三", cols:["類型","生詞","拼音","詞性","翻譯","例句","例句拼音"], idx:[6,0,1,2,3,4,5], size:7, w:"60px 100px 120px 70px 1fr 1.3fr 1.3fr", tip:"點「類型」切換：生詞／相關詞／例句"},
   {k:"dialog", name:"對話", cols:["角色","句子","拼音","翻譯","圖片"], idx:[0,2,3,4,5], size:6, w:"44px 1.5fr 1.4fr 1fr 72px", tip:"點圓圈換角色；景＝場景／動作"},
   {k:"dialog2", name:"對話二", cols:["角色","句子","拼音","翻譯"], idx:[0,2,3,4], size:6, w:"44px 1.5fr 1.4fr 1fr", tip:"點圓圈換角色；景＝場景／動作"},/* DLG2_V1 */
   {k:"readParas", name:"短文", cols:["段落","拼音","翻譯"], w:"1.4fr 1.2fr 1fr", tip:""},
+  {k:"read2Paras", name:"短文二", cols:["段落","拼音","翻譯"], w:"1.4fr 1.2fr 1fr", tip:""},/* READ2_V1 */
   {k:"dict", name:"聽寫", cols:["角色","句子（【】裡的字會變成空格）"], idx:[0,2], size:3, w:"44px 1fr", tip:"【】裡的字會挖空"},
   {k:"order", name:"看圖排序"},
   {k:"grammars", name:"語法"},
@@ -1790,9 +1793,9 @@ function openEditor(L){
   ED = L ? { num:String(L.num||""), name:L.name||"", pinyin:L.pinyin||"", textTitle:L.textTitle||"",
       grammars: GR(L).map(g=>({title: g.title||"", pattern:(g.pattern||[]).join("＋"), gnote:g.note||"", seg:g.seg||"", gex:c(g.examples), _blocks: g.blocks || null, _sig: (g.note||"").trim() + "##" + JSON.stringify((g.examples||[]).map(r=>r[0])), exs:(g.exs||[]).map(x=>({instr:x.instr||"", opts:(x.opts||[]).join("\n"), qs:c(x.qs), qimgs: x.qimgs||[], img: x.img || null}))})), cast: castOf(L), avatars: JSON.parse(JSON.stringify(L.avatars||{})),
       goals:c(L.goals), words:c(L.words), words2:c(L.words2||[]), dialog:c(L.dialog), dialog2:c(L.dialog2||[]), textTitle2:L.textTitle2||"", cards:c(L.cards), review:c(L.review), homework:c(L.homework), dict:c(L.dict), audio: L.audio ? {...L.audio} : null, textImgs: (L.textImgs||[]).slice(), orderImgs: (L.orderImgs||[]).map(x=>({...x})),
-      book: L.book||"", flow: flowOf(L).slice(), warmQs: c((L.warm||{}).qs), warmImg: (L.warm||{}).img||null, readTitle: (L.read||{}).title||"", readParas: c((L.read||{}).paras), speak: c(L.speak), qa: c(L.qa), qa2: c(L.qa2||[]), cultTitle: (L.culture||{}).title||"", cultText: c((L.culture||{}).paras), cultImg: (L.culture||{}).img||null }
+      book: L.book||"", flow: flowOf(L).slice(), warmQs: c((L.warm||{}).qs), warmImg: (L.warm||{}).img||null, readTitle: (L.read||{}).title||"", readParas: c((L.read||{}).paras), read2Title: (L.read2||{}).title||"", read2Paras: c((L.read2||{}).paras), words3: c(L.words3||[]), speak: c(L.speak), qa: c(L.qa), qa2: c(L.qa2||[]), cultTitle: (L.culture||{}).title||"", cultText: c((L.culture||{}).paras), cultImg: (L.culture||{}).img||null }
     : { num:"", name:"", pinyin:"", textTitle:"", grammars:[{title:"", pattern:"", gnote:"", gex:[blank(2),blank(2)], exs:[]}], cast:{A:"",B:"",C:"",D:"",E:""}, avatars:{}, goals:[[""],[""],[""]], words:[blank(7)], words2:[blank(7)], dialog:[["A","","","",""],["B","","","",""]], dialog2:[], textTitle2:"", cards:[], review:[[""]], homework:[[""]], dict:[], audio:null,
-      book: LESSON.id!=="sample" ? (LESSON.book||"") : "", flow: flowOf(LESSON).slice(), warmQs:[[""]], warmImg:null, readTitle:"", readParas:[blank(3)], speak:[blank(2)], qa:[blank(2)], qa2:[blank(2)], cultTitle:"", cultText:[[""]], cultImg:null, textImgs:[], orderImgs:[] };
+      book: LESSON.id!=="sample" ? (LESSON.book||"") : "", flow: flowOf(LESSON).slice(), warmQs:[[""]], warmImg:null, readTitle:"", readParas:[blank(3)], read2Title:"", read2Paras:[blank(3)], words3:[blank(7)], speak:[blank(2)], qa:[blank(2)], qa2:[blank(2)], cultTitle:"", cultText:[[""]], cultImg:null, textImgs:[], orderImgs:[] };
   ED._id = (L && L.id!=="sample") ? L.id : "lesson-" + Date.now().toString(36);
   if(!ED.grammars.length) ED.grammars.push({title:"", pattern:"", gnote:"", gex:[blank(2)], exs:[]});
   SECS.forEach(x=>{ if(x.cols && Array.isArray(ED[x.k]) && !ED[x.k].length && x.k!=="dict" && x.k!=="cards") ED[x.k].push((x.k==="dialog"||x.k==="dialog2") ? ["A", ...blank((x.size||x.cols.length)-1)] : blank(x.size||x.cols.length)); });
@@ -1806,7 +1809,7 @@ function openEditor(L){
 function msg(t, err){ const m=$("#edMsg"); m.textContent=t; m.className="msg"+(err?" err":""); }
 const filled = r => r.some(x => String(x).trim() && !/^([ABCDES]|sub|ex)$/.test(x));
 function renderTabs(){
-  $("#edTabs").innerHTML = SECS.map(x => `<button role="tab" data-tab="${x.k}" aria-selected="${x.k===edTab}">${x.name}${x.cols?`<span class="cnt">${ED[x.k].filter(filled).length}</span>`:x.k==="order"?`<span class="cnt">${ED.orderImgs.length}</span>`:x.k==="grammars"?`<span class="cnt">${ED.grammars.filter(g=>(g.title||g.pattern).trim()).length}</span>`:""}</button>`).join("");
+  $("#edTabs").innerHTML = SECS.filter(x => !/^(words3|read2Paras)$/.test(x.k) || ED.flow.includes(x.k==="words3" ? "words3" : "read2") || (ED[x.k]||[]).some(filled))/* READ2_V1 用到才顯示 */.map(x => `<button role="tab" data-tab="${x.k}" aria-selected="${x.k===edTab}">${x.name}${x.cols?`<span class="cnt">${ED[x.k].filter(filled).length}</span>`:x.k==="order"?`<span class="cnt">${ED.orderImgs.length}</span>`:x.k==="grammars"?`<span class="cnt">${ED.grammars.filter(g=>(g.title||g.pattern).trim()).length}</span>`:""}</button>`).join("");
 }
 function renderEd(){
   renderTabs();
@@ -1857,18 +1860,18 @@ function renderEd(){
   }
   /* PTOPT_V1 拼音／翻譯欄可隱藏；句子用可以長高的框 */
   const isD = S.k==="dialog" || S.k==="dialog2";/* DLG2_V1 */
-  const ptK = isD || S.k==="readParas", ptHas = ptK && ED[S.k].some(r => isD ? (r[3]||r[4]) : (r[1]||r[2])), showPT = !ptK || (ED._pt===undefined ? ptHas : ED._pt);
+  const ptK = isD || S.k==="readParas" || S.k==="read2Paras", ptHas = ptK && ED[S.k].some(r => isD ? (r[3]||r[4]) : (r[1]||r[2])), showPT = !ptK || (ED._pt===undefined ? ptHas : ED._pt);
   const SC = showPT ? S : S.k==="dialog" ? {...S, cols:["角色","句子","圖片"], idx:[0,2,5], w:"44px 1fr 72px"} : S.k==="dialog2" ? {...S, cols:["角色","句子"], idx:[0,2], w:"44px 1fr"} : {...S, cols:["段落"], idx:[0], w:"1fr"};
-  const big = ci => (isD && ci===2) || (S.k==="readParas" && ci===0);
+  const big = ci => (isD && ci===2) || ((S.k==="readParas"||S.k==="read2Paras") && ci===0);
   const rowsHtml = ED[S.k].map((r,i) => `<span class="no">${i+1}</span>` + SC.cols.map((cn,j) => { const ci = SC.idx ? SC.idx[j] : j;
       return S.k==="dialog" && ci===5 ? (r[0]==="S" ? "<span></span>" : limgCell(i, r[5]))
-      : (S.k==="words"||S.k==="words2") && ci===6 ? `<button class="wtype" type="button" data-wk="${S.k}" data-wtype="${i}" style="background:${WCOL[r[6]||""]}" aria-label="切換類型">${WLAB[r[6]||""]}</button>`
-      : (S.k==="words"||S.k==="words2") && r[6]==="ex" && ci<4 ? "<span></span>"
+      : (S.k==="words"||S.k==="words2"||S.k==="words3") && ci===6 ? `<button class="wtype" type="button" data-wk="${S.k}" data-wtype="${i}" style="background:${WCOL[r[6]||""]}" aria-label="切換類型">${WLAB[r[6]||""]}</button>`
+      : (S.k==="words"||S.k==="words2"||S.k==="words3") && r[6]==="ex" && ci<4 ? "<span></span>"
       : (isD || S.k==="dict") && ci===0 ? `<button class="role" type="button" data-role="${i}" style="background:${RCOL[normRole(r[0])]}" aria-label="切換角色">${RLAB(normRole(r[0]))}</button>`
       : big(ci) ? `<textarea class="grow${r[0]==="S" && isD ? " scenein" : ""}" rows="1" data-r="${i}" data-c="${ci}" aria-label="${cn} 第${i+1}行">${esc(r[ci]||"")}</textarea>`
-      : `<input data-r="${i}" data-c="${ci}" value="${esc(r[ci]||"")}" aria-label="${cn} 第${i+1}行"${r[0]==="S" && ci===2 && S.k!=="words" ? ' class="scenein"' : ""}${(S.k==="words"||S.k==="words2") && r[6]==="sub" && ci===0 ? ' class="subin"' : ""}>`; }).join("") + `<button class="x" type="button" data-del="${i}" aria-label="刪除第${i+1}行">×</button>`).join("");
+      : `<input data-r="${i}" data-c="${ci}" value="${esc(r[ci]||"")}" aria-label="${cn} 第${i+1}行"${r[0]==="S" && ci===2 && S.k!=="words" ? ' class="scenein"' : ""}${(S.k==="words"||S.k==="words2"||S.k==="words3") && r[6]==="sub" && ci===0 ? ' class="subin"' : ""}>`; }).join("") + `<button class="x" type="button" data-del="${i}" aria-label="刪除第${i+1}行">×</button>`).join("");
   B.innerHTML = `<div class="sec-h"><h3>${S.name}</h3>${S.tip?`<small>${S.tip}</small>`:""}${ptK ? `<button class="mini" type="button" id="ptTog" style="margin-left:auto">${showPT ? "隱藏拼音／翻譯" : "＋ 拼音／翻譯欄（初級用）"}</button>` : ""}</div>
-    ${S.k==="dialog"?castBox()+galleryBox():""}${S.k==="dialog2"?`<div class="basic"><label for="b-tt2">對話二標題</label><input id="b-tt2" data-b="textTitle2" value="${esc(ED.textTitle2||"")}"></div>`:""}${S.k==="dict"?dictTop():""}${S.k==="warmQs"?mediaBox("warmImg","暖身圖片"):""}${S.k==="cultText"?`<div class="basic"><label for="b-ct">標題</label><input id="b-ct" data-b="cultTitle" value="${esc(ED.cultTitle)}"></div>`+mediaBox("cultImg","文化圖片"):""}${S.k==="readParas"?`<div class="basic"><label for="b-rt">短文標題</label><input id="b-rt" data-b="readTitle" value="${esc(ED.readTitle)}"></div>`:""}${S.k==="cards"?'<button class="mini" id="autoCards" type="button">用生詞例句和對話自動出題</button>':""}
+    ${S.k==="dialog"?castBox()+galleryBox():""}${S.k==="dialog2"?`<div class="basic"><label for="b-tt2">對話二標題</label><input id="b-tt2" data-b="textTitle2" value="${esc(ED.textTitle2||"")}"></div>`:""}${S.k==="dict"?dictTop():""}${S.k==="warmQs"?mediaBox("warmImg","暖身圖片"):""}${S.k==="cultText"?`<div class="basic"><label for="b-ct">標題</label><input id="b-ct" data-b="cultTitle" value="${esc(ED.cultTitle)}"></div>`+mediaBox("cultImg","文化圖片"):""}${S.k==="readParas"?`<div class="basic"><label for="b-rt">短文標題</label><input id="b-rt" data-b="readTitle" value="${esc(ED.readTitle)}"></div>`:""}${S.k==="read2Paras"?`<div class="basic"><label for="b-rt2">短文二標題</label><input id="b-rt2" data-b="read2Title" value="${esc(ED.read2Title||"")}"></div>`:""}${S.k==="cards"?'<button class="mini" id="autoCards" type="button">用生詞例句和對話自動出題</button>':""}
     <div class="tbl" style="grid-template-columns:28px ${SC.w} 28px"><span></span>${SC.cols.map(c=>`<span class="th">${c}</span>`).join("")}<span></span>${rowsHtml}</div>
     <button class="addrow" type="button" id="addRow">＋ 新增一行</button>`;
   B.querySelectorAll("textarea.grow").forEach(growTa);
@@ -2058,7 +2061,7 @@ function readForm(){
       exs: (g.exs||[]).map(x=>({instr: x.instr.trim(), opts: x.opts.trim(), qs: jr(x.qs), qimgs: x.qimgs||[], img: x.img && x.img.url && !x.img.local ? {url: x.img.url, path: x.img.path||""} : null})),
       blocks: g._blocks && g._sig === g.gnote.trim() + "##" + JSON.stringify(g.gex.filter(r=>(r[0]||"").trim()).map(r=>r[0].trim())) ? g._blocks.map(b=>({label: b.label||"", text: b.text||"", ex: (b.ex||[]).map(r=>r.join("｜")).join("\n")})) : null})), cast: {...ED.cast}, avatars: cleanAv(ED.avatars),
     goals: j("goals"), words: j("words"), words2: j("words2"), dialog: j("dialog"), dialog2: j("dialog2"), textTitle2: String(ED.textTitle2||"").trim(), dict: j("dict"), audio: ED.audio && !ED.audio.local ? ED.audio : null,
-    textImgs: ED.textImgs.filter(x=>!x.local), orderImgs: ED.orderImgs.filter(x=>!x.local).map(x=>({url: x.url, path: x.path||"", cap: String(x.cap||"").trim()})), book: ED.book.trim(), flow: (()=>{ const fl = ED.flow.slice(); if(ED.orderImgs.length && !fl.includes("order")){ const at = Math.max(fl.indexOf("dict"), fl.indexOf("text")); if(at >= 0) fl.splice(at+1, 0, "order"); else fl.splice(Math.max(1, fl.length-1), 0, "order"); } return fl; })(), warmQs: j("warmQs"), warmImg: ED.warmImg && !ED.warmImg.local ? ED.warmImg : null, readTitle: ED.readTitle.trim(), readParas: j("readParas"),
+    textImgs: ED.textImgs.filter(x=>!x.local), orderImgs: ED.orderImgs.filter(x=>!x.local).map(x=>({url: x.url, path: x.path||"", cap: String(x.cap||"").trim()})), book: ED.book.trim(), flow: (()=>{ const fl = ED.flow.slice(); if(ED.orderImgs.length && !fl.includes("order")){ const at = Math.max(fl.indexOf("dict"), fl.indexOf("text")); if(at >= 0) fl.splice(at+1, 0, "order"); else fl.splice(Math.max(1, fl.length-1), 0, "order"); } return fl; })(), warmQs: j("warmQs"), warmImg: ED.warmImg && !ED.warmImg.local ? ED.warmImg : null, readTitle: ED.readTitle.trim(), readParas: j("readParas"), read2Title: String(ED.read2Title||"").trim(), read2Paras: j("read2Paras"), words3: j("words3"),
     speak: j("speak"), qa: j("qa"), qa2: j("qa2"), qaSplit: true, cultTitle: ED.cultTitle.trim(), cultText: j("cultText"), cultImg: ED.cultImg && !ED.cultImg.local ? ED.cultImg : null, cards: j("cards"), review: j("review"), homework: j("homework") };
 }
 $("#editBtn").onclick = () => openEditor(LESSON);
@@ -2770,7 +2773,7 @@ window.addEventListener("resize", () => qAlign());
 var TZ; try { TZ = +localStorage.getItem("slides-tz") || 1; } catch(e){ TZ = 1; }
 var TZM; try { TZM = JSON.parse(localStorage.getItem("slides-tzm") || "{}") || {}; } catch(e){ TZM = {}; }
 function tzKey(){ return STEPS[step] && STEPS[step].key; }
-function tzGet(k){ if(TZM[k] != null) return +TZM[k] || 1; return ["text","text2","read"].includes(k) ? TZ : 1; }
+function tzGet(k){ if(TZM[k] != null) return +TZM[k] || 1; return ["text","text2","read","read2"].includes(k) ? TZ : 1; }
 function tzApply(){ const k = tzKey(), on = !!k && k !== "start", st = $("#stage"); if(!st) return; const z = on ? tzGet(k) : 1; st.classList.toggle("tzoom", on && z !== 1); st.style.setProperty("--tz", z);
   const ct = $("#ctrl"); if(!ct) return; let b = ct.querySelector(".tzbar"); if(!on){ if(b) b.remove(); return; }
   if(!b){ b = document.createElement("span"); b.className = "tzbar"; const gap = ct.querySelector(".gap"); gap ? ct.insertBefore(b, gap) : ct.appendChild(b); }
