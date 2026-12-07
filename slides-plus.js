@@ -567,6 +567,12 @@
   render = function(){ const out = _r2.apply(this, arguments); try { const k = pageKey(); if (txKey === null) txKey = k;
       if (k !== txKey){ txSave(txKey); txHide(); document.querySelectorAll('.sp-tx').forEach(x => x.remove()); (TXS[k] || []).forEach(d => txMake(d.x, d.y, d)); txKey = k; } } catch(e){} return out; };
   addEventListener('resize', txPlace);
+  /* PENTXT_V2026 Quinn：「畫筆跟 Aa 同時出現，功能會打架」——兩個只能開一個：開了其中一個，另一個自動關掉 */
+  (function(){ let pPrev = false, tPrev = false;
+    setInterval(() => { const pb = Q('#penBtn'); const pOn = !!(pb && pb.getAttribute('aria-pressed') === 'true'), tOn = !!txOn;
+      if (pOn && tOn){ if (!pPrev) { try { addBox(); } catch(e){} } else if (pb) pb.click(); }
+      pPrev = !!(pb && pb.getAttribute('aria-pressed') === 'true'); tPrev = !!txOn; }, 120);
+  })();
 
   /* TXBAR2_V2025 Quinn：「文字設定太醜了，刪除變成 X 就好，不要垃圾桶」——工具列改成細一點的膠囊：A 小/A 大、顏色小圓點、常用句兩個線條圖示、最右邊 × 刪除 */
   { const c = document.createElement('style'); c.textContent = '.sp-txbar{gap:2px;padding:4px 6px;border:0;border-radius:999px;box-shadow:0 0 0 1px #E3EAF4,0 6px 16px rgba(20,50,100,.13)}'
