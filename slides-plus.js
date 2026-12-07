@@ -154,7 +154,7 @@
     const lid = LESSON && LESSON.id, wk = String(w || '').trim();
     if (lid && lid !== 'sample' && !(lid in LWI)) lwiLoad(lid);
     const lm = lid && LWI[lid];
-    const list = (lm && lm[wk]) ? [].concat(lm[wk]).filter(Boolean) : (wk && PIC[wk] ? [PIC[wk]] : []);
+    const list = (lm && lm[wk]) ? [].concat(lm[wk]).filter(Boolean) : []; /* NOTOPICIMG_V2030 Quinn：「圖片跟這個不搭，不要放圖片」——只放這一課自己的生詞圖，不再拿主題生詞圖庫的圖來補 */
     const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg') || st.querySelector('.vc')) return;
     /* VCARD_V1989 Quinn：「這樣設計不好看」＋給的參考圖——生詞・詞類・拼音、黃框意思、藍虛線框例句（生詞標紅）、右邊大圖 */
     if (box.querySelector('.big')){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
@@ -188,7 +188,7 @@
   const PRE = new Set(), TRY = new Set();
   function preloadL(id){ try { if (!id || id === 'sample' || PRE.has(id) || !(id in LWI)) return; PRE.add(id);
       const urls = new Set(); const m = LWI[id]; if (m) Object.keys(m).forEach(k => [].concat(m[k]).forEach(u => u && urls.add(u)));
-      try { WG(LESSON).forEach(it => { const w = it && it.r && String(it.r[0] || '').trim(); if (w && PIC[w] && !(m && m[w])) urls.add(PIC[w]); }); } catch(e){}
+      try { WG(LESSON).forEach(it => { const w = it && it.r && String(it.r[0] || '').trim();  }); } catch(e){}
       let i = 0; const arr = [...urls]; (function nx(){ arr.slice(i, i + 6).forEach(u => { const im = new Image(); im.decoding = 'async'; im.src = u; }); i += 6; if (i < arr.length) setTimeout(nx, 250); })();
     } catch(e){} }
   if (typeof render === 'function'){ const _rp = render; render = function(){ const o = _rp.apply(this, arguments);
