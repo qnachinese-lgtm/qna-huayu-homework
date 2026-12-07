@@ -518,9 +518,9 @@
         addEventListener('pointermove', mv); addEventListener('pointerup', up); }); }
     txBarPaint(); txBar.hidden = false; txPlace(); }
   function txBarPaint(){ if (!txBar || !txCur) return; const col = txCur.querySelector('textarea').style.color || TXC[0];
-    txBar.innerHTML = '<button type="button" class="grip" title="按住拖曳" aria-label="拖曳">⠿</button><span class="sep"></span><button type="button" data-a="dn" title="字小一點" aria-label="字小一點">A−</button><button type="button" data-a="up" title="字大一點" aria-label="字大一點">A＋</button><span class="sep"></span>'
+    txBar.innerHTML = '<button type="button" class="grip" title="按住拖曳" aria-label="拖曳">⋮⋮</button><span class="sep"></span><button type="button" class="sz" data-a="dn" title="字小一點" aria-label="字小一點"><span style="font-size:13px">A</span></button><button type="button" class="sz" data-a="up" title="字大一點" aria-label="字大一點"><span style="font-size:20px">A</span></button><span class="sep"></span>'
       + TXC.map(c => '<button type="button" class="dot' + (c.toLowerCase() === rgbHex(col) ? ' sel' : '') + '" data-c="' + c + '" style="background:' + c + '" aria-label="顏色"></button>').join('')
-      + '<span class="sep"></span><button type="button" data-a="sv" title="存成常用句" aria-label="存成常用句">☆</button><button type="button" data-a="ls" title="常用句" aria-label="常用句">▾</button><button type="button" data-a="del" title="刪除" aria-label="刪除">🗑</button>'; }
+      + '<span class="sep"></span><button type="button" data-a="sv" title="存成常用句" aria-label="存成常用句"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button type="button" data-a="ls" title="常用句" aria-label="常用句"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7h12M8 12h12M8 17h12"/><circle cx="4" cy="7" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="17" r=".6" fill="currentColor"/></svg></button><span class="sep"></span><button type="button" class="del" data-a="del" title="刪除" aria-label="刪除">×</button>'; }
   function rgbHex(c){ const m = String(c).match(/rgb\((\d+),\s*(\d+),\s*(\d+)/); return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('').toLowerCase() : String(c).toLowerCase(); }
   function txPlace(){ if (!txBar || !txCur || txBar.hidden) return; const r = txCur.getBoundingClientRect(), h = txBar.offsetHeight || 38;
     txBar.style.left = Math.max(6, Math.min(innerWidth - txBar.offsetWidth - 6, r.left)) + 'px'; txBar.style.top = (r.top - h - 8 > 4 ? r.top - h - 8 : r.bottom + 8) + 'px'; }
@@ -567,6 +567,37 @@
   render = function(){ const out = _r2.apply(this, arguments); try { const k = pageKey(); if (txKey === null) txKey = k;
       if (k !== txKey){ txSave(txKey); txHide(); document.querySelectorAll('.sp-tx').forEach(x => x.remove()); (TXS[k] || []).forEach(d => txMake(d.x, d.y, d)); txKey = k; } } catch(e){} return out; };
   addEventListener('resize', txPlace);
+
+  /* TXBAR2_V2025 Quinn：「文字設定太醜了，刪除變成 X 就好，不要垃圾桶」——工具列改成細一點的膠囊：A 小/A 大、顏色小圓點、常用句兩個線條圖示、最右邊 × 刪除 */
+  { const c = document.createElement('style'); c.textContent = '.sp-txbar{gap:2px;padding:4px 6px;border:0;border-radius:999px;box-shadow:0 0 0 1px #E3EAF4,0 6px 16px rgba(20,50,100,.13)}'
+    + '.sp-txbar button{min-width:28px;height:28px;border-radius:999px;font-weight:600;color:#1E4C86}.sp-txbar button:hover{background:#F0F5FB}'
+    + '.sp-txbar .grip{font-size:12px;letter-spacing:-3px;color:#A3AEC2;min-width:22px}.sp-txbar .sz span{font-family:"Times New Roman",serif;line-height:1}'
+    + '.sp-txbar .sep{height:16px;background:#E6ECF4;margin:0 4px}'
+    + '.sp-txbar .dot{width:16px;height:16px;min-width:16px;margin:0 3px;box-shadow:0 0 0 2px #fff,0 0 0 3px #E3EAF4}.sp-txbar .dot.sel{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1E4C86}.sp-txbar .dot:hover{transform:scale(1.12)}'
+    + '.sp-txbar .del{font-size:22px;font-weight:300;color:#8A96AD}.sp-txbar .del:hover{background:#FDECEC;color:#C23B3B}'; document.head.appendChild(c); }
+  /* TXANCHOR_V2025 Quinn：「文字框常常跑掉，Claude 那條字出現、全螢幕跟一般螢幕切換，字就跑掉」——
+     打的字原本釘在螢幕的固定位置；改成釘在投影片上：記住它在投影片的哪個比例位置、字多大，
+     投影片移動或縮放（上方多一條提示、全螢幕切換、視窗變大變小）時，字跟著投影片一起移動、縮放 */
+  (function(){
+    let lastKey = '';
+    function sync(){ const st = Q('#stage'); if (!st) return; const r = st.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const key = [r.left, r.top, r.width, r.height].map(Math.round).join(','), moved = key !== lastKey;
+      document.querySelectorAll('.sp-tx').forEach(b => { const t = b.querySelector('textarea'); if (!t) return;
+        const L = b.style.left, T = b.style.top, F = t.style.fontSize;
+        const userMoved = !b.dataset.rx || b.dataset.lx !== L || b.dataset.ly !== T, userFont = b.dataset.lfz !== F;
+        if (moved && !userMoved && b.dataset.rx){
+          b.style.left = (r.left + parseFloat(b.dataset.rx) * r.width) + 'px'; b.style.top = (r.top + parseFloat(b.dataset.ry) * r.height) + 'px';
+          if (!userFont && b.dataset.fr) t.style.fontSize = Math.max(10, parseFloat(b.dataset.fr) * r.width) + 'px';
+          try { txFit(t); } catch(e){}
+        } else if (userMoved){
+          b.dataset.rx = (parseFloat(L) - r.left) / r.width; b.dataset.ry = (parseFloat(T) - r.top) / r.height; }
+        if (userFont || !b.dataset.fr) b.dataset.fr = parseFloat(t.style.fontSize) / r.width;
+        b.dataset.lx = b.style.left; b.dataset.ly = b.style.top; b.dataset.lfz = t.style.fontSize; });
+      if (moved){ lastKey = key; try { txLayerFit(); txPlace(); } catch(e){} } }
+    setInterval(sync, 250);
+    addEventListener('resize', () => setTimeout(sync, 30)); document.addEventListener('fullscreenchange', () => { setTimeout(sync, 30); setTimeout(sync, 300); });
+    try { const go = () => { const st = Q('#stage'); if (st) new ResizeObserver(sync).observe(st); else setTimeout(go, 500); }; go(); } catch(e){}
+  })();
 
   /* ══ V1967 Quinn 選了 1–8：例句一句一句出現、快捷鍵、聽寫錯最多、抽到看答案、上課紀錄、手機遙控、生詞跟讀、常用句 ══ */
   const v7 = document.createElement('style');
