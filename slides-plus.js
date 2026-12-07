@@ -170,7 +170,7 @@
           + '<div class="vc-head">'
           + '<span class="vc-ic">📖</span><div class="vc-wd"><div class="vc-wbox"><b class="big vc-w">' + E(ws) + '</b>' + (pos ? '<span class="vc-pos ' + vcPosC(pos) + '">' + E(pos) + '</span>' : '') + '</div><div class="py vc-py">' + E(r[1] || '') + '</div></div></div>'
           + (r[3] ? '<div class="vc-box vc-mean"><span class="vc-i">💡</span><div class="tr">' + E(r[3]) + '</div></div>' : '')
-          + (exs.length ? '<div class="vc-box vc-ex"><span class="vc-i">✏️</span><div class="vc-exl">' + exs.map(e => '<div class="vc-e"><div class="zh">' + hl(e[0]) + '</div>' + (e[1] ? '<div class="py">' + E(e[1]) + '</div>' : '') + '</div>').join('') + '</div></div>' : '')
+          + (exs.length ? '<div class="vc-box vc-ex"><span class="vc-i">✏️</span><div class="vc-exl">' + exs.map(e => '<div class="vc-e"><div class="zh">' + (/^\s*A[：:]/.test(e[0]) ? hl(e[0]).replace(/\s*([B-E][：:])/g, '<br>$1') : hl(e[0])) /* ABLINE_V2036 Quinn：「如果是對話，請下行 A：／B：」 */ + '</div>' + (e[1] ? '<div class="py">' + E(e[1]) + '</div>' : '') + '</div>').join('') + '</div></div>' : '')
           + '</div>' + pics + '</div>';
         st.classList.add('sp-vc');
         st.querySelectorAll('.vc-r img').forEach(t => t.onclick = () => { const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
