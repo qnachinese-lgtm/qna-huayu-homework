@@ -682,7 +682,7 @@ QSH.addTrx&&QSH.addTrx([[/^第 (\d+) \/ (\d+) 題$/,'Question $1 / $2','Câu $1 
 async function boot(){
   if(KS){T={game:KS.g,items:(KS.items||[]).join('\n'),imgs:KS.imgs||{},count:KS.count||0};C={};SCR=KS.scr==='zy'?'zy':'py';}else{
   try{const [a,b]=await withT(Promise.all([db.collection('ttasks').doc(tid).get(),db.collection('tclasses').doc(code).get()]),10000);T=a.exists?a.data():null;C=b.exists?b.data():null}catch(e){if(String(e&&e.message)==='timeout')return slowMsg();}
-  if(!T||T.deleted_at||T.class_code!==code)return bad('找不到這份題目');if(!C||C.deleted_at)return bad('找不到這個班級');
+  if(!T||T.deleted_at||T.class_code!==code)return bad('找不到這份題目');{/* PICKG_V2032 自選遊戲：照學生選的遊戲開 */const G=new URLSearchParams(location.search).get('g');if(Array.isArray(T.choose)&&G&&T.choose.includes(G))T.game=G;}if(!C||C.deleted_at)return bad('找不到這個班級');
   const TS=((C.scripts||{})[code+'_'+DEV])||C.script_default||'';const MY=lsg('qna_cls_scr_'+code);SCR=(C.scr_free&&MY)?MY:(TS||'py');if(T.zy&&!TS)SCR='zy';}
   const seen=new Set();String(T.items||'').split('\n').forEach(l=>{const m=/^([㐀-鿿豈-﫿]+)\s*([^=＝]*)(?:[=＝]\s*(.*))?$/.exec(l.trim());if(!m)return;const w=m[1],p=normPy(m[2]);if(!p||seen.has(w))return;seen.add(w);W.push({w,p,m:(m[3]||'').trim()});});/* MEAN_V1794 「＝」後面是意思 */
   try{await withT(QSH.ready,6000)}catch(e){}/* 老師的錄音等不到就先開始，不要卡住 */
