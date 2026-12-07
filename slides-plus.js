@@ -154,7 +154,8 @@
     const lid = LESSON && LESSON.id, wk = String(w || '').trim();
     if (lid && lid !== 'sample' && !(lid in LWI)) lwiLoad(lid);
     const lm = lid && LWI[lid];
-    const list = (lm && lm[wk]) ? [].concat(lm[wk]).filter(Boolean) : []; /* NOTOPICIMG_V2030 Quinn：「圖片跟這個不搭，不要放圖片」——只放這一課自己的生詞圖，不再拿主題生詞圖庫的圖來補 */
+    const wk2 = (k === 'words2' && lm && lm[wk + '@2']) ? wk + '@2' : wk; /* DUPW_V2035 同一個生詞在對話一、對話二都有（例如「要」）：對話二用「詞@2」那張圖 */
+    const list = (lm && lm[wk2]) ? [].concat(lm[wk2]).filter(Boolean) : []; /* NOTOPICIMG_V2030 Quinn：「圖片跟這個不搭，不要放圖片」——只放這一課自己的生詞圖，不再拿主題生詞圖庫的圖來補 */
     const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg') || st.querySelector('.vc')) return;
     /* VCARD_V1989 Quinn：「這樣設計不好看」＋給的參考圖——生詞・詞類・拼音、黃框意思、藍虛線框例句（生詞標紅）、右邊大圖 */
     if (box.querySelector('.big')){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
