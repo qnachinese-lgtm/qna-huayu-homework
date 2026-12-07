@@ -635,6 +635,8 @@ async function classView(code){bar();
   S.cur=c;
   try{const t=await db.collection('ttasks').where('class_code','==',code).get();S.tasks=t.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>!x.deleted_at).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));}catch(e){S.tasks=[]}
   try{const s=await db.collection('tstudents').where('owner_uid','==',S.user.uid).where('class_code','==',code).get();S.studs=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.dev!=='u___preview__')/*NOPV_V1937 「用學生的角度看」留下的假學生不列出*/.sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));}catch(e){S.studs=[];S.studErr=String(e&&e.message||e)}
+   /* ACCSTU_V2033 Quinn：「我的學生有自己建立帳號，但是這邊沒有出現……如果是以帳號註冊進來也要出現」——用帳號加入這個班的學生（pstudents.classes 有這個班），老師一打開班級就補進學生名單 */
+   try{const ps=await db.collection('pstudents').where('classes','array-contains',code).get();const have=new Set((S.studs||[]).map(x=>x.id));let add=0;for(const d of ps.docs){const sid=code+'_u_'+d.id;if(have.has(sid))continue;const x=d.data()||{};const doc={class_code:code,owner_uid:(c&&c.owner_uid)||S.user.uid,name:x.name||x.uname||'同學',dev:'u_'+d.id,joined_at:x.created_at||new Date().toISOString(),last_at:x.last_at||x.created_at||''};try{await db.collection('tstudents').doc(sid).set(doc,{merge:true});}catch(e){}S.studs.push(Object.assign({id:sid},doc));add++;}if(add)S.studs.sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));}catch(e){}
   S.info=await getInfo(code);/* CINFO_V1794 */
   try{await vLoad(true);}catch(e){}/* VOICE_V1788 */
   const link=location.origin+'/room.html?c='+code;
