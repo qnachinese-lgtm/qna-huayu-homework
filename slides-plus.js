@@ -567,6 +567,64 @@
   render = function(){ const out = _r2.apply(this, arguments); try { const k = pageKey(); if (txKey === null) txKey = k;
       if (k !== txKey){ txSave(txKey); txHide(); document.querySelectorAll('.sp-tx').forEach(x => x.remove()); (TXS[k] || []).forEach(d => txMake(d.x, d.y, d)); txKey = k; } } catch(e){} return out; };
   addEventListener('resize', txPlace);
+  /* MARK_V2027 Quinn：「文字出現時，我想自己標顏色那個文字」——在投影片上用滑鼠拖曳選起一段字，旁邊跳出小色盤：
+     紅字、藍字、綠字、黃色螢光底、清除。標好的顏色會記住（同一課同一頁），翻回來還在 */
+  (function(){
+    const MC = [{c:'#D0342C', t:'紅字'}, {c:'#1E5BB8', t:'藍字'}, {c:'#22885A', t:'綠字'}, {bg:'#FFE36E', t:'黃色螢光'}];
+    { const s = document.createElement('style'); s.textContent = '.sp-mkp{position:fixed;z-index:70;display:flex;gap:4px;align-items:center;background:#fff;border-radius:999px;padding:4px 6px;box-shadow:0 0 0 1px #E3EAF4,0 6px 16px rgba(20,50,100,.16)}'
+      + '.sp-mkp button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 15px "Times New Roman",serif}.sp-mkp button:hover{background:#F0F5FB}'
+      + '.sp-mkp .sw{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #E3EAF4}.sp-mkp .x{color:#8A96AD;font-size:20px;font-weight:300}.sp-mkp .x:hover{background:#FDECEC;color:#C23B3B}.sp-mkp .sep{width:1px;height:16px;background:#E6ECF4;margin:0 2px}'
+      + 'mark.sp-mk{background:transparent;color:inherit;border-radius:4px;padding:0 1px}'; document.head.appendChild(s); }
+    const SK = 'slides-marks';
+    let MK = {}; try { MK = JSON.parse(sessionStorage.getItem(SK) || '{}') || {}; } catch(e){}
+    const save = () => { try { sessionStorage.setItem(SK, JSON.stringify(MK)); } catch(e){} };
+    const mkKey = () => { try { return ((LESSON && LESSON.id) || '') + '|' + step + '|' + (typeof wi !== 'undefined' ? wi : ''); } catch(e){ return ''; } };
+    const stageEl = () => Q('#stage');
+    const okNode = n => { const el = n.nodeType === 1 ? n : n.parentElement; return el && !el.closest('textarea,input,select,button,.sp-tx,.sp-mkp,script,style'); };
+    function textNodes(root){ const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => okNode(n) ? 1 : 3}); const a = []; let n; while ((n = w.nextNode())) a.push(n); return a; }
+    function offsetOf(root, node, off){ let o = 0; for (const t of textNodes(root)){ if (t === node) return o + off; o += t.data.length; } return -1; }
+    function rangeAt(root, s, e){ const ns = textNodes(root); let o = 0, r = document.createRange(), a = false, b = false;
+      for (const t of ns){ const L = t.data.length; if (!a && s <= o + L){ r.setStart(t, s - o); a = true; } if (a && e <= o + L){ r.setEnd(t, e - o); b = true; break; } o += L; }
+      return a && b ? r : null; }
+    function wrap(r, m){ const nodes = textNodes(r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement).filter(t => r.intersectsNode(t));
+      nodes.forEach(t => { let s = t === r.startContainer ? r.startOffset : 0, e = t === r.endContainer ? r.endOffset : t.data.length; if (e <= s) return;
+        let x = t; if (s > 0) x = x.splitText(s); if (e - s < x.data.length) x.splitText(e - s);
+        const k = document.createElement('mark'); k.className = 'sp-mk'; k.dataset.mid = m.id; if (m.c) { k.style.color = m.c; k.style.fontWeight = '700'; } if (m.bg) k.style.background = m.bg; x.parentNode.insertBefore(k, x); k.appendChild(x); }); }
+    function applyAll(){ const st = stageEl(); if (!st) return; const L = MK[mkKey()] || []; if (!L.length) return;
+      const full = textNodes(st).map(t => t.data).join('');
+      L.forEach(m => { if (st.querySelector('mark.sp-mk[data-mid="' + m.id + '"]')) return; if (full.slice(m.s, m.e) !== m.t){ const i = full.indexOf(m.t); if (i < 0) return; m.s = i; m.e = i + m.t.length; } const r = rangeAt(st, m.s, m.e); if (r) wrap(r, m); }); }
+    function unwrapId(id){ document.querySelectorAll('mark.sp-mk[data-mid="' + id + '"]').forEach(k => { const p = k.parentNode; while (k.firstChild) p.insertBefore(k.firstChild, k); k.remove(); p.normalize(); }); }
+    let pal = null, cur = null;
+    function hidePal(){ if (pal) pal.hidden = true; cur = null; }
+    function showPal(rect, info){ cur = info; if (!pal){ pal = document.createElement('div'); pal.className = 'sp-mkp'; document.body.appendChild(pal);
+        pal.addEventListener('mousedown', e => e.preventDefault()); pal.addEventListener('pointerdown', e => e.stopPropagation());
+        pal.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !cur) return; const k = mkKey(); const L = MK[k] = MK[k] || [];
+          cur.ids.forEach(id => { unwrapId(id); const i = L.findIndex(m => m.id === id); if (i >= 0) L.splice(i, 1); });
+          if (b.dataset.mk != null && cur.r){ const st = stageEl(); let s = -1, en = -1, o = 0; for (const t of textNodes(st)){ const L = t.data.length; if (cur.r.intersectsNode(t)){ const a = t === cur.r.startContainer ? cur.r.startOffset : 0, z = t === cur.r.endContainer ? cur.r.endOffset : L; if (z > a){ if (s < 0) s = o + a; en = o + z; } } o += L; }
+            if (s >= 0 && en > s){ const o = MC[+b.dataset.mk]; const m = {id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), s, e: en, t: textNodes(st).map(t => t.data).join('').slice(s, en), c: o.c, bg: o.bg}; L.push(m); const r = rangeAt(st, s, en); if (r) wrap(r, m); } }
+          if (!L.length) delete MK[k]; save(); try { getSelection().removeAllRanges(); } catch(err){} hidePal(); }); }
+      pal.innerHTML = MC.map((o, i) => '<button type="button" data-mk="' + i + '" title="' + o.t + '" aria-label="' + o.t + '"><span class="sw" style="background:' + (o.c || o.bg) + '"></span></button>').join('') + '<span class="sep"></span><button type="button" class="x" title="清除顏色" aria-label="清除顏色">×</button>';
+      pal.hidden = false; const w = pal.offsetWidth || 180, h = pal.offsetHeight || 34;
+      pal.style.left = Math.max(6, Math.min(innerWidth - w - 6, rect.left + rect.width / 2 - w / 2)) + 'px'; pal.style.top = (rect.top - h - 10 > 6 ? rect.top - h - 10 : rect.bottom + 10) + 'px'; }
+    function penOn(){ const pb = Q('#penBtn'); return !!(pb && pb.getAttribute('aria-pressed') === 'true'); }
+    document.addEventListener('pointerup', e => { if (pal && pal.contains(e.target)) return; setTimeout(() => {
+      const st = stageEl(); if (!st || penOn() || (typeof txOn !== 'undefined' && txOn)) return hidePal();
+      const sel = getSelection(); const hit = e.target.closest && e.target.closest('mark.sp-mk');
+      if (sel && !sel.isCollapsed && sel.rangeCount){ const r = sel.getRangeAt(0); if (!st.contains(r.commonAncestorContainer) || !okNode(r.startContainer) || !String(sel).trim()) return hidePal();
+        const ids = [...st.querySelectorAll('mark.sp-mk')].filter(k => r.intersectsNode(k)).map(k => k.dataset.mid);
+        return showPal(r.getBoundingClientRect(), {r: r.cloneRange(), ids: [...new Set(ids)]}); }
+      if (hit && st.contains(hit)) return showPal(hit.getBoundingClientRect(), {r: null, ids: [hit.dataset.mid]});
+      hidePal(); }, 10); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePal(); });
+    const _rm = render; render = function(){ const o = _rm.apply(this, arguments); hidePal(); try { applyAll(); } catch(e){} return o; };
+    setInterval(() => { try { applyAll(); } catch(e){} }, 700);
+  })();
+  /* PENSAFE_V2027 Quinn：「我在寫字的時候，不小心出現文字的框子就會影響到」——畫筆開著的時候，打好的字完全不理會滑鼠／觸控筆：
+     筆可以直接畫過字的上面，不會跑出框框、不會拖到字、也不會進去改字；文字工具列也收起來。關掉畫筆以後一切恢復 */
+  { const c = document.createElement('style'); c.textContent = 'body.sp-penon .sp-tx{pointer-events:none!important;border-color:transparent!important}body.sp-penon .sp-tx textarea{pointer-events:none!important;caret-color:transparent}body.sp-penon .sp-txbar,body.sp-penon .sp-tbm{display:none!important}body.sp-penon .sp-txl{display:none!important}'; document.head.appendChild(c); }
+  setInterval(() => { const pb = Q('#penBtn'), on = !!(pb && pb.getAttribute('aria-pressed') === 'true'); if (document.body.classList.contains('sp-penon') === on) return;
+    document.body.classList.toggle('sp-penon', on);
+    if (on){ try { const a = document.activeElement; if (a && a.closest && a.closest('.sp-tx')) a.blur(); txHide(); } catch(e){} } }, 100);
   /* PENTXT_V2026 Quinn：「畫筆跟 Aa 同時出現，功能會打架」——兩個只能開一個：開了其中一個，另一個自動關掉 */
   (function(){ let pPrev = false, tPrev = false;
     setInterval(() => { const pb = Q('#penBtn'); const pOn = !!(pb && pb.getAttribute('aria-pressed') === 'true'), tOn = !!txOn;
