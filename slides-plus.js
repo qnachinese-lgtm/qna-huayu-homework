@@ -556,7 +556,7 @@
   function addBox(){ txOn = !txOn; const b = Q('#spTxt'); if (b) b.classList.toggle('on', txOn);
     if (txOn){ try { txKey = pageKey(); } catch(e){} if (!txLayer){ txLayer = document.createElement('div'); txLayer.className = 'sp-txl'; document.body.appendChild(txLayer);
         txLayer.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (txCur){ const c = txCur.querySelector('textarea'); c.blur(); return; } const fz = 40; const t = txMake(e.clientX - 6, e.clientY - fz * 0.7); setTimeout(() => t.focus(), 0); }); }
-      txLayer.hidden = false; txLayerFit(); toast('打字模式：點投影片上任何地方就能打字，按 Esc 或再按 Aa 結束'); }
+      txLayer.hidden = false; txLayerFit(); /* NOTXTTOAST_V2028 Quinn：不用跳提示 */ }
     else { if (txLayer) txLayer.hidden = true; const a = document.activeElement; if (a && a.closest && a.closest('.sp-tx')) a.blur(); txHide(); } }
   function txLayerFit(){ if (!txLayer) return; const st = Q('#stage'); const r = st ? st.getBoundingClientRect() : {left: 0, top: 0, width: innerWidth, height: innerHeight}; Object.assign(txLayer.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto'}); }
   addEventListener('resize', txLayerFit);
