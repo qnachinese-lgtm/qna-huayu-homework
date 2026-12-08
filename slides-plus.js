@@ -159,7 +159,7 @@
     const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg') || st.querySelector('.vc')) return;
     /* VCARD_V1989 Quinn：「這樣設計不好看」＋給的參考圖——生詞・詞類・拼音、黃框意思、藍虛線框例句（生詞標紅）、右邊大圖 */
     if (box.querySelector('.big')){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
-      if (it && it.r){ const r = it.r, ws = String(r[0] || ''), hl = t => { const x = E(t || ''); return ws ? x.split(E(ws)).join('<em class="vc-hl">' + E(ws) + '</em>') : x; };
+      if (it && it.r){ const r = it.r, ws = String(r[0] || ''), hl = t => { let x = E(t || ''); /* HLVAR_V2040 Quinn：「這裡的聯絡爲什麼沒有標紅色？」——生詞寫成「連絡/聯絡」這種好幾個寫法的，每一個寫法都要標紅 */ const vs = String(ws || '').split(/\s*[\/／、,，]\s*/).map(s => s.trim()).filter(Boolean).sort((a, b) => b.length - a.length); if (!vs.length) return x; const re = new RegExp(vs.map(v => E(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); return x.replace(re, m => '<em class="vc-hl">' + m + '</em>'); };
         /* VCPOS_V1989 Quinn：「詞類比較不明顯」——詞類改成拼音旁邊的彩色標籤，不同詞類不同顏色 */
         const vcPosC = p => /^Adv/i.test(p) ? 'p-adv' : /^Vs/i.test(p) ? 'p-vs' : /^V/i.test(p) ? 'p-v' : /^N/i.test(p) ? 'p-n' : 'p-o';
         const pos = String(r[2] || '').replace(/^[（(]\s*|\s*[）)]$/g, '').trim();
