@@ -28123,120 +28123,168 @@ H.earnView=(ym)=>{
 };
 
 
-/* BATCHG_V2037 Quinn：「點擊課程，可以看到全部學生的作答，然後一次批改」——
-   全班一起改：選一課（一種作業），一題一題排下來，每一題底下是全班的答案，旁邊直接打建議；
-   最下面是每位學生的整體評語。按一次「儲存全部」就全部存好（跟一份一份改存的是同一個欄位，學生那邊看到的一樣）。
-   題目、答案、自動批改的 ✓✗ 都是用原本那一份一份的批改畫面產生的，所以各種作業（課本作業、作業簿、語法練習、
-   問題與討論、造句、逐句跟讀、手寫、回家作業）都吃得到，不會兩邊講不一樣。 */
-const BG={lid:'',kind:'',vals:{}};
+/* BATCHG_V2038 Quinn：「現在全班批改超難用」——題目太多要一直捲、畫面太亂、想一次只看一題、打開很慢。
+   重做（V2037 那一版整段換掉）：
+   ・一次只看一題：上面「‹ 上一題 ／ 第 3 / 8 題 ／ 下一題 ›」，題號列可以直接跳；最後一頁是整體評語。
+   ・預設只列「要你改的題」：全班都自動答對的題目先收起來（可以切「全部題目」）。
+   ・每位學生只留：名字、他的答案（對／錯一個小標）、建議框。參考答案只在題目上面出現一次。答錯、待批改的排前面。
+   ・打開時只把全班的作答讀一次，換題不再重算，所以比較快。存檔欄位跟一份一份改的一樣。 */
+const BG={lid:'',kind:'',vals:{},data:null,qi:0,all:false};
 const BG_FN={gprac:'reviewGprac',disc:'reviewDisc',sent:'reviewSent',shadow:'reviewShadow',hwv:'reviewHwv',wb:'reviewWb',fhw:'reviewFhw'};
 function bgItems(lid,kind){try{return gradeQueue(false).filter(x=>x.lid===lid&&(!kind||x.kind===kind)&&x.kind!=='act');}catch(e){return [];}}
 function bgCapture(it){
   if(it.kind==='hw'){const r=it.sd;const l=(S.lessons||[]).find(x=>x.id===r.lesson_id)||{};const st=(S.students||[]).find(x=>x.id===r.student_id)||{name:it.name};
     const d=document.createElement('div');try{d.innerHTML=studentReviewHtml(l,st,r);}catch(e){}return d;}
   const fn=H[BG_FN[it.kind]];if(!fn)return document.createElement('div');
-  let html='';const o=sgWrap;const om=(typeof openModal==='function')?openModal:null;
-  sgWrap=h=>{html=h;};
+  let html='';const o=sgWrap;sgWrap=h=>{html=h;};
   try{fn(it.id);}catch(e){}finally{sgWrap=o;}
-  void om;const d=document.createElement('div');d.innerHTML=html;return d.querySelector('.modal-body')||d;}
+  const d=document.createElement('div');d.innerHTML=html;return d.querySelector('.modal-body')||d;}
+function bgTxt(el){return el?String(el.textContent||'').replace(/\s+/g,' ').trim():'';}
 function bgParse(it){
   const body=bgCapture(it);const qs=[];
   const ovEl=body.querySelector('[id$="-overall"],[id^="cmt-"]');
   if(it.kind==='hwv'||it.kind==='fhw'){const c=body.querySelector('#hwv-cmt,#fhw-cmt');
     const f=c&&c.closest('.field');if(f)f.remove();
-    body.querySelectorAll('.ai-bar,.gp-auto-bar,.draft-banner').forEach(x=>x.remove());
-    qs.push({k:'__whole',lab:it.kind==='hwv'?('手寫：'+((it.sd&&it.sd.hwv_word)||'')):(it.les||'回家作業'),html:body.innerHTML,v:c?c.value:''});
+    body.querySelectorAll('.ai-bar,.gp-auto-bar,.draft-banner,.hint').forEach(x=>{if(!x.querySelector('img,audio'))x.remove();});
+    qs.push({k:'__whole',lab:it.kind==='hwv'?('手寫：'+((it.sd&&it.sd.hwv_word)||'')):(it.les||'回家作業'),ref:'',mark:'',mk:'',ans:body.innerHTML,v:c?c.value:''});
     return {qs,ov:null};}
   body.querySelectorAll('textarea[data-k],textarea[data-w],input.gd-fb[data-fb]').forEach(el=>{
     const box=el.closest('.srev-item,.gd-q');if(!box)return;
     const k=el.dataset.k!=null?el.dataset.k:(el.dataset.w!=null?el.dataset.w:String(el.dataset.fb||'').split('::')[1]);if(k==null)return;
-    let sec='';let p=box.previousElementSibling;while(p){if(/^H4$/.test(p.tagName)||p.classList.contains('lesson-label')){sec=p.textContent.trim();break;}p=p.previousElementSibling;}
-    const c=box.cloneNode(true);
-    const labEl=c.querySelector('.gd-prompt,.srev-word');let lab=labEl?labEl.textContent.trim():'';
-    if(labEl)labEl.remove();else{const h=c.firstElementChild;if(h&&h.tagName!=='TEXTAREA'){lab=h.textContent.trim();}}
-    c.querySelectorAll('textarea,input.gd-fb,.q-num').forEach(x=>x.remove());
-    qs.push({k:String(k),lab:(sec?sec+'　':'')+lab,html:c.innerHTML,v:el.value||''});});
+    let sec='';let p=box.previousElementSibling;while(p){if(/^H4$/.test(p.tagName)||(p.classList.contains('lesson-label')&&!/學生的答案/.test(p.textContent))){sec=bgTxt(p);break;}p=p.previousElementSibling;}
+    const c=box.cloneNode(true);const v=el.value||'';
+    const labEl=c.querySelector('.gd-prompt,.srev-word');let lab=bgTxt(labEl);
+    if(!labEl){const h=c.firstElementChild;if(h&&h.tagName!=='TEXTAREA')lab=bgTxt(h).replace(/^\d+\s*/,'');}
+    let ref='';const rl=c.querySelector('.gd-refline');if(rl)ref=bgTxt(rl).replace(/^參考答案[：:]\s*/,'');
+    c.querySelectorAll('.hint').forEach(h=>{const t=bgTxt(h);if(/^參考答案/.test(t)){if(!ref)ref=t.replace(/^參考答案[：:]\s*/,'');h.remove();}});
+    let mark=c.querySelector('.gd-ok')?'ok':(c.querySelector('.gd-no')?'no':'');
+    if(!mark&&box.classList.contains('gp-auto')){mark=/^\s*✓/.test(v)?'ok':(/^\s*✗/.test(v)?'no':'');}
+    const mkEl=c.querySelector('.gd-mk');const mk=mkEl?mkEl.outerHTML:'';
+    let ans='';const ga=c.querySelector('.gd-ans');
+    if(ga)ans=ga.innerHTML;
+    else{if(labEl)labEl.remove();
+      c.querySelectorAll('textarea,input.gd-fb,.q-num,.gd-qhead,.gd-mk,.gp-auto-t,.lesson-label,.gd-refline').forEach(x=>x.remove());
+      if(!labEl){const h=c.firstElementChild;if(h&&!h.querySelector('.srev-sent,img,audio')&&!h.classList.contains('srev-sent'))h.remove();}
+      ans=c.innerHTML;}
+    qs.push({k:String(k),lab:(sec?sec+'　':'')+lab,ref,mark,mk,ans,v});});
   return {qs,ov:ovEl?{v:ovEl.value||''}:null};}
+function bgBuild(){
+  const items=bgItems(BG.lid,BG.kind);
+  const parsed=items.map(it=>({it,p:bgParse(it)}));
+  const order=[],qmap={};
+  parsed.forEach(({it,p})=>p.qs.forEach(q=>{let m=qmap[q.k];
+    if(!m){m=qmap[q.k]={k:q.k,lab:q.lab,ref:q.ref,rows:[]};order.push(q.k);}
+    if(!m.lab&&q.lab)m.lab=q.lab;if(!m.ref&&q.ref)m.ref=q.ref;
+    m.rows.push({it,q});}));
+  order.forEach(k=>{const m=qmap[k];m.ok=m.rows.filter(r=>r.q.mark==='ok').length;m.no=m.rows.filter(r=>r.q.mark==='no').length;
+    m.need=m.rows.some(r=>r.q.mark!=='ok');
+    const rk=r=>r.q.mark==='no'?0:(r.q.mark===''?1:2);m.rows.sort((a,b)=>rk(a)-rk(b));});
+  const ov=parsed.filter(({p})=>p.ov).map(({it,p})=>({it,v:p.ov.v}));
+  BG.data={items,order,qmap,ov};}
 function bgVal(sid,k,def){const key=sid+'|'+k;return (key in BG.vals)?BG.vals[key]:def;}
+function bgPages(){const d=BG.data;const qs=d.order.filter(k=>BG.all||d.qmap[k].need);const pg=qs.map(k=>({k}));if(d.ov.length)pg.push({k:'__ov'});return pg;}
 H.batchGrade=(lid)=>{lid=lid||S.sgLesson||'';
-  const all=bgItems(lid||null,'');
   const groups={};(lid?bgItems(lid,''):gradeQueue(false).filter(x=>x.kind!=='act')).forEach(x=>{const g=x.lid+'::'+x.kind;
     (groups[g]=groups[g]||{lid:x.lid,kind:x.kind,les:x.les,n:0,p:0}).n++;if(x.pend)groups[g].p++;});
   const gs=Object.values(groups).sort((a,b)=>(b.p-a.p)||String(a.les).localeCompare(String(b.les),'zh-Hant'));
-  void all;
   if(gs.length===1)return bgOpen(gs[0].lid,gs[0].kind);
   if(!gs.length)return toast('這裡還沒有學生交作業');
   openModal('<div class="modal"><div class="modal-head"><h3>👥 全班一起改</h3><button class="x" data-act="closeModal">×</button></div><div class="modal-body">'
-    +'<div class="hint" style="margin-bottom:10px">選一份作業，全班的答案會一題一題排在一起。</div>'
-    +gs.map(g=>{const m=SGKIND[g.kind]||{ic:'',lab:''};return '<button class="dash-row bg-pick" data-act="bgPick" data-id="'+esc(g.lid+'::'+g.kind)+'" style="width:100%;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 12px">'
-      +'<span>'+m.ic+'</span><b>'+esc(g.les)+'</b><span class="muted">'+esc(m.lab)+'</span><span class="grow"></span>'
-      +(g.p?'<span class="badge badge-soon">待批改 '+g.p+'</span>':'<span class="muted">✓ 都改完了</span>')+'<span class="muted">'+g.n+' 人</span></button>';}).join('')
+    +gs.map(g=>{const m=SGKIND[g.kind]||{ic:'',lab:''};return '<button class="bg-pick" data-act="bgPick" data-id="'+esc(g.lid+'::'+g.kind)+'">'
+      +'<span class="bg-pk1">'+m.ic+' <b>'+esc(g.les)+'</b></span><span class="bg-pk2">'+esc(m.lab)+'・'+g.n+' 人</span>'
+      +(g.p?'<span class="bg-pk3">待批改 '+g.p+'</span>':'<span class="bg-pk3 ok">✓ 改完了</span>')+'</button>';}).join('')
     +'</div></div>');};
 H.bgPick=(id)=>{const i=String(id).lastIndexOf('::');bgOpen(String(id).slice(0,i),String(id).slice(i+2));};
-function bgOpen(lid,kind){BG.lid=lid;BG.kind=kind;BG.vals={};bgPaint();}
+function bgOpen(lid,kind){BG.lid=lid;BG.kind=kind;BG.vals={};BG.qi=0;BG.all=false;
+  openModal('<div class="modal bg-modal"><div class="modal-body"><div class="hint" style="padding:30px;text-align:center">讀取全班的作答中…</div></div></div>');
+  setTimeout(()=>{bgBuild();if(!BG.data.items.length){closeModal();return toast('這份作業沒有人交');}
+    if(!bgPages().length)BG.all=true;bgPaint();},30);}
+function bgKeep(){const md=document.querySelector('.bg-modal');if(md)md.querySelectorAll('.bg-fb').forEach(t=>{BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;});}
 function bgPaint(){
-  const items=bgItems(BG.lid,BG.kind);if(!items.length){closeModal();return toast('這份作業沒有人交');}
-  const m=SGKIND[BG.kind]||{ic:'',lab:''};
-  const parsed=items.map(it=>({it,p:bgParse(it)}));
-  const order=[],qmap={};
-  parsed.forEach(({p})=>p.qs.forEach(q=>{if(!qmap[q.k]){qmap[q.k]={k:q.k,lab:q.lab};order.push(q.k);}else if(!qmap[q.k].lab&&q.lab)qmap[q.k].lab=q.lab;}));
-  let body='';
-  order.forEach((k,qi)=>{const q=qmap[k];
-    const rows=parsed.map(({it,p})=>{const a=p.qs.find(x=>x.k===k);if(!a)return '';return {it,a};}).filter(Boolean);
-    const tmp=document.createElement('div');tmp.innerHTML=rows.map(r=>r.a.html).join('');
-    const ok=tmp.querySelectorAll('.gd-ok').length,no=tmp.querySelectorAll('.gd-no').length;
-    body+='<div class="bg-q"><div class="bg-qh"><span class="bg-qn">'+(qi+1)+'</span><span class="bg-ql">'+esc(q.lab||('第 '+(qi+1)+' 題'))+'</span>'
-      +((ok||no)?'<span class="bg-st">✓ '+ok+'　✗ '+no+'</span>':'')+'<span class="grow"></span>'
-      +'<button class="btn btn-sm" data-act="bgCopy" data-id="'+esc(k)+'" title="把第一個寫好的建議，貼給這一題還沒寫的人">📋 同一句給大家</button></div>'
-      +rows.map(({it,a})=>'<div class="bg-r"><div class="bg-nm">'+snm(it.name)+(it.pend?'<span class="bg-pd">待批改</span>':'')+'</div>'
-        +'<div class="bg-a">'+a.html+'</div>'
-        +'<textarea class="bg-fb" rows="2" data-sid="'+esc(it.kind+'::'+it.id)+'" data-k="'+esc(k)+'" placeholder="建議">'+esc(bgVal(it.kind+'::'+it.id,k,a.v))+'</textarea></div>').join('')
-      +'</div>';});
-  const ovRows=parsed.filter(({p})=>p.ov).map(({it,p})=>'<div class="bg-r bg-ovr"><div class="bg-nm">'+snm(it.name)+'</div><div class="bg-a"></div>'
-    +'<textarea class="bg-fb" rows="2" data-sid="'+esc(it.kind+'::'+it.id)+'" data-k="__ov" placeholder="整體評語">'+esc(bgVal(it.kind+'::'+it.id,'__ov',p.ov.v))+'</textarea></div>').join('');
-  if(ovRows)body+='<div class="bg-q"><div class="bg-qh"><span class="bg-qn">✎</span><span class="bg-ql">整體評語</span></div>'+ovRows+'</div>';
-  if(!order.length&&!ovRows)body='<div class="muted">這份作業沒有需要老師寫建議的題目（都是電腦自動對答案的）。</div>';
-  const pend=items.filter(x=>x.pend).length;
-  openModal('<div class="modal wide bg-modal"><div class="modal-head"><h3>👥 全班一起改 · '+m.ic+' '+esc(items[0].les)+'</h3><button class="x" data-act="closeModal">×</button></div>'
-    +'<div class="modal-body"><div class="hint" style="margin-bottom:10px">'+esc(m.lab)+'・'+items.length+' 位學生'+(pend?'・待批改 '+pend+' 份':'')+'　｜　一題一題往下看，旁邊直接打建議，最後按一次儲存</div>'+body+'</div>'
-    +'<div class="modal-foot"><button class="btn btn-ghost" data-act="closeModal">取消</button><span style="flex:1"></span>'
-    +'<button class="btn" data-act="bgSave" data-id="0">💾 儲存全部建議</button>'
-    +(BG.kind==='hw'?'':'<button class="btn btn-accent" data-act="bgSave" data-id="1">✓ 全部儲存並標記完成</button>')+'</div></div>');
+  const d=BG.data;if(!d)return;const m=SGKIND[BG.kind]||{ic:'',lab:''};
+  const pages=bgPages();if(BG.qi>=pages.length)BG.qi=Math.max(0,pages.length-1);
+  const pg=pages[BG.qi];const needN=d.order.filter(k=>d.qmap[k].need).length;
+  const chips=pages.map((x,i)=>{const q=d.qmap[x.k];const cls=x.k==='__ov'?'ov':(q.need?'need':'ok');
+    return '<button class="bg-chip '+cls+(i===BG.qi?' on':'')+'" data-act="bgGo" data-id="'+i+'" title="'+esc(x.k==='__ov'?'整體評語':(q.lab||''))+'">'+(x.k==='__ov'?'評語':(d.order.indexOf(x.k)+1))+'</button>';}).join('');
+  let main='';
+  if(!pg){main='<div class="bg-empty">全班這份作業都是電腦自動對答案，而且都答對了 🎉</div>';}
+  else if(pg.k==='__ov'){main='<div class="bg-qt">✎ 整體評語</div><div class="bg-rows">'
+    +d.ov.map(({it,v})=>{const sid=it.kind+'::'+it.id;return '<div class="bg-r"><div class="bg-nm">'+snm(it.name)+'</div><div class="bg-a"></div><textarea class="bg-fb" data-sid="'+esc(sid)+'" data-k="__ov" rows="2" placeholder="給這位學生的整體評語">'+esc(bgVal(sid,'__ov',v))+'</textarea></div>';}).join('')+'</div>';}
+  else{const q=d.qmap[pg.k];const n=d.order.indexOf(pg.k)+1;
+    main='<div class="bg-qt"><span class="bg-qn">'+n+'</span>'+esc(q.lab||('第 '+n+' 題'))+'</div>'
+      +((q.ref||q.ok||q.no)?'<div class="bg-qm">'+(q.ref?'<span>參考答案：<b>'+esc(q.ref)+'</b></span>':'')+((q.ok||q.no)?'<span class="bg-st">✓ '+q.ok+' 人　✗ '+q.no+' 人</span>':'')+'</div>':'')
+      +'<div class="bg-rows">'+q.rows.map(({it,q:a})=>{const sid=it.kind+'::'+it.id;
+        return '<div class="bg-r'+(a.mark==='no'?' no':'')+'"><div class="bg-nm">'+snm(it.name)+'</div>'
+          +'<div class="bg-a">'+(a.mark==='ok'?'<span class="bg-m ok">✓</span>':(a.mark==='no'?'<span class="bg-m no">✗</span>':''))+'<div class="bg-av">'+(String(a.ans).replace(/<[^>]*>/g,'').trim()||/<(img|audio)/.test(a.ans)?a.ans:'<span class="muted">（沒有作答）</span>')+'</div>'+a.mk+'</div>'
+          +'<textarea class="bg-fb" data-sid="'+esc(sid)+'" data-k="'+esc(pg.k)+'" rows="1" placeholder="建議（可不寫）">'+esc(bgVal(sid,pg.k,a.v))+'</textarea></div>';}).join('')+'</div>'
+      +'<div class="bg-tools"><button class="btn btn-sm" data-act="bgCopy" data-id="'+esc(pg.k)+'">📋 把寫好的那一句貼給這題還沒寫的人</button></div>';}
+  const nav='<div class="bg-nav"><button class="btn btn-sm" data-act="bgGo" data-id="'+(BG.qi-1)+'"'+(BG.qi<=0?' disabled':'')+'>‹ 上一題</button>'
+    +'<span class="bg-pos">'+(pages.length?(BG.qi+1)+' / '+pages.length:'')+'</span>'
+    +'<button class="btn btn-sm btn-accent" data-act="bgGo" data-id="'+(BG.qi+1)+'"'+(BG.qi>=pages.length-1?' disabled':'')+'>下一題 ›</button></div>';
+  openModal('<div class="modal bg-modal"><div class="modal-head"><h3>👥 '+m.ic+' '+esc(d.items[0].les)+'<small>'+esc(m.lab)+'・'+d.items.length+' 位學生</small></h3><button class="x" data-act="closeModal">×</button></div>'
+    +'<div class="bg-top"><div class="bg-chips">'+chips+'</div>'
+    +(d.order.length>needN?'<button class="bg-tg" data-act="bgAll">'+(BG.all?'只看要改的（'+needN+' 題）':'全部題目（'+d.order.length+' 題）')+'</button>':'')+'</div>'
+    +'<div class="modal-body bg-body">'+main+'</div>'
+    +'<div class="modal-foot">'+nav+'<span style="flex:1"></span>'
+    +'<button class="btn" data-act="bgSave" data-id="0">💾 儲存</button>'
+    +(BG.kind==='hw'?'':'<button class="btn btn-accent" data-act="bgSave" data-id="1">✓ 儲存並標記完成</button>')+'</div></div>');
   const md=document.querySelector('.bg-modal');
-  if(md){md.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bg-fb'))BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;});
-    md.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="markWrite"]');if(b){md.querySelectorAll('.bg-fb').forEach(t=>{BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;});setTimeout(bgPaint,700);}});}
+  if(md){md.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bg-fb')){BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}});
+    md.querySelectorAll('.bg-fb').forEach(t=>{if(t.value){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}});
+    md.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="markWrite"]');if(b){bgKeep();setTimeout(()=>{bgBuild();bgPaint();},700);}});}
 }
+H.bgGo=(i)=>{bgKeep();BG.qi=Math.max(0,Number(i)||0);bgPaint();const b=document.querySelector('.bg-body');if(b)b.scrollTop=0;};
+H.bgAll=()=>{bgKeep();BG.all=!BG.all;BG.qi=0;bgPaint();};
 H.bgCopy=(k)=>{const md=document.querySelector('.bg-modal');if(!md)return;
   const ts=[...md.querySelectorAll('.bg-fb')].filter(t=>t.dataset.k===String(k));const src=ts.find(t=>String(t.value||'').trim());
   if(!src)return toast('先在這一題寫一句建議');let n=0;
   ts.forEach(t=>{if(!String(t.value||'').trim()){t.value=src.value;BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;n++;}});
   toast(n?('已貼給 '+n+' 位'):'這一題大家都寫了');};
-H.bgSave=async(d,b)=>{const done=String(d)==='1';const md=document.querySelector('.bg-modal');if(!md)return;
-  const by={};md.querySelectorAll('.bg-fb').forEach(t=>{(by[t.dataset.sid]=by[t.dataset.sid]||{})[t.dataset.k]=String(t.value||'').trim();});
-  const items=bgItems(BG.lid,BG.kind);const ts=new Date().toISOString();
-  if(b){b.disabled=true;b.textContent='儲存中…';}
+H.bgSave=async(dn,b)=>{const done=String(dn)==='1';if(!BG.data)return;bgKeep();
+  const d=BG.data;const by={};
+  d.order.forEach(k=>d.qmap[k].rows.forEach(({it,q})=>{const sid=it.kind+'::'+it.id;(by[sid]=by[sid]||{})[k]=String(bgVal(sid,k,q.v)||'').trim();}));
+  d.ov.forEach(({it,v})=>{const sid=it.kind+'::'+it.id;(by[sid]=by[sid]||{}).__ov=String(bgVal(sid,'__ov',v)||'').trim();});
+  const ts=new Date().toISOString();if(b){b.disabled=true;b.textContent='儲存中…';}
   let ok=0,bad=0;
-  for(const it of items){const v=by[it.kind+'::'+it.id];if(!v)continue;const sd=it.sd;let patch;
+  for(const it of d.items){const v=by[it.kind+'::'+it.id];if(!v)continue;const sd=it.sd;let patch;
     if(it.kind==='hwv'||it.kind==='fhw'){patch={comment:v.__whole||'',reviewed_at:ts,status:done?'reviewed':(sd.status||'submitted')};}
     else{const fb=Object.assign({},sd.feedback||{});Object.keys(v).forEach(k=>{if(k==='__ov')return;if(v[k])fb[k]=v[k];else delete fb[k];});
       if(it.kind==='hw'){patch={feedback:fb};if('__ov' in v)patch.comment=v.__ov||null;}
       else{patch={feedback:fb,reviewed_at:ts,status:done?'reviewed':(sd.status||'submitted')};if('__ov' in v)patch.overall=v.__ov||'';}}
     try{await DB.update('results',it.id,patch);Object.assign(sd,patch);ok++;}catch(e){bad++;}}
-  if(b){b.disabled=false;b.textContent=done?'✓ 全部儲存並標記完成':'💾 儲存全部建議';}
-  BG.vals={};
+  if(b){b.disabled=false;b.textContent=done?'✓ 儲存並標記完成':'💾 儲存';}
   if(bad)toast('存好 '+ok+' 位，'+bad+' 位沒存進去，請再按一次');
-  else toast(done?('已存好並標記完成（'+ok+' 位），學生看得到建議'):('已存好 '+ok+' 位的建議，學生看得到'));
+  else toast(done?('存好了，'+ok+' 位都標記完成'):('存好了（'+ok+' 位），學生看得到'));
   try{render();}catch(e){}
-  if(done&&!bad)closeModal();else bgPaint();};
+  if(done&&!bad){BG.data=null;closeModal();}};
 (function(){const st=document.createElement('style');st.textContent=
- '.bg-modal{max-width:1180px!important;width:96vw!important}.bg-modal .modal-body{max-height:calc(100vh - 170px);overflow:auto}'
- +'.bg-q{border:1px solid var(--line,#E3E8F0);border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fff}'
- +'.bg-qh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#F5F8FC;border-bottom:1px solid var(--line,#E3E8F0);position:sticky;top:0;z-index:2}'
- +'.bg-qn{flex:none;width:26px;height:26px;border-radius:50%;background:#1E4C86;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}'
- +'.bg-ql{font-weight:700;color:#26354D;line-height:1.5}.bg-st{font-size:12.5px;color:#5B6B80;background:#fff;border:1px solid #DCE5F0;border-radius:999px;padding:1px 9px;white-space:nowrap}'
- +'.bg-r{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 14px;align-items:start}.bg-r+.bg-r{border-top:1px solid #F0F2F6}'
- +'.bg-nm{font-weight:700;color:#26354D;display:flex;flex-direction:column;gap:4px}.bg-pd{font-size:11px;font-weight:700;color:#A86A00;background:#FFF4DE;border-radius:999px;padding:0 7px;width:max-content}'
- +'.bg-a{min-width:0;overflow-wrap:anywhere}.bg-a .gd-qhead{margin-bottom:4px}.bg-a .srev-item{margin:0;padding:0;border:0}.bg-a img{max-width:100%}.bg-a audio{max-width:100%}'
- +'.bg-fb{box-sizing:border-box;width:100%;min-height:58px;border:1px solid #DCE5F0;border-radius:10px;padding:8px 10px;font:inherit;resize:vertical}.bg-fb:focus{outline:2px solid #BFD3EE;border-color:#1E4C86}'
- +'.bg-ovr{grid-template-columns:130px minmax(0,1fr)}.bg-ovr .bg-a{display:none}'
- +'@media(max-width:760px){.bg-r,.bg-ovr{grid-template-columns:1fr}}';document.head.appendChild(st);})();
+ '.bg-modal{max-width:980px!important;width:96vw!important;display:flex;flex-direction:column;max-height:94vh}'
+ +'.bg-modal .modal-head h3 small{display:block;font-size:12.5px;font-weight:500;color:#6B7890;margin-top:2px}'
+ +'.bg-top{display:flex;align-items:center;gap:10px;padding:8px 18px;border-bottom:1px solid #EEF1F6;background:#FAFBFD}'
+ +'.bg-chips{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px 0}'
+ +'.bg-chip{flex:none;min-width:34px;height:30px;padding:0 8px;border-radius:9px;border:1px solid #DCE5F0;background:#fff;color:#26354D;font-weight:700;font-size:13px;cursor:pointer}'
+ +'.bg-chip.need{border-color:#F1C27D;background:#FFF7E8;color:#A86A00}.bg-chip.ok{color:#8A96AB}.bg-chip.ov{font-size:12px}'
+ +'.bg-chip.on{background:#1E4C86!important;border-color:#1E4C86!important;color:#fff!important}'
+ +'.bg-tg{flex:none;border:0;background:none;color:#1E4C86;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline}'
+ +'.bg-body{flex:1;overflow:auto;padding:18px!important}'
+ +'.bg-qt{font-size:19px;font-weight:700;color:#26354D;line-height:1.5;display:flex;gap:10px;align-items:flex-start}'
+ +'.bg-qn{flex:none;width:28px;height:28px;border-radius:50%;background:#1E4C86;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}'
+ +'.bg-qm{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0 0 38px;font-size:14px;color:#4A5A72}'
+ +'.bg-st{font-size:12.5px;color:#5B6B80;background:#F3F5F9;border-radius:999px;padding:2px 10px}'
+ +'.bg-rows{margin-top:14px;border:1px solid #E6EBF3;border-radius:14px;overflow:hidden}'
+ +'.bg-r{display:grid;grid-template-columns:110px minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start;padding:10px 14px;background:#fff}'
+ +'.bg-r+.bg-r{border-top:1px solid #F0F2F6}.bg-r.no{background:#FFF8F7}'
+ +'.bg-nm{font-weight:700;color:#26354D;padding-top:6px}'
+ +'.bg-a{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;padding-top:4px;min-width:0}.bg-av{flex:1;min-width:0;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}'
+ +'.bg-av img{max-width:100%;max-height:220px;border-radius:8px}.bg-av audio{max-width:100%}.bg-av .srev-sent{margin:0}'
+ +'.bg-m{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:3px}'
+ +'.bg-m.ok{background:#E3F4EA;color:#1F7A4D}.bg-m.no{background:#FDE7E4;color:#C0392B}'
+ +'.bg-a .gd-mk{flex-basis:100%;display:flex;gap:6px}'
+ +'.bg-fb{box-sizing:border-box;width:100%;min-height:38px;border:1px solid #DCE5F0;border-radius:10px;padding:7px 10px;font:inherit;font-size:14.5px;resize:none;overflow:hidden}'
+ +'.bg-fb:focus{outline:2px solid #BFD3EE;border-color:#1E4C86}'
+ +'.bg-tools{margin-top:10px}.bg-empty{padding:40px 10px;text-align:center;color:#5B6B80}'
+ +'.bg-nav{display:flex;align-items:center;gap:8px}.bg-pos{min-width:56px;text-align:center;color:#5B6B80;font-size:13px}'
+ +'.bg-pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;background:#fff;border:1px solid #E3E8F0;border-radius:12px;margin-bottom:8px;padding:12px 14px;font:inherit}'
+ +'.bg-pick:hover{border-color:#1E4C86;background:#F7FAFE}.bg-pk1{flex:1;min-width:0}.bg-pk2{color:#6B7890;font-size:13px}'
+ +'.bg-pk3{font-size:12px;font-weight:700;color:#A86A00;background:#FFF4DE;border-radius:999px;padding:2px 9px;white-space:nowrap}.bg-pk3.ok{color:#1F7A4D;background:#E3F4EA}'
+ +'@media(max-width:720px){.bg-r{grid-template-columns:1fr;gap:6px}.bg-nm{padding-top:0}}';document.head.appendChild(st);})();
