@@ -28288,3 +28288,63 @@ H.bgSave=async(dn,b)=>{const done=String(dn)==='1';if(!BG.data)return;bgKeep();
  +'.bg-pick:hover{border-color:#1E4C86;background:#F7FAFE}.bg-pk1{flex:1;min-width:0}.bg-pk2{color:#6B7890;font-size:13px}'
  +'.bg-pk3{font-size:12px;font-weight:700;color:#A86A00;background:#FFF4DE;border-radius:999px;padding:2px 9px;white-space:nowrap}.bg-pk3.ok{color:#1F7A4D;background:#E3F4EA}'
  +'@media(max-width:720px){.bg-r{grid-template-columns:1fr;gap:6px}.bg-nm{padding-top:0}}';document.head.appendChild(st);})();
+
+/* BATCHX_V2039 Quinn：「繼續優化」（全班一起改）——
+   ① 常用建議：每一題上面一排小按鈕，點一下就填進「正在寫的那一格」（沒點過格子的話，填給第一個還沒寫的人）。
+   ② 鍵盤：在建議框按 Enter＝跳到下一位；Shift+Enter＝換行；Ctrl/⌘+→、Ctrl/⌘+← 換題。
+   ③ 題號會變綠：答錯／待批改的人都寫了建議，那一題就打勾，一眼看出還剩哪幾題。
+   ④ 不怕不見：打的字會先暫存在這台電腦，關掉再開還在；還沒儲存就按 × 會先問一聲。存好之後暫存自動清掉。 */
+const BGX_PH=['很好！👍','注意聲調','有錯字，請訂正','語序再想想','少了一個字','意思不太對','再寫完整一點','用了這課的語法，很棒！'];
+function bgxKey(){return 'qna_bg_draft_'+BG.lid+'::'+BG.kind;}
+function bgxSaveDraft(){try{const v=BG.vals||{};if(Object.keys(v).length)localStorage.setItem(bgxKey(),JSON.stringify({at:Date.now(),v}));}catch(e){}}
+function bgxClearDraft(){try{localStorage.removeItem(bgxKey());}catch(e){}}
+function bgxLoadDraft(){try{const x=JSON.parse(localStorage.getItem(bgxKey())||'null');if(x&&x.v&&Date.now()-x.at<14*864e5)return x.v;}catch(e){}return null;}
+const _bgxOpen=bgOpen;
+bgOpen=function(lid,kind){BG.dirty=false;BG.lastFb=null;BG._restored=false;_bgxOpen(lid,kind);
+  setTimeout(()=>{const d=bgxLoadDraft();if(d&&BG.data&&BG.lid===lid&&BG.kind===kind){Object.assign(BG.vals,d);BG.dirty=true;BG._restored=true;bgPaint();toast('上次還沒存的建議已經放回來了');}},80);};
+function bgxDone(k){const q=BG.data&&BG.data.qmap[k];if(!q)return false;
+  const need=q.rows.filter(r=>r.q.mark!=='ok');if(!need.length)return true;
+  return need.every(({it,q:a})=>String(bgVal(it.kind+'::'+it.id,k,a.v)||'').trim());}
+function bgxEnhance(){const md=document.querySelector('.bg-modal');if(!md||!BG.data)return;
+  const pages=bgPages();
+  md.querySelectorAll('.bg-chip').forEach(c=>{const i=Number(c.dataset.id);const pg=pages[i];if(pg&&pg.k!=='__ov'&&bgxDone(pg.k))c.classList.add('done');});
+  const pg=pages[BG.qi];const head=md.querySelector('.bg-qm')||md.querySelector('.bg-qt');
+  if(pg&&head&&!md.querySelector('.bgx-ph')){const ph=(pg.k==='__ov'&&typeof FB_PRESETS!=='undefined')?FB_PRESETS:BGX_PH;
+    const bar=document.createElement('div');bar.className='bgx-ph';
+    bar.innerHTML='<span class="bgx-pl">常用：</span>'+ph.map(t=>'<button type="button" class="bgx-c" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('');
+    head.insertAdjacentElement('afterend',bar);}
+  const foot=md.querySelector('.modal-foot');
+  if(foot&&!md.querySelector('.bgx-kb')){const s=document.createElement('span');s.className='bgx-kb';s.textContent='Enter 下一位・Ctrl+→ 下一題';foot.insertBefore(s,foot.querySelector('span[style*="flex"]'));}
+  if(BG.lastFb){const t=md.querySelector('.bg-fb[data-sid="'+CSS.escape(BG.lastFb.sid)+'"][data-k="'+CSS.escape(BG.lastFb.k)+'"]');if(t){t.focus();const n=t.value.length;try{t.setSelectionRange(n,n);}catch(e){}}}
+  else{const first=[...md.querySelectorAll('.bg-fb')].find(t=>!t.value.trim());if(first&&window.innerWidth>720)first.focus();}}
+const _bgxPaint=bgPaint;
+bgPaint=function(){_bgxPaint();bgxEnhance();};
+const _bgxSave=H.bgSave;
+H.bgSave=async function(dn,b){await _bgxSave(dn,b);
+  const t=document.querySelector('#toast');const msg=t?t.textContent:'';
+  if(!/沒存進去/.test(msg)){BG.dirty=false;bgxClearDraft();}
+  if(document.querySelector('.bg-modal'))bgxEnhance();};
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bg-fb'))BG.lastFb={sid:t.dataset.sid,k:t.dataset.k};});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bg-fb')){BG.dirty=true;bgxSaveDraft();
+  const pages=bgPages();const pg=pages[BG.qi];const c=document.querySelector('.bg-chip.on');if(c&&pg&&pg.k!=='__ov')c.classList.toggle('done',bgxDone(pg.k));}});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.bgx-c');if(!c)return;e.preventDefault();
+  const md=document.querySelector('.bg-modal');if(!md)return;const all=[...md.querySelectorAll('.bg-fb')];
+  let t=BG.lastFb&&all.find(x=>x.dataset.sid===BG.lastFb.sid&&x.dataset.k===BG.lastFb.k);
+  if(!t)t=all.find(x=>!x.value.trim())||all[0];if(!t)return;
+  const add=c.dataset.t;t.value=t.value.trim()?(t.value.replace(/\s+$/,'')+(/[。！？!?]$/.test(t.value.trim())?'':'，')+add):add;
+  t.dispatchEvent(new Event('input',{bubbles:true}));t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';
+  BG.lastFb={sid:t.dataset.sid,k:t.dataset.k};t.focus();},true);
+document.addEventListener('keydown',e=>{const md=document.querySelector('.bg-modal');if(!md)return;
+  if((e.ctrlKey||e.metaKey)&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();BG.lastFb=null;H.bgGo(BG.qi+(e.key==='ArrowRight'?1:-1));return;}
+  const t=e.target;if(!(t&&t.classList&&t.classList.contains('bg-fb')))return;
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();
+    const all=[...md.querySelectorAll('.bg-fb')];const i=all.indexOf(t);const nx=all[i+1];
+    if(nx){nx.focus();BG.lastFb={sid:nx.dataset.sid,k:nx.dataset.k};}
+    else{const pages=bgPages();if(BG.qi<pages.length-1){BG.lastFb=null;H.bgGo(BG.qi+1);}else toast('最後一位了，記得按儲存');}}});
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.bg-modal [data-act="closeModal"]');if(!x||!BG.dirty)return;
+  if(!confirm('還有建議沒儲存。\n按「確定」先關掉（打的字會暫存在這台電腦，下次打開還在）；按「取消」回去儲存。')){e.preventDefault();e.stopImmediatePropagation();}},true);
+(function(){const st=document.createElement('style');st.textContent=
+ '.bg-chip.done{border-color:#9AD3B0;background:#E9F7EF;color:#1F7A4D}.bg-chip.done::after{content:" ✓";font-size:11px}'
+ +'.bgx-ph{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0 38px}.bgx-pl{font-size:12.5px;color:#8A96AB}'
+ +'.bgx-c{border:1px solid #DCE5F0;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;color:#1E4C86;cursor:pointer}.bgx-c:hover{background:#EEF4FB;border-color:#1E4C86}'
+ +'.bgx-kb{font-size:12px;color:#8A96AB;margin-left:10px}@media(max-width:720px){.bgx-kb{display:none}.bgx-ph{margin-left:0}}';document.head.appendChild(st);})();
