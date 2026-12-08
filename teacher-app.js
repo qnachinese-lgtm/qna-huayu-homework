@@ -9976,7 +9976,7 @@ function lesStatHtml(l){const st=lesStat(l);if(!st)return '';
   return '<button class="btn btn-sm les-stat" data-act="gradeLesson" data-id="'+esc(l.id)+'" title="只看這一課的作答">'
     +'📥 已交 '+st.sub+(st.total?('／'+st.total):'')+' 人'
     +(st.pend?('<b style="color:#1E4C86;margin-left:7px">待批改 '+st.pend+' 份</b>'):'<span class="muted" style="margin-left:7px">✓ 都改完了</span>')
-    +'</button>';}
+    +'</button>'+'<button class="btn btn-sm" data-act="batchGrade" data-id="'+esc(l.id)+'" title="全班的答案一題一題排在一起，一次改完" style="margin-left:6px">👥 全班一起改</button>';}
 
 function sgOpen(it){
   if(!it)return;
@@ -10064,10 +10064,10 @@ function renderGrades(){
   const lessBar=S.sgLesson?('<div class="pagetip" style="display:flex;align-items:center;gap:10px;background:#F4F7FB;border:1px solid #DCE5F0">'
     +'<b>只看這一課：'+esc(_lz?(lesNo(_lz,'')):'（已刪除的課）')+'</b>'
     +'<span class="grow"></span>'+(_lz?'<button class="btn btn-sm" data-act="previewLesson" data-id="'+esc(_lz.id)+' title="學生看到的樣子">👁 預覽</button>':'')
-    +'<button class="btn btn-sm btn-ghost" data-act="gradeAllLessons">✕ 看全部</button></div>'):'';
+    +'<button class="btn btn-sm btn-accent" data-act="batchGrade" data-id="'+esc(S.sgLesson)+'">👥 全班一起改</button>'+'<button class="btn btn-sm btn-ghost" data-act="gradeAllLessons">✕ 看全部</button></div>'):'';
   const bar=lessBar+'<div class="pagebar"><div class="segbar">'+chip('','全部類型',!S.sgKind)
     +kinds.map(k=>chip(k,SGKIND[k].ic+' '+SGKIND[k].lab,S.sgKind===k)).join('')
-    +'</div><span class="grow"></span><div class="segbar">'
+    +'</div>'+(S.sgLesson?'':'<button class="btn btn-sm" data-act="batchGrade" data-id="" style="margin-left:8px" title="選一份作業，全班的答案一題一題排在一起">👥 全班一起改</button>')+'<span class="grow"></span><div class="segbar">'
     +'<button class="segb'+(S.sgOnly==='all'?'':' on')+'" data-act="sgOnly" data-id="pend">只看待批改<span class="segn">'+pendN+'</span></button>'
     +'<button class="segb'+(S.sgOnly==='all'?' on':'')+'" data-act="sgOnly" data-id="all">全部<span class="segn">'+all.length+'</span></button>'
     +'</div>'
@@ -28121,3 +28121,122 @@ H.earnView=(ym)=>{
     <div class="e2-note">照上課記錄逐堂算，跟學生帳單的算法一樣，不管學生付了沒有。團班請假照收所以算進來；一對一請假、免費的堂不算。面試練習只算勾了「已完成」的。點一列可以看那位學生。</div>
   </div></div>`);
 };
+
+
+/* BATCHG_V2037 Quinn：「點擊課程，可以看到全部學生的作答，然後一次批改」——
+   全班一起改：選一課（一種作業），一題一題排下來，每一題底下是全班的答案，旁邊直接打建議；
+   最下面是每位學生的整體評語。按一次「儲存全部」就全部存好（跟一份一份改存的是同一個欄位，學生那邊看到的一樣）。
+   題目、答案、自動批改的 ✓✗ 都是用原本那一份一份的批改畫面產生的，所以各種作業（課本作業、作業簿、語法練習、
+   問題與討論、造句、逐句跟讀、手寫、回家作業）都吃得到，不會兩邊講不一樣。 */
+const BG={lid:'',kind:'',vals:{}};
+const BG_FN={gprac:'reviewGprac',disc:'reviewDisc',sent:'reviewSent',shadow:'reviewShadow',hwv:'reviewHwv',wb:'reviewWb',fhw:'reviewFhw'};
+function bgItems(lid,kind){try{return gradeQueue(false).filter(x=>x.lid===lid&&(!kind||x.kind===kind)&&x.kind!=='act');}catch(e){return [];}}
+function bgCapture(it){
+  if(it.kind==='hw'){const r=it.sd;const l=(S.lessons||[]).find(x=>x.id===r.lesson_id)||{};const st=(S.students||[]).find(x=>x.id===r.student_id)||{name:it.name};
+    const d=document.createElement('div');try{d.innerHTML=studentReviewHtml(l,st,r);}catch(e){}return d;}
+  const fn=H[BG_FN[it.kind]];if(!fn)return document.createElement('div');
+  let html='';const o=sgWrap;const om=(typeof openModal==='function')?openModal:null;
+  sgWrap=h=>{html=h;};
+  try{fn(it.id);}catch(e){}finally{sgWrap=o;}
+  void om;const d=document.createElement('div');d.innerHTML=html;return d.querySelector('.modal-body')||d;}
+function bgParse(it){
+  const body=bgCapture(it);const qs=[];
+  const ovEl=body.querySelector('[id$="-overall"],[id^="cmt-"]');
+  if(it.kind==='hwv'||it.kind==='fhw'){const c=body.querySelector('#hwv-cmt,#fhw-cmt');
+    const f=c&&c.closest('.field');if(f)f.remove();
+    body.querySelectorAll('.ai-bar,.gp-auto-bar,.draft-banner').forEach(x=>x.remove());
+    qs.push({k:'__whole',lab:it.kind==='hwv'?('手寫：'+((it.sd&&it.sd.hwv_word)||'')):(it.les||'回家作業'),html:body.innerHTML,v:c?c.value:''});
+    return {qs,ov:null};}
+  body.querySelectorAll('textarea[data-k],textarea[data-w],input.gd-fb[data-fb]').forEach(el=>{
+    const box=el.closest('.srev-item,.gd-q');if(!box)return;
+    const k=el.dataset.k!=null?el.dataset.k:(el.dataset.w!=null?el.dataset.w:String(el.dataset.fb||'').split('::')[1]);if(k==null)return;
+    let sec='';let p=box.previousElementSibling;while(p){if(/^H4$/.test(p.tagName)||p.classList.contains('lesson-label')){sec=p.textContent.trim();break;}p=p.previousElementSibling;}
+    const c=box.cloneNode(true);
+    const labEl=c.querySelector('.gd-prompt,.srev-word');let lab=labEl?labEl.textContent.trim():'';
+    if(labEl)labEl.remove();else{const h=c.firstElementChild;if(h&&h.tagName!=='TEXTAREA'){lab=h.textContent.trim();}}
+    c.querySelectorAll('textarea,input.gd-fb,.q-num').forEach(x=>x.remove());
+    qs.push({k:String(k),lab:(sec?sec+'　':'')+lab,html:c.innerHTML,v:el.value||''});});
+  return {qs,ov:ovEl?{v:ovEl.value||''}:null};}
+function bgVal(sid,k,def){const key=sid+'|'+k;return (key in BG.vals)?BG.vals[key]:def;}
+H.batchGrade=(lid)=>{lid=lid||S.sgLesson||'';
+  const all=bgItems(lid||null,'');
+  const groups={};(lid?bgItems(lid,''):gradeQueue(false).filter(x=>x.kind!=='act')).forEach(x=>{const g=x.lid+'::'+x.kind;
+    (groups[g]=groups[g]||{lid:x.lid,kind:x.kind,les:x.les,n:0,p:0}).n++;if(x.pend)groups[g].p++;});
+  const gs=Object.values(groups).sort((a,b)=>(b.p-a.p)||String(a.les).localeCompare(String(b.les),'zh-Hant'));
+  void all;
+  if(gs.length===1)return bgOpen(gs[0].lid,gs[0].kind);
+  if(!gs.length)return toast('這裡還沒有學生交作業');
+  openModal('<div class="modal"><div class="modal-head"><h3>👥 全班一起改</h3><button class="x" data-act="closeModal">×</button></div><div class="modal-body">'
+    +'<div class="hint" style="margin-bottom:10px">選一份作業，全班的答案會一題一題排在一起。</div>'
+    +gs.map(g=>{const m=SGKIND[g.kind]||{ic:'',lab:''};return '<button class="dash-row bg-pick" data-act="bgPick" data-id="'+esc(g.lid+'::'+g.kind)+'" style="width:100%;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 12px">'
+      +'<span>'+m.ic+'</span><b>'+esc(g.les)+'</b><span class="muted">'+esc(m.lab)+'</span><span class="grow"></span>'
+      +(g.p?'<span class="badge badge-soon">待批改 '+g.p+'</span>':'<span class="muted">✓ 都改完了</span>')+'<span class="muted">'+g.n+' 人</span></button>';}).join('')
+    +'</div></div>');};
+H.bgPick=(id)=>{const i=String(id).lastIndexOf('::');bgOpen(String(id).slice(0,i),String(id).slice(i+2));};
+function bgOpen(lid,kind){BG.lid=lid;BG.kind=kind;BG.vals={};bgPaint();}
+function bgPaint(){
+  const items=bgItems(BG.lid,BG.kind);if(!items.length){closeModal();return toast('這份作業沒有人交');}
+  const m=SGKIND[BG.kind]||{ic:'',lab:''};
+  const parsed=items.map(it=>({it,p:bgParse(it)}));
+  const order=[],qmap={};
+  parsed.forEach(({p})=>p.qs.forEach(q=>{if(!qmap[q.k]){qmap[q.k]={k:q.k,lab:q.lab};order.push(q.k);}else if(!qmap[q.k].lab&&q.lab)qmap[q.k].lab=q.lab;}));
+  let body='';
+  order.forEach((k,qi)=>{const q=qmap[k];
+    const rows=parsed.map(({it,p})=>{const a=p.qs.find(x=>x.k===k);if(!a)return '';return {it,a};}).filter(Boolean);
+    const tmp=document.createElement('div');tmp.innerHTML=rows.map(r=>r.a.html).join('');
+    const ok=tmp.querySelectorAll('.gd-ok').length,no=tmp.querySelectorAll('.gd-no').length;
+    body+='<div class="bg-q"><div class="bg-qh"><span class="bg-qn">'+(qi+1)+'</span><span class="bg-ql">'+esc(q.lab||('第 '+(qi+1)+' 題'))+'</span>'
+      +((ok||no)?'<span class="bg-st">✓ '+ok+'　✗ '+no+'</span>':'')+'<span class="grow"></span>'
+      +'<button class="btn btn-sm" data-act="bgCopy" data-id="'+esc(k)+'" title="把第一個寫好的建議，貼給這一題還沒寫的人">📋 同一句給大家</button></div>'
+      +rows.map(({it,a})=>'<div class="bg-r"><div class="bg-nm">'+snm(it.name)+(it.pend?'<span class="bg-pd">待批改</span>':'')+'</div>'
+        +'<div class="bg-a">'+a.html+'</div>'
+        +'<textarea class="bg-fb" rows="2" data-sid="'+esc(it.kind+'::'+it.id)+'" data-k="'+esc(k)+'" placeholder="建議">'+esc(bgVal(it.kind+'::'+it.id,k,a.v))+'</textarea></div>').join('')
+      +'</div>';});
+  const ovRows=parsed.filter(({p})=>p.ov).map(({it,p})=>'<div class="bg-r bg-ovr"><div class="bg-nm">'+snm(it.name)+'</div><div class="bg-a"></div>'
+    +'<textarea class="bg-fb" rows="2" data-sid="'+esc(it.kind+'::'+it.id)+'" data-k="__ov" placeholder="整體評語">'+esc(bgVal(it.kind+'::'+it.id,'__ov',p.ov.v))+'</textarea></div>').join('');
+  if(ovRows)body+='<div class="bg-q"><div class="bg-qh"><span class="bg-qn">✎</span><span class="bg-ql">整體評語</span></div>'+ovRows+'</div>';
+  if(!order.length&&!ovRows)body='<div class="muted">這份作業沒有需要老師寫建議的題目（都是電腦自動對答案的）。</div>';
+  const pend=items.filter(x=>x.pend).length;
+  openModal('<div class="modal wide bg-modal"><div class="modal-head"><h3>👥 全班一起改 · '+m.ic+' '+esc(items[0].les)+'</h3><button class="x" data-act="closeModal">×</button></div>'
+    +'<div class="modal-body"><div class="hint" style="margin-bottom:10px">'+esc(m.lab)+'・'+items.length+' 位學生'+(pend?'・待批改 '+pend+' 份':'')+'　｜　一題一題往下看，旁邊直接打建議，最後按一次儲存</div>'+body+'</div>'
+    +'<div class="modal-foot"><button class="btn btn-ghost" data-act="closeModal">取消</button><span style="flex:1"></span>'
+    +'<button class="btn" data-act="bgSave" data-id="0">💾 儲存全部建議</button>'
+    +(BG.kind==='hw'?'':'<button class="btn btn-accent" data-act="bgSave" data-id="1">✓ 全部儲存並標記完成</button>')+'</div></div>');
+  const md=document.querySelector('.bg-modal');
+  if(md){md.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bg-fb'))BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;});
+    md.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="markWrite"]');if(b){md.querySelectorAll('.bg-fb').forEach(t=>{BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;});setTimeout(bgPaint,700);}});}
+}
+H.bgCopy=(k)=>{const md=document.querySelector('.bg-modal');if(!md)return;
+  const ts=[...md.querySelectorAll('.bg-fb')].filter(t=>t.dataset.k===String(k));const src=ts.find(t=>String(t.value||'').trim());
+  if(!src)return toast('先在這一題寫一句建議');let n=0;
+  ts.forEach(t=>{if(!String(t.value||'').trim()){t.value=src.value;BG.vals[t.dataset.sid+'|'+t.dataset.k]=t.value;n++;}});
+  toast(n?('已貼給 '+n+' 位'):'這一題大家都寫了');};
+H.bgSave=async(d,b)=>{const done=String(d)==='1';const md=document.querySelector('.bg-modal');if(!md)return;
+  const by={};md.querySelectorAll('.bg-fb').forEach(t=>{(by[t.dataset.sid]=by[t.dataset.sid]||{})[t.dataset.k]=String(t.value||'').trim();});
+  const items=bgItems(BG.lid,BG.kind);const ts=new Date().toISOString();
+  if(b){b.disabled=true;b.textContent='儲存中…';}
+  let ok=0,bad=0;
+  for(const it of items){const v=by[it.kind+'::'+it.id];if(!v)continue;const sd=it.sd;let patch;
+    if(it.kind==='hwv'||it.kind==='fhw'){patch={comment:v.__whole||'',reviewed_at:ts,status:done?'reviewed':(sd.status||'submitted')};}
+    else{const fb=Object.assign({},sd.feedback||{});Object.keys(v).forEach(k=>{if(k==='__ov')return;if(v[k])fb[k]=v[k];else delete fb[k];});
+      if(it.kind==='hw'){patch={feedback:fb};if('__ov' in v)patch.comment=v.__ov||null;}
+      else{patch={feedback:fb,reviewed_at:ts,status:done?'reviewed':(sd.status||'submitted')};if('__ov' in v)patch.overall=v.__ov||'';}}
+    try{await DB.update('results',it.id,patch);Object.assign(sd,patch);ok++;}catch(e){bad++;}}
+  if(b){b.disabled=false;b.textContent=done?'✓ 全部儲存並標記完成':'💾 儲存全部建議';}
+  BG.vals={};
+  if(bad)toast('存好 '+ok+' 位，'+bad+' 位沒存進去，請再按一次');
+  else toast(done?('已存好並標記完成（'+ok+' 位），學生看得到建議'):('已存好 '+ok+' 位的建議，學生看得到'));
+  try{render();}catch(e){}
+  if(done&&!bad)closeModal();else bgPaint();};
+(function(){const st=document.createElement('style');st.textContent=
+ '.bg-modal{max-width:1180px!important;width:96vw!important}.bg-modal .modal-body{max-height:calc(100vh - 170px);overflow:auto}'
+ +'.bg-q{border:1px solid var(--line,#E3E8F0);border-radius:14px;margin-bottom:14px;overflow:hidden;background:#fff}'
+ +'.bg-qh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#F5F8FC;border-bottom:1px solid var(--line,#E3E8F0);position:sticky;top:0;z-index:2}'
+ +'.bg-qn{flex:none;width:26px;height:26px;border-radius:50%;background:#1E4C86;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}'
+ +'.bg-ql{font-weight:700;color:#26354D;line-height:1.5}.bg-st{font-size:12.5px;color:#5B6B80;background:#fff;border:1px solid #DCE5F0;border-radius:999px;padding:1px 9px;white-space:nowrap}'
+ +'.bg-r{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:10px 14px;align-items:start}.bg-r+.bg-r{border-top:1px solid #F0F2F6}'
+ +'.bg-nm{font-weight:700;color:#26354D;display:flex;flex-direction:column;gap:4px}.bg-pd{font-size:11px;font-weight:700;color:#A86A00;background:#FFF4DE;border-radius:999px;padding:0 7px;width:max-content}'
+ +'.bg-a{min-width:0;overflow-wrap:anywhere}.bg-a .gd-qhead{margin-bottom:4px}.bg-a .srev-item{margin:0;padding:0;border:0}.bg-a img{max-width:100%}.bg-a audio{max-width:100%}'
+ +'.bg-fb{box-sizing:border-box;width:100%;min-height:58px;border:1px solid #DCE5F0;border-radius:10px;padding:8px 10px;font:inherit;resize:vertical}.bg-fb:focus{outline:2px solid #BFD3EE;border-color:#1E4C86}'
+ +'.bg-ovr{grid-template-columns:130px minmax(0,1fr)}.bg-ovr .bg-a{display:none}'
+ +'@media(max-width:760px){.bg-r,.bg-ovr{grid-template-columns:1fr}}';document.head.appendChild(st);})();
