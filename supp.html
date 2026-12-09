@@ -499,6 +499,71 @@ ACTS.push(
   {id:'money',ic:'錢',book:'生活華語',lesson:'錢和買東西',title:'錢和買東西',desc:'湊出要付的錢；看一堆錢說一共多少。',run:(box,task)=>moneyRun(box,task)},
   {id:'order',ic:'排',book:'各冊課本',lesson:'選一課的語法例句',title:'句子排序',desc:'選書和課，把打散的詞卡排成那一課的語法例句。',run:(box,task)=>orderRun(box,task)});
 
+
+/* ====== SUPPB2_V2052 第二批：量詞配對／聲調分類／對話接龍（只給老師看） ====== */
+let SL_ALL=null;
+async function slAll(){if(SL_ALL)return SL_ALL;await slList();const sn=await firebase.firestore().collection('slide_lessons').get();
+  const ord=new Map((SL_LIST||[]).map((x,i)=>[x.id,i]));
+  SL_ALL=sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x&&x.name&&x.book)
+    .sort((a,b)=>String(a.book).localeCompare(String(b.book),'zh-Hant')||((ord.has(a.id)?ord.get(a.id):999)-(ord.has(b.id)?ord.get(b.id):999))||String(a.name).localeCompare(String(b.name),'zh-Hant'));
+  return SL_ALL}
+/* 選書、選課的共用列：ok(課) 決定這一課能不能用；start(課, 出題區) */
+async function lessonPick(box,ok,start,emptyMsg){
+  box.innerHTML='<div class="tip">讀取課程中…</div>';let L=[];try{L=(await slAll()).filter(ok)}catch(e){box.innerHTML='<div class="msg bad">讀不到課程：'+esc(e.message||e)+'</div>';return}
+  if(!L.length){box.innerHTML='<div class="tip">'+esc(emptyMsg||'目前沒有可以用的課。')+'</div>';return}
+  const books=[...new Set(L.map(x=>x.book))];
+  box.innerHTML='<div class="fam-head"><select class="sel" data-b>'+books.map(b=>'<option>'+esc(b)+'</option>').join('')+'</select><select class="sel" data-l></select><button class="btn primary" type="button" data-go>開始</button></div><div data-q style="display:flex;flex-direction:column;gap:12px"></div>';
+  const sb=box.querySelector('[data-b]'),sl=box.querySelector('[data-l]');
+  const fill=()=>{sl.innerHTML=L.filter(x=>x.book===sb.value).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')};
+  sb.onchange=fill;fill();box.querySelector('[data-go]').onclick=()=>start(L.find(x=>x.id===sl.value),box.querySelector('[data-q]'))}
+function wordsOf(L,key){return String((L&&L[key||'words'])||'').split('\n').map(l=>l.split('｜')).filter(r=>r[0]&&r[0].trim()).map(r=>({w:r[0].trim(),py:String(r[1]||'').trim(),pos:String(r[2]||'').trim(),en:String(r[3]||'').trim()}))}
+async function imgMap(){const m={};(await slAll()).forEach(L=>{const wi=L.wordImgs||{};Object.keys(wi).forEach(k=>{const v=[].concat(wi[k]).filter(Boolean)[0];const kk=k.replace(/[#@]\d+$/,'').replace(/\s*\(\d\)$/,'');if(v&&!m[kk])m[kk]=v})});return m}
+
+/* ⑦ 量詞配對：常用名詞和量詞（一般常識），有生詞圖就用你課本的圖 */
+const MW={'書':['本'],'雜誌':['本'],'字典':['本'],'咖啡':['杯'],'茶':['杯'],'水':['杯','瓶'],'果汁':['杯','瓶'],'啤酒':['杯','瓶'],
+  '桌子':['張'],'紙':['張'],'照片':['張'],'票':['張'],'床':['張'],'衣服':['件'],'外套':['件'],'筆':['支'],'手機':['支'],
+  '車':['輛','台'],'狗':['隻','條'],'貓':['隻'],'鳥':['隻'],'鞋子':['雙'],'筷子':['雙'],'襪子':['雙'],'褲子':['條'],'裙子':['條'],'魚':['條'],'路':['條'],
+  '店':['家'],'公司':['家'],'餐廳':['家'],'銀行':['家'],'電腦':['台'],'電視':['台'],'冰箱':['台'],'人':['個','位'],'學生':['個','位'],'老師':['位','個'],'朋友':['個','位'],
+  '蛋糕':['個','塊'],'房間':['間','個'],'教室':['間','個'],'飯':['碗'],'麵':['碗'],'湯':['碗'],'電影':['部'],'雨傘':['把'],'椅子':['把','張']};
+const MALL=[...new Set(Object.values(MW).flat())];
+async function mwRun(box,task){box.innerHTML='<div class="tip">讀取生詞圖中…</div>';let IM={};try{IM=await imgMap()}catch(e){}
+  const nouns=shuf(Object.keys(MW));
+  qzShell(box,'選對量詞：一＿＿？',10,i=>{const n=nouns[i%nouns.length],ok=MW[n],r=ok[0];
+    const o=optsFrom(r,()=>{const x=MALL[rnd(0,MALL.length-1)];return ok.indexOf(x)<0?x:null});
+    const im=IM[n]?'<img src="'+esc(IM[n])+'" alt="" class="mwimg">':'';
+    return {prompt:'<div class="mwq">'+im+'<div class="kai big">一 <span class="blank">＿＿</span> '+esc(n)+'</div></div>',opts:o.opts,ans:o.ans}},task,'mw')}
+
+/* ⑨ 聲調分類：選一課的生詞，看字和不標聲調的拼音，選聲調組合（拼音照投影片，台灣讀音） */
+const TM={'ā':1,'á':2,'ǎ':3,'à':4,'ē':1,'é':2,'ě':3,'è':4,'ī':1,'í':2,'ǐ':3,'ì':4,'ō':1,'ó':2,'ǒ':3,'ò':4,'ū':1,'ú':2,'ǔ':3,'ù':4,'ǖ':1,'ǘ':2,'ǚ':3,'ǜ':4};
+const TSYM={1:'ˉ',2:'ˊ',3:'ˇ',4:'ˋ',5:'˙'};
+function toneSeq(w,py){const han=[...w].filter(c=>{const k=c.codePointAt(0);return k>=0x3400&&k<=0x9fff});const n=han.length;if(!n||n>4)return null;
+  const t=[...py.normalize('NFC')].map(c=>TM[c]).filter(Boolean);if(t.length>n||!t.length)return null;while(t.length<n)t.push(5);return t}
+const plain=py=>py.normalize('NFD').replace(/[\u0300-\u0307\u0309-\u036f]/g,'').normalize('NFC');
+const tLab=t=>t.map(x=>x===5?'輕聲':'第'+'一二三四'[x-1]+'聲').join('＋');
+async function toneRun(box,task){lessonPick(box,L=>wordsOf(L).some(x=>toneSeq(x.w,x.py)),(L,qb)=>{
+  const ws=shuf(wordsOf(L).concat(wordsOf(L,'words2')).filter(x=>!/[\/／（(]/.test(x.w)&&toneSeq(x.w,x.py))).slice(0,10);
+  qzShell(qb,'這個詞是第幾聲？',ws.length,i=>{const x=ws[i],t=toneSeq(x.w,x.py),r=tLab(t);
+    const o=optsFrom(r,()=>{const u=t.slice();const k=rnd(0,u.length-1);u[k]=[1,2,3,4][rnd(0,3)];if(rnd(0,2)===0&&u.length>1){const j=(k+1)%u.length;u[j]=[1,2,3,4][rnd(0,3)]}return tLab(u)});
+    return {prompt:'<div class="mwq"><div class="kai big">'+esc(x.w)+'</div><div class="tpy">'+esc(plain(x.py))+'</div><div class="tip">'+esc(x.en)+'</div></div>',opts:o.opts,ans:o.ans,after:x.py}},task,'tone')},'還沒有生詞可以用的課。')}
+
+/* ⑩ 對話接龍：選一課的對話，看上一句，選下一句（句子都是課本對話裡的） */
+function dlgLines(L){const out=[];['dialog','dialog2'].forEach(k=>{const ls=String((L&&L[k])||'').split('\n').map(l=>l.split('｜')).filter(r=>/^[A-RT-Z]$/.test(String(r[0]||'').trim())&&String(r[2]||'').trim()).map(r=>({who:String(r[1]||r[0]).trim(),t:String(r[2]).trim()}));if(ls.length>2)out.push(ls)});return out}
+async function nextRun(box,task){lessonPick(box,L=>dlgLines(L).length>0,(L,qb)=>{
+  const ds=dlgLines(L),qs=[];ds.forEach(d=>{for(let i=0;i<d.length-1;i++)if(d[i+1].t.length<=60)qs.push({d,i})});
+  const pick=shuf(qs).slice(0,8);
+  qzShell(qb,'接下來，對方會說什麼？',pick.length,k=>{const {d,i}=pick[k],r=d[i+1].t;
+    const o=optsFrom(r,()=>{const x=d[rnd(0,d.length-1)];return (x.t!==r&&x.t.length<=60&&x!==d[i])?x.t:null});
+    return {prompt:'<div class="dq"><div class="dwho">'+esc(d[i].who)+'</div><div class="dsay">'+esc(d[i].t)+'</div><div class="dwho2">'+esc(d[i+1].who)+'：……？</div></div>',opts:o.opts,ans:o.ans}},task,'next')},'還沒有對話可以用的課。')}
+(function(){const c=document.createElement('style');c.textContent=
+  '.mwq{display:flex;flex-direction:column;align-items:center;gap:8px}.mwimg{width:170px;height:170px;object-fit:cover;border-radius:16px;border:2px solid var(--line-2)}.blank{color:var(--muted)}'
+  +'.tpy{font-size:22px;color:var(--muted);letter-spacing:1px}'
+  +'.dq{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.dwho{font-weight:700;color:var(--primary)}.dsay{font-family:"BiauKai","DFKai-SB","標楷體","TW-Kai","Kaiti TC",serif;font-size:24px;background:var(--primary-soft);border-radius:14px;padding:12px 14px}.dwho2{font-weight:700;color:var(--muted);text-align:right}'
+  +'.qopts .qopt{font-size:20px;text-align:left}';document.head.appendChild(c)})();
+ACTS.push(
+  {id:'mw',ic:'量',book:'生活華語',lesson:'常用量詞',title:'量詞配對',desc:'一本書、一杯咖啡、一雙鞋子……選對量詞。',run:(box,task)=>mwRun(box,task)},
+  {id:'tone',ic:'聲',book:'各冊課本',lesson:'選一課的生詞',title:'聲調分類',desc:'看字和拼音，選出這個詞的聲調。',run:(box,task)=>toneRun(box,task)},
+  {id:'next',ic:'話',book:'各冊課本',lesson:'選一課的對話',title:'對話接龍',desc:'看上一句，選出課文對話的下一句。',run:(box,task)=>nextRun(box,task)});
+
 /* ====== 登入（沿用學習平台的帳號） ====== */
 function gate(msg,btn){$('#tabs').hidden=true;
   var nx=encodeURIComponent('supp.html'+location.search+location.hash);/* NEXTGO_V2049 登入完自動回來 */
