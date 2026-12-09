@@ -754,6 +754,28 @@
     try { d.querySelector('.qr').innerHTML = await qrSvg(url); } catch(e){ d.querySelector('.qr').textContent = url; }
     d.querySelector('[data-ok]').onclick = () => d.remove();
     d.querySelector('[data-end]').onclick = () => { if (RC.un) RC.un(); RC.un = null; RC.code = null; try { sessionStorage.removeItem('slides-rc'); } catch(e){} d.remove(); toast('已結束遙控'); }; }
+  /* QZQR_V2045 Quinn：「隨堂小考做完以後，在我的 PPT 那邊出現 QR code，讓學生登入進去自己做聽寫考試」——選一份小考 → 投影片上放大顯示 QR，學生掃了登入就直接開始 */
+  const QZM = {audio:'老師錄音', live:'現場唸', custom:'自訂題目', dict:'聽寫生詞', pinyin:'看拼音寫字', mean:'看意思寫字', choice:'看字選意思', cloze:'看例句填生詞'};
+  async function qzQrOpen(){ const db = fdb(); if (!db || !me()) return toast('要先登入老師帳號');
+    let qs = [];
+    try { const sn = await db.collection('lessons').where('kind', '==', 'quiz').get(); sn.forEach(d => { const x = d.data() || {}; if (!x.deleted_at) qs.push(Object.assign({id: d.id}, x)); }); } catch(e){ return toast('讀不到小考：' + ((e && e.message) || e)); }
+    const src = String((LESSON || {}).src || '');
+    qs.sort((a, b) => ((b.source_lesson && b.source_lesson === src) - (a.source_lesson && a.source_lesson === src)) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    qs = qs.slice(0, 12);
+    const row = q => '<button type="button" class="qzq" data-id="' + E(q.id) + '"><b>' + E(q.title || '隨堂小考') + '</b><small>' + E(QZM[q.mode || 'dict'] || '') + '・' + E(String(q.created_at || '').slice(0, 10)) + ((src && q.source_lesson === src) ? '・這一課' : '') + '</small></button>';
+    const d = dlg('<h2>📝 小考 QR</h2>' + (qs.length ? '<p class="muted">選一份小考，QR 會放大顯示在投影片上</p><div class="qzl">' + qs.map(row).join('') + '</div>' : '<p class="muted">還沒有小考。先到老師後台「課堂活動 → 隨堂小考」建立一份，再回來這裡。</p>'));
+    d.addEventListener('click', ev => { const b = ev.target.closest('.qzq'); if (!b) return; const q = qs.find(x => x.id === b.dataset.id); d.remove(); if (q) qzQrShow(q); }); }
+  async function qzQrShow(q){ const url = location.origin + '/student.html?quiz=' + encodeURIComponent(q.id);
+    const o = document.createElement('div'); o.id = 'spQzQr';
+    o.innerHTML = '<button type="button" class="x" aria-label="關閉">×</button><div class="in"><h2>' + E(q.title || '隨堂小考') + '</h2><div class="qrb">…</div><p>用手機掃 QR → 登入自己的帳號 → 直接開始考</p><small>' + E(url.replace(/^https?:\/\//, '')) + '</small></div>';
+    document.body.appendChild(o);
+    o.onclick = e => { if (e.target === o || e.target.closest('.x')) o.remove(); };
+    const esc = e => { if (e.key === 'Escape'){ o.remove(); document.removeEventListener('keydown', esc, true); e.stopPropagation(); } }; document.addEventListener('keydown', esc, true);
+    try { o.querySelector('.qrb').innerHTML = await qrSvg(url); } catch(e){ o.querySelector('.qrb').textContent = url; }
+    if (!q.assigned_ids || !q.assigned_ids.length) toast('這份小考還沒指派學生，學生掃了會看不到'); }
+  { const c = document.createElement('style'); c.textContent = '.sp-dlg2 .qzl{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;min-width:min(420px,80vw)}.sp-dlg2 .qzq{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:2px solid #DCE4EF;border-radius:12px;font-family:"Noto Serif TC","Times New Roman",serif}.sp-dlg2 .qzq:hover{border-color:#1E4C86;background:#F2F6FC}.sp-dlg2 .qzq b{color:#1E4C86;font-size:17px}.sp-dlg2 .qzq small{color:#5E6B86;font-size:13px}'
+    + '#spQzQr{position:fixed;inset:0;z-index:99998;background:rgba(14,30,56,.55);display:grid;place-items:center;font-family:"Noto Serif TC","Times New Roman",serif}#spQzQr .in{background:#fff;border-radius:24px;padding:22px 34px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:92vw}#spQzQr h2{margin:0 0 8px;color:#1E4C86;font-size:clamp(22px,3.4vw,38px)}#spQzQr .qrb{width:min(62vh,72vw);margin:0 auto}#spQzQr .qrb svg{width:100%;height:auto;display:block}#spQzQr p{margin:10px 0 2px;font-size:clamp(16px,2vw,24px);color:#16202E}#spQzQr small{color:#7A8BA3;font-size:14px}#spQzQr .x{all:unset;cursor:pointer;position:fixed;top:14px;right:20px;color:#fff;font-size:40px;line-height:1}@media print{#spQzQr{display:none}}';
+    document.head.appendChild(c); }
   /* 手機那一邊 */
   const rcm = location.search.match(/[?&]remote=([A-Z0-9]{5,10})/i);
   if (rcm){ const code = rcm[1].toUpperCase(); let ui = null;
@@ -851,13 +873,14 @@
     if (tools && !Q('#spTxt')){ const b = document.createElement('button'); b.id = 'spTxt'; b.type = 'button'; b.className = 'small ic'; b.title = '打字（T）'; b.setAttribute('aria-label', '打字'); b.innerHTML = '<b style="font:700 16px/1 \'Times New Roman\',sans-serif">Aa</b>'; b.onclick = addBox; tools.insertBefore(b, Q('#spBtn') || fs || null); }
     const tp = Q('#tmPanel');
     if (tp && !Q('#spRow')){ const r = document.createElement('div'); r.className = 'row'; r.id = 'spRow';
-      r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button>';
+      r.innerHTML = '<button type="button" id="spHw">📝 出課後作業</button><button type="button" id="spPr">🖨 列印講義</button><button type="button" id="spLog">📋 上課紀錄</button><button type="button" id="spRc">📱 手機遙控</button><button type="button" id="spQz">📝 小考 QR</button>';
       const anchor = Q('#loginRow'); tp.insertBefore(r, anchor || null);
       Q('#spHw').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} homework(); };
       Q('#spPr').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} handout(); };
       Q('#spLog').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} logView(); };
-      Q('#spRc').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} rcOpen(); }; }
-    const sync = () => { ['#spHw','#spLog','#spRc'].forEach(id => { const h = Q(id); if (h) h.hidden = !me(); }); try { frPaint(); } catch(e){} };
+      Q('#spRc').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} rcOpen(); };
+      Q('#spQz').onclick = () => { try { Q('#tmPanel').hidden = true; } catch(e){} qzQrOpen(); }; }
+    const sync = () => { ['#spHw','#spLog','#spRc','#spQz'].forEach(id => { const h = Q(id); if (h) h.hidden = !me(); }); try { frPaint(); } catch(e){} };
     try { firebase.auth().onAuthStateChanged(() => { sync(); loadPics(); }); } catch(e){}
     sync();
   }
