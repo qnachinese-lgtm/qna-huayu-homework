@@ -526,7 +526,7 @@ const MW={'書':['本'],'雜誌':['本'],'字典':['本'],'咖啡':['杯'],'茶'
   '店':['家'],'公司':['家'],'餐廳':['家'],'銀行':['家'],'電腦':['台'],'電視':['台'],'冰箱':['台'],'人':['個','位'],'學生':['個','位'],'老師':['位','個'],'朋友':['個','位'],
   '蛋糕':['個','塊'],'房間':['間','個'],'教室':['間','個'],'飯':['碗'],'麵':['碗'],'湯':['碗'],'電影':['部'],'雨傘':['把'],'椅子':['把','張']};
 const MALL=[...new Set(Object.values(MW).flat())];
-async function mwRun(box,task){box.innerHTML='<div class="tip">讀取生詞圖中…</div>';let IM={};try{IM=await imgMap()}catch(e){}
+async function mwRun(box,task){box.innerHTML='<div class="tip">讀取生詞圖中…</div>';let IM=Object.assign({},TOPIC_IMG);try{Object.assign(IM,await imgMap())}catch(e){}
   const nouns=shuf(Object.keys(MW));
   qzShell(box,'選對量詞：一＿＿？',10,i=>{const n=nouns[i%nouns.length],ok=MW[n],r=ok[0];
     const o=optsFrom(r,()=>{const x=MALL[rnd(0,MALL.length-1)];return ok.indexOf(x)<0?x:null});
@@ -563,6 +563,125 @@ ACTS.push(
   {id:'mw',ic:'量',book:'生活華語',lesson:'常用量詞',title:'量詞配對',desc:'一本書、一杯咖啡、一雙鞋子……選對量詞。',run:(box,task)=>mwRun(box,task)},
   {id:'tone',ic:'聲',book:'各冊課本',lesson:'選一課的生詞',title:'聲調分類',desc:'看字和拼音，選出這個詞的聲調。',run:(box,task)=>toneRun(box,task)},
   {id:'next',ic:'話',book:'各冊課本',lesson:'選一課的對話',title:'對話接龍',desc:'看上一句，選出課文對話的下一句。',run:(box,task)=>nextRun(box,task)});
+
+
+/* ====== SUPPB3_V2053 第三批：方位／點菜／天氣和衣服（只給老師看）
+   Quinn：「如果在合作老師那邊的內容有關，或是有一些主題詞語有關，可以放過來一起使用」
+   · 圖片：用學習平台「主題詞語」那一套圖（topics/前綴_順序.webp，順序照 learn.js 的 TOPICS）
+   · 點菜：菜名和句子用「主題課程」（合作老師那邊）在餐廳點餐、飲料店點餐的內容；價錢是練習用的 ====== */
+const TOPIC={
+  food:'飯 麵 麵包 餃子 包子 蛋 蛋糕 漢堡 湯 冰淇淋 炒飯 牛肉麵 三明治 餅乾 粥',
+  fruit:'蘋果 香蕉 西瓜 葡萄 橘子 芒果 梨 桃子 櫻桃 草莓 鳳梨 檸檬 奇異果',
+  drinks:'水 茶 咖啡 牛奶 果汁 可樂 奶茶 汽水 豆漿',
+  animals:'狗 貓 魚 鳥 牛 馬 豬 羊 雞 兔子 老虎 熊貓 大象 長頸鹿 鴨子 青蛙 烏龜',
+  weather:'晴天 下雨 下雪 颱風 太陽 雲 風 傘 春天 夏天 秋天 冬天',
+  clothes:'衣服 褲子 裙子 鞋子 襪子 帽子 外套 毛衣 襯衫 眼鏡 圍巾 手套 短褲 雨衣',
+  school:'書 筆 鉛筆 尺 書包 本子 書桌 椅子 黑板 剪刀 電腦',
+  transport:'汽車 公共汽車 火車 捷運 飛機 船 腳踏車 摩托車 計程車'};
+const TOPIC_IMG={};Object.keys(TOPIC).forEach(p=>TOPIC[p].split(' ').forEach((w,i)=>{if(!TOPIC_IMG[w])TOPIC_IMG[w]='topics/'+p+'_'+String(i+1).padStart(2,'0')+'.webp'}));
+const timg=(w,cls)=>TOPIC_IMG[w]?'<img src="'+TOPIC_IMG[w]+'" alt="'+esc(w)+'" class="'+(cls||'timg')+'">':'<span class="tnoimg">'+esc(w)+'</span>';
+
+/* ③ 方位：書桌的上面、下面、左邊、右邊，書包的裡面 */
+const POS=[['上面','t'],['下面','b'],['左邊','l'],['右邊','r'],['裡面','in']];
+const POBJ=['貓','狗','書','筆','鉛筆','帽子','鞋子','蘋果','傘','剪刀','本子','香蕉'];
+function posScene(obj,where,clickable){const cell=(k)=>'<div class="pc pc-'+k+'"'+(clickable?' data-p="'+k+'"':'')+'>'+(where===k?timg(obj,'pimg'):'')+'</div>';
+  return '<div class="pscene"><div class="pgrid">'+cell('t')+cell('l')+'<div class="pc pc-desk">'+timg('書桌','pdesk')+'<small>書桌</small></div>'+cell('r')+cell('b')+'</div>'
+    +'<div class="pbag"'+(clickable?' data-p="in"':'')+'>'+timg('書包','pdesk')+'<small>書包</small>'+(where==='in'?'<div class="pin">'+timg(obj,'pimg')+'</div>':'')+'</div></div>'}
+const posSent=(o,k)=>{const p=POS.find(x=>x[1]===k);return o+'在'+(k==='in'?'書包':'書桌')+p[0]+'。'};
+function posRun(box,task){
+  box.innerHTML='<div class="fam-head" id="pmode"><button class="btn on" type="button" data-m="put">👆 放放看</button><button class="btn" type="button" data-m="say">💬 說說看</button></div><div id="pbox" style="display:flex;flex-direction:column;gap:12px"></div>';
+  const pb=()=>box.querySelector('#pbox');
+  function put(){const st={i:0,n:8,wrong:0};
+    const q=()=>{const o=POBJ[rnd(0,POBJ.length-1)],k=POS[rnd(0,POS.length-1)][1];st.o=o;st.k=k;
+      pb().innerHTML='<div class="fam-head"><b>照句子，點東西應該在的位置</b><span class="dots">'+Array.from({length:st.n},(_,j)=>'<i class="'+(j<st.i?'ok':j===st.i?'now':'')+'"></i>').join('')+'</span></div>'
+        +'<div class="qprompt"><div class="kai big">'+esc(posSent(o,k))+'</div></div>'+posScene(o,'',true)+'<div class="msg" id="pmsg"></div>';
+      pb().querySelectorAll('[data-p]').forEach(c=>c.onclick=async()=>{const m=pb().querySelector('#pmsg');
+        if(c.dataset.p===st.k){(c.classList.contains('pbag')?c:c).insertAdjacentHTML('beforeend','<div class="pin">'+timg(o,'pimg')+'</div>');m.textContent='✅ 對了！';m.className='msg ok';st.i++;
+          if(st.i>=st.n){setTimeout(async()=>{pb().innerHTML='<div class="qdone"><div style="font-size:44px">🎉</div><b>做完了！錯了 '+st.wrong+' 次</b><div><button class="btn primary" type="button" id="again">再做一次</button></div></div>';pb().querySelector('#again').onclick=put;
+            if(task)await saveTask(task.id,{act:'pos',wrong:st.wrong,total:st.n})},700);return}
+          setTimeout(q,850)}
+        else{st.wrong++;m.textContent='不是這裡，再找找看';m.className='msg bad'}})};
+    q()}
+  function say(){qzShell(pb(),'看圖，選出正確的句子',8,()=>{const o=POBJ[rnd(0,POBJ.length-1)],k=POS[rnd(0,POS.length-1)][1],r=posSent(o,k);
+    const op=optsFrom(r,()=>posSent(o,POS[rnd(0,POS.length-1)][1]));return {prompt:posScene(o,k,false),opts:op.opts,ans:op.ans}},task,'pos')}
+  box.querySelectorAll('#pmode .btn').forEach(b=>b.onclick=()=>{box.querySelectorAll('#pmode .btn').forEach(x=>x.classList.toggle('on',x===b));b.dataset.m==='put'?put():say()});put()}
+
+/* ④ 點菜：看點菜單，把餐點放進托盤；或算一共多少錢 */
+const MENU=[
+  {w:'滷肉飯',m:'碗',p:50},{w:'牛肉麵',m:'碗',p:150},{w:'炒飯',m:'盤',p:90},{w:'酸辣湯',m:'碗',p:40},{w:'餃子',m:'盤',p:80},{w:'包子',m:'個',p:20},
+  {w:'三明治',m:'個',p:45},{w:'漢堡',m:'個',p:70},{w:'蛋糕',m:'塊',p:60},
+  {w:'紅茶',m:'杯',p:30},{w:'奶茶',m:'杯',p:50},{w:'咖啡',m:'杯',p:60},{w:'豆漿',m:'杯',p:25},{w:'果汁',m:'杯',p:55},{w:'可樂',m:'杯',p:35}];
+const NUMQ=['','一','兩','三'];
+function orderCard(){const items=shuf(MENU).slice(0,rnd(2,3)).map(x=>({x,n:rnd(1,2)}));return items}
+const orderTxt=it=>'我要'+it.map(o=>NUMQ[o.n]+o.x.m+o.x.w).join('、')+'。';
+function menuHtml(click){return '<div class="menu"><div class="menu-h">菜單</div><div class="menu-g">'+MENU.map((x,k)=>'<button type="button" class="mi"'+(click?' data-k="'+k+'"':' disabled')+'>'+timg(x.w,'mimg')+'<b>'+esc(x.w)+'</b><span>'+x.p+' 元</span></button>').join('')+'</div></div>'}
+function menuRun(box,task){
+  box.innerHTML='<div class="fam-head" id="omode"><button class="btn on" type="button" data-m="tray">🍱 幫客人點餐</button><button class="btn" type="button" data-m="sum">💰 一共多少錢？</button></div><div id="obx" style="display:flex;flex-direction:column;gap:12px"></div>';
+  const ob=()=>box.querySelector('#obx');
+  function tray(){const st={i:0,n:5,wrong:0,got:{}};
+    const q=()=>{st.ord=orderCard();st.got={};draw()};
+    const draw=()=>{const g=Object.keys(st.got).filter(k=>st.got[k]>0);
+      ob().innerHTML='<div class="fam-head"><b>客人說：</b><span class="dots">'+Array.from({length:st.n},(_,j)=>'<i class="'+(j<st.i?'ok':j===st.i?'now':'')+'"></i>').join('')+'</span></div>'
+        +'<div class="qprompt"><div class="kai big" style="font-size:28px">「'+esc(orderTxt(st.ord))+'」</div></div>'
+        +'<div class="mtray">'+(g.length?g.map(k=>'<button type="button" class="ti" data-r="'+k+'">'+timg(MENU[k].w,'mimg')+'<b>'+esc(MENU[k].w)+' × '+st.got[k]+'</b></button>').join(''):'<span class="tip">點菜單上的餐點放進托盤；點托盤裡的可以拿掉一份</span>')+'</div>'
+        +menuHtml(true)+'<div class="fam-head"><span style="flex:1"></span><button class="btn" type="button" id="oclr2">清空</button><button class="btn primary" type="button" id="ook">送出</button></div><div class="msg" id="omsg2"></div>';
+      ob().querySelectorAll('.mi[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;st.got[k]=(st.got[k]||0)+1;draw()});
+      ob().querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{st.got[b.dataset.r]--;draw()});
+      ob().querySelector('#oclr2').onclick=()=>{st.got={};draw()};
+      ob().querySelector('#ook').onclick=async()=>{const m=ob().querySelector('#omsg2');const want={};st.ord.forEach(o=>want[MENU.indexOf(o.x)]=o.n);
+        const same=Object.keys(want).every(k=>st.got[k]===want[k])&&Object.keys(st.got).every(k=>!st.got[k]||want[k]===st.got[k]);
+        if(same){st.i++;m.textContent='✅ 點對了！';m.className='msg ok';
+          if(st.i>=st.n){setTimeout(async()=>{ob().innerHTML='<div class="qdone"><div style="font-size:44px">🎉</div><b>做完了！錯了 '+st.wrong+' 次</b><div><button class="btn primary" type="button" id="again">再做一次</button></div></div>';ob().querySelector('#again').onclick=tray;
+            if(task)await saveTask(task.id,{act:'menu',wrong:st.wrong,total:st.n})},700);return}
+          setTimeout(q,850)}
+        else{st.wrong++;m.textContent='跟客人說的不一樣，再看一次';m.className='msg bad'}}};
+    q()}
+  function sum(){qzShell(ob(),'看菜單，一共多少錢？',6,()=>{const it=orderCard();const t=it.reduce((a,o)=>a+o.n*o.x.p,0),r=zhNum(t)+'塊';
+    const op=optsFrom(r,()=>{const w=t+[5,10,-10,20,-20,50,-50][rnd(0,6)];return w>0?zhNum(w)+'塊':null});
+    return {prompt:'<div style="display:flex;flex-direction:column;gap:10px;width:100%"><div class="kai big" style="font-size:26px;text-align:center">「'+esc(orderTxt(it))+'」</div>'+menuHtml(false)+'</div>',opts:op.opts,ans:op.ans}},task,'menu')}
+  box.querySelectorAll('#omode .btn').forEach(b=>b.onclick=()=>{box.querySelectorAll('#omode .btn').forEach(x=>x.classList.toggle('on',x===b));b.dataset.m==='tray'?tray():sum()});tray()}
+
+/* ⑤ 天氣和衣服 */
+const WX=[
+  {w:'晴天',s:'今天是晴天，很熱。',ok:['短褲','帽子'],no:['毛衣','圍巾','手套','外套']},
+  {w:'夏天',s:'夏天到了，天氣很熱。',ok:['短褲'],no:['毛衣','圍巾','手套','外套']},
+  {w:'下雨',s:'外面在下雨。',ok:['傘','雨衣'],no:['短褲','眼鏡','圍巾','手套']},
+  {w:'颱風',s:'颱風來了，風很大，雨也很大。',ok:['雨衣'],no:['短褲','帽子','眼鏡']},
+  {w:'下雪',s:'今天下雪，非常冷。',ok:['外套','毛衣','圍巾','手套'],no:['短褲','雨衣','裙子']},
+  {w:'冬天',s:'冬天到了，天氣很冷。',ok:['外套','毛衣','圍巾','手套'],no:['短褲','雨衣']}];
+function wxRun(box,task){
+  /* 選項是圖：一個合適的＋三個不合適的 */
+  const st={i:0,n:8,wrong:0,first:0};
+  const draw=()=>{const x=WX[rnd(0,WX.length-1)],r=x.ok[rnd(0,x.ok.length-1)];const opts=shuf([r].concat(shuf(x.no).slice(0,3)));st.r=r;
+    box.innerHTML='<div class="fam-head"><b>出門要穿什麼、帶什麼？</b><span class="dots">'+Array.from({length:st.n},(_,j)=>'<i class="'+(j<st.i?'ok':j===st.i?'now':'')+'"></i>').join('')+'</span></div>'
+      +'<div class="qprompt" style="flex-direction:column;gap:8px">'+timg(x.w,'wximg')+'<div class="kai big" style="font-size:28px">'+esc(x.s)+'</div></div>'
+      +'<div class="wxo">'+opts.map(o=>'<button type="button" class="wxb" data-o="'+esc(o)+'">'+timg(o,'mimg')+'<b>'+esc(o)+'</b></button>').join('')+'</div><div class="msg" id="wmsg"></div>';
+    let tried=false;
+    box.querySelectorAll('.wxb').forEach(b=>b.onclick=async()=>{const m=box.querySelector('#wmsg');
+      if(b.dataset.o===st.r){b.classList.add('right');if(!tried)st.first++;m.textContent='✅ 對了！';m.className='msg ok';st.i++;box.querySelectorAll('.wxb').forEach(y=>y.disabled=true);
+        if(st.i>=st.n){setTimeout(async()=>{box.innerHTML='<div class="qdone"><div style="font-size:44px">🎉</div><b>做完了！一次就答對 '+st.first+' / '+st.n+' 題</b><div><button class="btn primary" type="button" id="again">再做一次</button></div></div>';box.querySelector('#again').onclick=()=>wxRun(box,task);
+          if(task)await saveTask(task.id,{act:'wx',wrong:st.wrong,right:st.first,total:st.n})},700);return}
+        setTimeout(draw,850)}
+      else{tried=true;st.wrong++;b.classList.add('wrong');b.disabled=true;m.textContent='這個不太適合，再想想看';m.className='msg bad'}})};
+  draw()}
+(function(){const c=document.createElement('style');c.textContent=
+  '.timg,.mimg{width:72px;height:72px;object-fit:cover;border-radius:12px;background:#fff}.tnoimg{display:inline-grid;place-items:center;min-width:72px;height:72px;border-radius:12px;background:var(--surface-2);font-family:"BiauKai","DFKai-SB","標楷體",serif;font-size:20px;padding:0 6px}'
+  +'.pscene{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.pgrid{display:grid;grid-template-columns:110px 150px 110px;grid-template-rows:100px 150px 100px;gap:6px}'
+  +'.pc{border:2px dashed var(--line-2);border-radius:14px;display:grid;place-items:center;position:relative}.pc[data-p],.pbag[data-p]{cursor:pointer}.pc[data-p]:hover,.pbag[data-p]:hover{border-color:var(--primary);background:var(--primary-soft)}'
+  +'.pc-t{grid-column:2;grid-row:1}.pc-l{grid-column:1;grid-row:2}.pc-desk{grid-column:2;grid-row:2;border:0;display:flex;flex-direction:column;align-items:center}.pc-r{grid-column:3;grid-row:2}.pc-b{grid-column:2;grid-row:3}'
+  +'.pdesk{width:130px;height:130px;object-fit:contain}.pc-desk small,.pbag small{color:var(--muted)}.pimg{width:84px;height:84px;object-fit:cover;border-radius:12px}'
+  +'.pbag{border:2px dashed var(--line-2);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;position:relative;min-width:150px}.pin{position:absolute;inset:auto 0 26px 0;display:flex;justify-content:center}.pin .pimg{width:64px;height:64px;box-shadow:0 0 0 3px #fff}'
+  +'.menu{border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--surface)}.menu-h{font-weight:700;text-align:center;margin-bottom:8px;color:var(--primary)}'
+  +'.menu-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.mi,.ti,.wxb{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line-2);border-radius:14px;background:var(--surface);padding:8px;color:var(--ink);font-family:"BiauKai","DFKai-SB","標楷體",serif;font-size:18px}'
+  +'.mi span{font-family:inherit;font-size:14px;color:var(--muted)}.mi[data-k]{cursor:pointer}.mi[data-k]:hover{border-color:var(--primary)}.mi:disabled{opacity:1}'
+  +'.wximg{width:150px;height:150px;object-fit:cover;border-radius:16px}.wxo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.wxb{cursor:pointer;font-size:20px}.wxb .mimg{width:96px;height:96px}'
+  +'.wxb.right{border-color:#2E8B57;background:#E6F4EC}.wxb.wrong{border-color:#B23B2E;background:#FBEAEA;opacity:.7}'
+  +'#pmode .btn.on,#omode .btn.on{background:var(--primary);border-color:var(--primary);color:#fff}'
+  +'@media(max-width:560px){.pgrid{grid-template-columns:80px 110px 80px;grid-template-rows:80px 110px 80px}.pdesk{width:96px;height:96px}.pimg{width:64px;height:64px}}';document.head.appendChild(c)})();
+ACTS.push(
+  {id:'pos',ic:'位',book:'生活華語',lesson:'方位',title:'東西在哪裡？',desc:'上面、下面、左邊、右邊、裡面：照句子放東西，或看圖選句子。',run:(box,task)=>posRun(box,task)},
+  {id:'menu',ic:'菜',book:'生活華語',lesson:'點菜（主題課程：在餐廳點餐）',title:'點菜',desc:'照客人說的話把餐點放進托盤，或算一共多少錢。',run:(box,task)=>menuRun(box,task)},
+  {id:'wx',ic:'天',book:'生活華語',lesson:'天氣和衣服',title:'天氣和衣服',desc:'看天氣，選出門要穿什麼、帶什麼。',run:(box,task)=>wxRun(box,task)});
 
 /* ====== 登入（沿用學習平台的帳號） ====== */
 function gate(msg,btn){$('#tabs').hidden=true;
