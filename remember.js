@@ -29,6 +29,6 @@
     return true;}
   window.QREM_PATCH=patch;
   if(!patch()){var iv=setInterval(function(){if(patch())clearInterval(iv);},30);setTimeout(function(){clearInterval(iv);},20000);}
-  window.QREM_HTML='<label class="qrem-l"><input type="checkbox" class="qrem"> 記住我 <span>（公用電腦請不要勾）</span></label>';
+  window.QREM_HTML='<label class="qrem-l"><input type="checkbox" class="qrem"> 記住我 <span>（公用裝置請不要勾）</span></label>';
   try{var st=document.createElement('style');st.textContent='.qrem-l{display:flex!important;align-items:center;gap:8px;margin:12px 0 4px!important;font-size:14px!important;font-weight:400!important;color:#1F2D40!important;cursor:pointer;text-align:left}.qrem-l input{width:18px!important;height:18px!important;margin:0!important;accent-color:#1E4C86;flex:none}.qrem-l span{font-size:12.5px;color:#7A8BA3}';(document.head||document.documentElement).appendChild(st);}catch(e){}
 })();
