@@ -5791,7 +5791,7 @@ function leadsCardHtml(){
         <span class="muted lead-when" style="font-size:12px">${esc(when)}</span></div>
         <div class="lead-acts">
         ${l.email?`<a class="btn btn-sm" href="mailto:${esc(l.email)}">回信</a>`:''}
-        ${(Number(l.files)>0&&l.file_key)?`<button class="btn btn-sm" data-act="leadFiles" data-id="${l.id}" title="學生報名時一起傳上來的檔案">📎 ${Number(l.files)} 個檔案</button>`:''/* LEADFILE_V1123 */}
+        ${((Number(l.files)>0||l.cls)&&l.file_key)?`<button class="btn btn-sm" data-act="leadFiles" data-id="${l.id}" title="學生報名時一起傳上來的檔案（選了班級的，轉帳截圖也在這裡）">📎 ${l.cls?'檔案／轉帳截圖':(Number(l.files)+' 個檔案')}</button>`:''/* LEADFILE_V1123 + JCLS_V2047 */}
         <button class="btn btn-sm btn-primary" data-act="leadMake" data-id="${l.id}" title="把這一筆帶進「新增一位」，確認後就建立">👤 建立成客戶</button><!-- JOIN_V1110 -->
         ${isNew?`<button class="btn btn-sm btn-accent" data-act="leadDone" data-id="${l.id}">標記已處理</button>`:`<button class="btn btn-sm" data-act="leadReopen" data-id="${l.id}">改回未處理</button>`}
         <button class="btn btn-sm btn-danger" data-act="leadDel" data-id="${l.id}">刪除</button>
@@ -5819,7 +5819,7 @@ function leadsCardHtml(){
     <span class="grow"></span>
     <code style="font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px">${esc(joinUrl)}</code>
     <button class="btn btn-sm btn-accent" data-act="joinCopy" data-id="${esc(joinUrl)}">📋 複製連結</button>
-    <button class="btn btn-sm" data-act="joinQR" data-id="${esc(joinUrl)}" title="產生 QR Code，可以貼在 FB 貼文、傳單或教室海報">📱 QR Code</button><!-- LEADQR_V1122 -->
+    <button class="btn btn-sm" data-act="joinQR" data-id="${esc(joinUrl)}" title="產生 QR Code，可以貼在 FB 貼文、傳單或教室海報">📱 QR Code</button><!-- LEADQR_V1122 --><button class="btn btn-sm btn-primary" data-act="jcOpen" title="設定報名表上可以選的班級、學費、名額、截止日">🏫 開班設定</button><!-- JCLS_V2047 -->
     <a class="btn btn-sm" href="${esc(joinUrl)}" target="_blank" rel="noopener">↗ 看一下長怎樣</a></div>`;
   return `<div class="card" style="margin-top:14px"><div class="lesson-label">📥 報名名單 ${newN?`<span class="badge badge-soon">${newN} 筆新</span>`:''} <span class="hint">官網的諮詢，加上報名表送來的</span></div>${linkBar}${filterBar}${rows}</div>`;
 }
@@ -28422,3 +28422,57 @@ H.ppNo=async(id)=>{
     r.status='no';r.reply=reply;H.ppList();render();toast('已退回');}
   catch(err){toast(writeErr('退回失敗',err));}};
 H.ppGo=(id)=>{const r=ppAll().find(x=>x.id===id);const s=r&&ppStu(r);if(!s)return;try{closeModal();}catch(e){}H.payments(s.id);};
+
+/* JCLS_V2047 報名表的「開班」：存在 site.join_classes，報名表（join.html）直接讀。
+   已報名人數＝報名名單裡選了這一班、還沒刪掉的筆數；打開這個視窗或按儲存時會寫回 taken，報名表就看得到剩幾個名額。 */
+let JC_ROWS=null;
+function jcTaken(id){return (S.leads||[]).filter(l=>l&&l.cls===id&&!l.deleted_at&&l.status!=='deleted').length;}
+function jcRowHtml(c,i){const v=k=>esc(c[k]==null?'':String(c[k]));const n=jcTaken(c.id);
+  const fld=(k,lab,type,ph,full)=>`<div class="field${full?' full':''}"><label>${lab}</label><input data-jc="${i}" data-k="${k}" type="${type||'text'}" value="${v(k)}" placeholder="${ph||''}"></div>`;
+  return `<div class="card" style="margin:0 0 12px;padding:12px 14px">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><b>第 ${i+1} 班</b>
+      <span class="badge ${Number(c.cap)>0&&n>=Number(c.cap)?'badge-overdue':'badge-ok'}">已報名 ${n}${Number(c.cap)>0?(' / '+Number(c.cap)):''}</span>
+      <label style="display:flex;align-items:center;gap:4px;font-size:13.5px"><input type="checkbox" data-jc="${i}" data-k="open"${c.open!==false?' checked':''}> 開放報名</label>
+      <span class="grow"></span><button class="btn btn-sm btn-danger" data-act="jcDel" data-id="${i}">移除這班</button></div>
+    <div class="form-grid">
+      ${fld('name','班級名稱（中文）*','text','例如：華語初級週末班')}
+      ${fld('name_vi','班級名稱（越南文，選填）','text','Lớp sơ cấp cuối tuần')}
+      ${fld('time','上課時間','text','每週六 19:00–20:30（越南時間）',true)}
+      ${fld('start','開課日','date')}
+      ${fld('deadline','報名截止日（過了就不顯示）','date')}
+      ${fld('fee','學費（完整金額）','number','2400000')}
+      <div class="field"><label>幣別</label><select data-jc="${i}" data-k="cur"><option value="VND"${(c.cur||'VND')==='VND'?' selected':''}>越南盾 VND</option><option value="TWD"${c.cur==='TWD'?' selected':''}>臺幣 NT$</option><option value="USD"${c.cur==='USD'?' selected':''}>美元 US$</option></select></div>
+      ${fld('early_fee','早鳥價（選填）','number','2000000')}
+      ${fld('early_until','早鳥價到哪一天','date')}
+      ${fld('cap','名額（空白＝不限）','number','8')}
+      ${fld('note','補充說明（選填，學生看得到）','text','例如：用《時代華語》第一冊',true)}
+    </div></div>`;}
+function jcPaint(){const b=document.getElementById('jc-body');if(!b)return;
+  b.innerHTML=(JC_ROWS.length?JC_ROWS.map(jcRowHtml).join(''):'<div class="muted" style="padding:6px 2px 12px">還沒有開班。按下面「＋ 新增一班」。</div>')
+    +'<button class="btn btn-sm btn-accent" data-act="jcAdd">＋ 新增一班</button>'
+    +'<div class="hint" style="margin-top:10px">學生在報名表選了班級，就不用再填上課時間；送出後會直接看到要付多少錢和收款帳號，可以上傳轉帳截圖（在報名名單按「📎」看）。名額滿了、或過了截止日，報名表就不會再讓人選這一班。</div>';}
+function jcCollect(){document.querySelectorAll('#jc-body [data-jc]').forEach(e=>{const i=+e.dataset.jc,k=e.dataset.k;if(!JC_ROWS[i])return;
+  if(k==='open')JC_ROWS[i].open=e.checked;
+  else if(['fee','early_fee','cap'].indexOf(k)>=0)JC_ROWS[i][k]=e.value===''?null:Number(e.value);
+  else JC_ROWS[i][k]=String(e.value||'').trim();});}
+H.jcOpen=()=>{
+  JC_ROWS=JSON.parse(JSON.stringify((S.site&&Array.isArray(S.site.join_classes))?S.site.join_classes:[]));
+  openModal(`<div class="modal modal-wide modal-tall"><div class="modal-head"><h3>🏫 開班設定（報名表用）</h3><button class="x" data-act="closeModal">×</button></div>
+    <div class="modal-body" id="jc-body"></div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-act="closeModal">取消</button><span style="flex:1"></span><button class="btn btn-primary" data-act="jcSave">儲存</button></div></div>`);
+  jcPaint();};
+H.jcAdd=()=>{jcCollect();JC_ROWS.push({id:'c'+Date.now().toString(36),name:'',cur:'VND',open:true});jcPaint();};
+H.jcDel=(i)=>{jcCollect();const c=JC_ROWS[+i];if(!c)return;
+  if(jcTaken(c.id)&&!confirm('這一班已經有 '+jcTaken(c.id)+' 個人報名，移除後報名表就不會再顯示這班（報名資料不會刪）。確定嗎？'))return;
+  JC_ROWS.splice(+i,1);jcPaint();};
+H.jcSave=async()=>{jcCollect();
+  const bad=JC_ROWS.findIndex(c=>!c.name);if(bad>=0)return toast('第 '+(bad+1)+' 班還沒填名稱');
+  if(!S.site||!S.site.id)return toast('讀不到官網設定，請重新整理再試');
+  const rows=JC_ROWS.map(c=>Object.assign({},c,{taken:jcTaken(c.id)}));
+  try{await ensureAuthFresh();await DB.update('site',S.site.id,{join_classes:rows});S.site.join_classes=rows;closeModal();render();toast('已儲存，報名表馬上看得到');}
+  catch(e){toast(writeErr('儲存失敗',e));}};
+/* 報名名單載入後，如果人數變了，順手更新名額（只有老師在後台時才會寫） */
+async function jcSyncTaken(){try{if(!S.site||!S.site.id||!Array.isArray(S.site.join_classes)||!S.site.join_classes.length)return;
+  let ch=false;const rows=S.site.join_classes.map(c=>{const n=jcTaken(c.id);if(Number(c.taken||0)!==n){ch=true;return Object.assign({},c,{taken:n});}return c;});
+  if(!ch)return;await DB.update('site',S.site.id,{join_classes:rows});S.site.join_classes=rows;}catch(e){}}
+setInterval(()=>{try{if(typeof S!=='undefined'&&S.leads&&S.leads.length)jcSyncTaken();}catch(e){}},60000);

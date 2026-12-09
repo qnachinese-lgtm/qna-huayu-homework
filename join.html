@@ -641,6 +641,7 @@ async function notifyLead(lead){
         en:{s:'We received your registration · QNA CHINESE',
             b:'Hi '+(lead.name||'')+',\n\nI have received your registration form and will contact you as soon as possible. Thank you!\n\nQNA CHINESE'}};
       var r=RB[lead.lang]||RB.vi;
+      try{r={s:r.s,b:r.b+jcMailExtra(lead)};}catch(e){}/* JCLS_V2047 */
       await window.emailjs.send(svc,rtpl,{to_email:lead.email,to_name:lead.name||'',
         from_name:'QNA CHINESE',subject:r.s,message:r.b});
     }
@@ -734,7 +735,7 @@ function stepNeed(){
   if(STEP===1)return ['f-name','f-real','f-fb','f-phone','f-email','f-birth'];
   if(STEP===2){
     var n=['f-meetd','f-slot'];
-    if(want.indexOf('student')>=0)n=n.concat(['f-level','f-goal','f-time','f-mode','f-freq','f-when']);
+    if(want.indexOf('student')>=0)n=n.concat((typeof JC_SEL==='function'&&JC_SEL())?['f-level','f-goal']:['f-level','f-goal','f-time','f-mode','f-freq','f-when']);/* JCLS_V2047 選了班級就不用問時間 */
     if(want.indexOf('agency')>=0)n=n.concat(['f-school','f-edu','f-major','f-term']);
     if(want.indexOf('interview')>=0)n=n.concat(['f-itv','f-idate']);
     if(want.indexOf('writing')>=0)n=n.concat(['f-docs','f-ddue']);
@@ -859,12 +860,12 @@ async function joinSubmit(ev){
      只選留學／面試／文件的人根本看不到那一格，填不了，按送出永遠卡在「請把有＊的欄位都填完」。
      現在跟第二步「下一步」的檢查（stepNeed）一致：選了學中文才要填。 */
   var need=['f-name','f-real','f-fb','f-phone','f-email','f-birth','f-from','f-meetd','f-slot'];
-  if(want.indexOf('student')>=0)need.push('f-level','f-goal','f-time','f-mode','f-freq','f-when');
+  if(want.indexOf('student')>=0)need.push.apply(need,(typeof JC_SEL==='function'&&JC_SEL())?['f-level','f-goal']:['f-level','f-goal','f-time','f-mode','f-freq','f-when']);/* JCLS_V2047 */
   if(want.indexOf('agency')>=0)need.push('f-school','f-edu','f-major','f-term');
   if(want.indexOf('interview')>=0)need.push('f-itv','f-idate');
   if(want.indexOf('writing')>=0)need.push('f-docs','f-ddue');
   var first=null;
-  ['f-name','f-real','f-fb','f-phone','f-email','f-birth','f-level','f-goal','f-time','f-school','f-itv','f-docs','f-from',
+  ['f-name','f-real','f-fb','f-phone','f-email','f-birth','f-level','f-goal',((typeof JC_SEL==='function'&&JC_SEL())?'':'f-time'),'f-school','f-itv','f-docs','f-from',
    'f-meetd','f-slot','f-mode','f-freq','f-when','f-edu','f-major','f-term','f-idate','f-ddue']
     .forEach(function(id){var e=$(id);if(!e)return;
       var must=need.indexOf(id)>=0,empty=!String(e.value||'').trim();
@@ -902,6 +903,8 @@ async function joinSubmit(ev){
   if(want.indexOf('interview')>=0&&v('f-idate'))dl.push('面試 '+v('f-idate'));
   if(want.indexOf('writing')>=0&&v('f-ddue'))dl.push('文件 '+v('f-ddue'));
   if(dl.length)lead.deadline=dl.join('／');
+  try{var _jc=(want.indexOf('student')>=0&&typeof JC_SEL==='function')?JC_SEL():null;/* JCLS_V2047 */
+    if(_jc){lead.cls=_jc.id;lead.need='報名班級：'+(_jc.name||'')+(_jc.time?('（'+_jc.time+'）'):'')+(jcPrice(_jc).txt?('・'+jcPrice(_jc).txt):'');lead.pref_time='';}}catch(e){}
   /* leads 的安全規則限制一筆最多 25 個欄位，這裡把空的拿掉，也順便少存一點 */
   Object.keys(lead).forEach(function(k){if(lead[k]==='')delete lead[k];});
   /* DUP_V1135 這台裝置已經送過同一個聯絡方式 */
@@ -914,6 +917,8 @@ async function joinSubmit(ev){
   go.disabled=true;go.textContent=t.sending;msg.className='msg';
   var ok=FILES.filter(function(f){return f.data;});
   if(ok.length){lead.file_key='k'+Date.now()+Math.random().toString(36).slice(2,8);lead.files=ok.length;}
+  if(lead.cls&&!lead.file_key)lead.file_key='k'+Date.now()+Math.random().toString(36).slice(2,8);/* JCLS_V2047 轉帳截圖也用這個 key */
+  if(lead.pref_time==='')delete lead.pref_time;
   try{
     if(ok.length){/* LEADFILE_V1123 檔案先存，存不進去也不擋報名 */
       go.textContent=t.fileUp;
@@ -929,7 +934,8 @@ async function joinSubmit(ev){
     try{var sl2=sentList();sl2.push({k:sk,at:new Date().toISOString().slice(0,10)});
       localStorage.setItem(SKEY,JSON.stringify(sl2.slice(-20)));}catch(e){}/* DUP_V1135 */
     $('card').innerHTML='<div class="done"><div class="big">🎉</div><h2>'+t.okT+'</h2><p>'+t.okB+'</p>'
-      +socHtml()+'</div>';
+      +(lead.cls?jcPayHtml(lead):'')+socHtml()+'</div>';
+    try{if(lead.cls)jcPayBind(lead);}catch(e){}/* JCLS_V2047 */
     window.scrollTo(0,0);
   }catch(e){go.disabled=false;go.textContent=t.go;msg.className='msg err';
     /* JOINSEND3_V1588 把錯誤代碼帶出來，截圖給老師看就知道是哪一種問題 */
@@ -964,6 +970,93 @@ async function joinSubmit(ev){
     }catch(e){}
   },1800);
 }catch(e){}})();
+</script>
+<script>
+/* JCLS_V2047 Quinn：開班選擇＋名額＋截止日＋報名後直接付款、上傳轉帳截圖。
+   班級資料在 site.join_classes（老師後台「報名名單 → 🏫 開班設定」編輯）。
+   選了班級：不用再填「可以上課的時間／一對一或團班／一週幾次／何時開始」，
+   報名送出後直接顯示要付多少、收款帳號，學生可以馬上上傳轉帳截圖（存進 lead_files，老師在報名名單按 📎 看）。 */
+var JCT={
+  vi:{pick:'Chọn lớp muốn đăng ký',other:'Không có lớp phù hợp — mình muốn học 1 kèm 1 / giờ khác',left:'còn {n} chỗ',full:'Đã đủ người',until:'Hạn đăng ký {d}',start:'Khai giảng {d}',early:'Giá ưu đãi đến {d}',
+      payT:'Thanh toán học phí',payB:'Lớp: {c}\nSố tiền: {a}',payHow:'Chuyển khoản vào tài khoản bên dưới, sau đó tải ảnh chụp màn hình giao dịch thành công lên đây.',
+      up:'📤 Tải ảnh chuyển khoản lên',upIng:'Đang tải lên…',upOk:'✅ Đã nhận ảnh chuyển khoản. Giáo viên xác nhận xong sẽ liên hệ bạn.',upErr:'Không tải lên được, bạn gửi ảnh qua Zalo cho giáo viên nhé.',later:'Nếu chưa chuyển khoản ngay, bạn có thể gửi ảnh qua Zalo sau.',
+      mail:'\n\nLớp bạn đăng ký: {c}\nHọc phí: {a}\nSau khi chuyển khoản, hãy gửi ảnh chụp màn hình cho giáo viên nhé.'},
+  zh:{pick:'選擇要報名的班級',other:'沒有適合的班——我想上一對一／其他時間',left:'剩 {n} 個名額',full:'已額滿',until:'報名截止 {d}',start:'{d} 開課',early:'早鳥價到 {d}',
+      payT:'繳交學費',payB:'班級：{c}\n金額：{a}',payHow:'請轉帳到下面的帳戶，轉好後在這裡上傳轉帳成功的截圖。',
+      up:'📤 上傳轉帳截圖',upIng:'上傳中…',upOk:'✅ 已收到轉帳截圖，老師確認後會跟你聯絡。',upErr:'上傳失敗，請把截圖用 Zalo／LINE 傳給老師。',later:'如果現在還沒轉帳，之後也可以用 Zalo／LINE 把截圖傳給老師。',
+      mail:'\n\n你報名的班級：{c}\n學費：{a}\n轉帳後請把截圖傳給老師。'},
+  en:{pick:'Choose a class',other:'None of these — I want 1-on-1 / another time',left:'{n} seats left',full:'Full',until:'Register by {d}',start:'Starts {d}',early:'Early-bird price until {d}',
+      payT:'Pay tuition',payB:'Class: {c}\nAmount: {a}',payHow:'Transfer to the account below, then upload a screenshot of the successful transfer here.',
+      up:'📤 Upload transfer screenshot',upIng:'Uploading…',upOk:'✅ Screenshot received. Your teacher will confirm and contact you.',upErr:'Upload failed — please send the screenshot to your teacher on Zalo / LINE.',later:'If you are not paying right now, you can send the screenshot to your teacher later.',
+      mail:'\n\nYour class: {c}\nTuition: {a}\nAfter transferring, please send the screenshot to your teacher.'}};
+function jcT(){return JCT[L]||JCT.vi;}
+function jcToday(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function jcEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function jcList(){var a=(SITE&&Array.isArray(SITE.join_classes))?SITE.join_classes:[];var t=jcToday();
+  return a.filter(function(c){return c&&c.id&&c.open!==false&&(!c.deadline||String(c.deadline)>=t);});}
+function jcFull(c){return Number(c.cap)>0&&Number(c.taken||0)>=Number(c.cap);}
+function jcName(c){return (L==='vi'&&c.name_vi)?c.name_vi:(c.name||'');}
+function jcMoney(v,cur){v=Number(v)||0;return cur==='VND'?(v.toLocaleString('en-US')+' VND'):((({TWD:'NT$',USD:'US$'})[cur]||'')+v.toLocaleString('en-US'));}
+function jcPrice(c){var early=Number(c.early_fee)>0&&c.early_until&&jcToday()<=String(c.early_until);
+  var v=early?Number(c.early_fee):Number(c.fee)||0;return {v:v,early:early,txt:v?jcMoney(v,c.cur||'VND'):''};}
+var JC_PICK='';
+function JC_SEL(){if(!JC_PICK)return null;var w=document.querySelector('.pick input[value="student"]');if(w&&!w.checked)return null;
+  return jcList().filter(function(c){return c.id===JC_PICK&&!jcFull(c);})[0]||null;}
+function jcHideAsk(on){['f-time','f-mode','f-freq','f-when'].forEach(function(id){var e=$(id);if(!e)return;var f=e.closest('.f');if(f)f.style.display=on?'none':'';
+  if(on)e.classList.remove('bad');});
+  document.querySelectorAll('#box-student .row2').forEach(function(r,i){if(i>0)r.style.display=on?'none':'';});}
+function jcDraw(){
+  var box=$('box-student');if(!box)return;var w=$('jc-box');var list=jcList();
+  if(!list.length){if(w)w.remove();JC_PICK='';jcHideAsk(false);return;}
+  if(!w){w=document.createElement('div');w.id='jc-box';var bt=box.querySelector('.bt');bt.parentNode.insertBefore(w,bt.nextSibling);}
+  var t=jcT();
+  var card=function(c){var p=jcPrice(c),full=jcFull(c),sel=(JC_PICK===c.id);
+    var left=Number(c.cap)>0?Math.max(0,Number(c.cap)-Number(c.taken||0)):null;
+    return '<label class="jc-c'+(sel?' on':'')+(full?' full':'')+'"><input type="radio" name="jc" value="'+jcEsc(c.id)+'"'+(sel?' checked':'')+(full?' disabled':'')+'>'
+      +'<div class="jc-m"><b>'+jcEsc(jcName(c))+'</b>'
+      +(c.time?'<div class="jc-s">🕒 '+jcEsc(c.time)+'</div>':'')
+      +'<div class="jc-s">'+[c.start?String(t.start).replace('{d}',jcEsc(c.start)):'',c.deadline?String(t.until).replace('{d}',jcEsc(c.deadline)):''].filter(Boolean).join('・')+'</div>'
+      +(c.note?'<div class="jc-s">'+jcEsc(c.note)+'</div>':'')
+      +'<div class="jc-r">'+(p.txt?'<b class="jc-p">'+jcEsc(p.txt)+'</b>':'')
+      +(p.early&&Number(c.fee)>0?'<s class="jc-s">'+jcEsc(jcMoney(c.fee,c.cur||'VND'))+'</s><div class="jc-e">'+String(t.early).replace('{d}',jcEsc(c.early_until))+'</div>':'')
+      +(full?'<div class="jc-full">'+jcEsc(t.full)+'</div>':(left!=null?'<div class="jc-s">'+String(t.left).replace('{n}',left)+'</div>':''))+'</div></div></label>';};
+  w.innerHTML='<div class="jc-h">'+jcEsc(t.pick)+'</div>'+list.map(card).join('')
+    +'<label class="jc-c'+(JC_PICK?'':' on')+'"><input type="radio" name="jc" value=""'+(JC_PICK?'':' checked')+'><div class="jc-m"><b>'+jcEsc(t.other)+'</b></div></label>';
+  jcHideAsk(!!JC_SEL());}
+document.addEventListener('change',function(e){var x=e.target;if(!x||x.name!=='jc')return;JC_PICK=x.value||'';jcDraw();});
+(function(){var st=document.createElement('style');st.textContent='#jc-box{margin:4px 0 14px}.jc-h{font-weight:700;margin:2px 0 8px}'
+  +'.jc-c{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #DCE4EF;border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;background:#fff}'
+  +'.jc-c.on{border-color:#1E4C86;background:#F2F6FC}.jc-c.full{opacity:.55;cursor:not-allowed}.jc-c input{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:3px 0 0!important;flex:0 0 18px;accent-color:#1E4C86;box-shadow:none!important}'
+  +'.jc-c,.jc-c *{text-transform:none;letter-spacing:normal}.jc-m{flex:1 1 auto;min-width:0;display:block;font-weight:400}.jc-m b{color:#16202E;display:block;font-size:15.5px}.jc-s{font-size:13px;color:#5B6B80;margin-top:2px}.jc-r{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}'
+  +'.jc-p{color:#1E4C86;font-size:16px}.jc-e{font-size:12px;color:#1E4C86}.jc-full{font-size:13px;color:#A33227;font-weight:700}'
+  +'.jc-pay{text-align:left;margin-top:18px;border:1.5px solid #C7D8EF;border-radius:14px;padding:14px;background:#F7FAFE}.jc-pay h3{margin:0 0 6px;color:#1E4C86}'
+  +'.jc-pay .amt{white-space:pre-line;font-size:15px;line-height:1.7}.jc-acc{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0}'
+  +'.jc-acc>div{text-align:center;max-width:220px}.jc-acc img{width:180px;max-width:100%;border-radius:12px;border:1px solid #DCE5F0;background:#fff}'
+  +'.jc-acc .tx{font-size:13px;color:#5B6B80;white-space:pre-line;margin-top:6px}.jc-up{width:100%;padding:12px;border-radius:12px;border:0;background:#1E4C86;color:#fff;font:inherit;font-weight:700;cursor:pointer}'
+  +'.jc-st{font-size:14px;margin-top:8px}.jc-note{font-size:12.5px;color:#8E9CAF;margin-top:8px}';document.head.appendChild(st);})();
+(function wait(n){if(SITE&&(SITE.id||Object.keys(SITE).length)){try{jcDraw();}catch(e){}return;}if(n<40)setTimeout(function(){wait(n+1);},250);})(0);
+function jcPayHtml(lead){var c=jcList().concat((SITE.join_classes||[])).filter(function(x){return x&&x.id===lead.cls;})[0];if(!c)return '';
+  var t=jcT(),p=jcPrice(c),cur=c.cur||'VND';
+  var g=function(k,d){return (SITE&&SITE[k]&&String(SITE[k]).trim())||d;};
+  var vn='<div><b>🇻🇳 Việt Nam</b><br><img src="'+jcEsc(g('pay_vn_qr','/vn-qr.png'))+'" alt="QR"><div class="tx">'+jcEsc(g('pay_vn','HUYNH MY QUYEN\n8801499293\nBIDV · PGD TP Sóc Trăng'))+'</div></div>';
+  var tw='<div><b>🇹🇼 台灣</b><br><img src="'+jcEsc(g('pay_tw_qr','/tw-qr.png'))+'" alt="QR"><div class="tx">'+jcEsc(g('pay_tw','中國信託 (822)\n521540350634\n永和分行 (0521)'))+'</div></div>';
+  var acc=cur==='VND'?vn:(cur==='TWD'?tw:vn+tw);
+  return '<div class="jc-pay"><h3>💳 '+jcEsc(t.payT)+'</h3><div class="amt">'+jcEsc(String(t.payB).replace('{c}',jcName(c)).replace('{a}',p.txt||'—'))+'</div>'
+    +'<div class="jc-s" style="margin-top:6px">'+jcEsc(t.payHow)+'</div><div class="jc-acc">'+acc+'</div>'
+    +'<input type="file" id="jc-file" accept="image/*" hidden><button type="button" class="jc-up" id="jc-upb">'+jcEsc(t.up)+'</button><div class="jc-st" id="jc-st"></div>'
+    +'<div class="jc-note">'+jcEsc(t.later)+'</div></div>';}
+function jcPayBind(lead){var b=$('jc-upb'),f=$('jc-file'),st=$('jc-st');if(!b||!f)return;var t=jcT();
+  b.onclick=function(){f.click();};
+  f.onchange=async function(){var file=f.files&&f.files[0];if(!file)return;b.disabled=true;b.textContent=t.upIng;st.textContent='';
+    try{var bm=await createImageBitmap(file);var k=Math.min(1,1400/Math.max(bm.width,bm.height));var cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+      var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);
+      var data=cv.toDataURL('image/jpeg',0.72);if(data.length>930000)data=cv.toDataURL('image/jpeg',0.5);
+      await DB.insert('lead_files',{lead_key:lead.file_key,name:'💰 轉帳截圖 '+jcToday()+'.jpg',mime:'image/jpeg',data:data});
+      st.textContent=t.upOk;b.textContent='✅';}
+    catch(e){b.disabled=false;b.textContent=t.up;st.textContent=t.upErr;}};}
+try{var _jcAp=apply;apply=function(){var r=_jcAp.apply(this,arguments);try{jcDraw();}catch(e){}return r;};}catch(e){}
+function jcMailExtra(lead){if(!lead||!lead.cls)return '';var c=(SITE.join_classes||[]).filter(function(x){return x&&x.id===lead.cls;})[0];if(!c)return '';
+  var p=jcPrice(c);return String(jcT().mail).replace('{c}',jcName(c)).replace('{a}',p.txt||'—');}
 </script>
 </body>
 </html>
