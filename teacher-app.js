@@ -5786,7 +5786,7 @@ function leadsCardHtml(){
       <!-- LEADHD_V1606 手機上每一筆排法都一樣：名字一行、時間一行、按鈕排成整齊的兩欄 -->
       <div class="lead-hd"><div class="lead-top">
         ${isNew?'<span class="badge badge-soon">新</span>':'<span class="badge badge-ok">已處理</span>'}
-        ${isDup(l)?'<span class="badge badge-overdue" title="有另一筆報名留了同樣的電話／臉書／Email">可能重複</span>':''/* DUP_V1136 */}
+        ${l.paid?'<span class="badge badge-ok" title="'+esc(l.paid)+'">💰 已收款</span>':''/* SIMPLE_V2048 */}${isDup(l)?'<span class="badge badge-overdue" title="有另一筆報名留了同樣的電話／臉書／Email">可能重複</span>':''/* DUP_V1136 */}
         <b>${esc(l.name||'（未填名）')}</b>${langTag?`<span class="tag">${langTag}</span>`:''}
         <span class="muted lead-when" style="font-size:12px">${esc(when)}</span></div>
         <div class="lead-acts">
@@ -28435,22 +28435,17 @@ function jcRowHtml(c,i){const v=k=>esc(c[k]==null?'':String(c[k]));const n=jcTak
       <label style="display:flex;align-items:center;gap:4px;font-size:13.5px"><input type="checkbox" data-jc="${i}" data-k="open"${c.open!==false?' checked':''}> 開放報名</label>
       <span class="grow"></span><button class="btn btn-sm btn-danger" data-act="jcDel" data-id="${i}">移除這班</button></div>
     <div class="form-grid">
-      ${fld('name','班級名稱（中文）*','text','例如：華語初級週末班')}
-      ${fld('name_vi','班級名稱（越南文，選填）','text','Lớp sơ cấp cuối tuần')}
+      ${fld('name','班級名稱 *','text','例如：華語初級週末班')}
       ${fld('time','上課時間','text','每週六 19:00–20:30（越南時間）',true)}
       ${fld('start','開課日','date')}
-      ${fld('deadline','報名截止日（過了就不顯示）','date')}
       ${fld('fee','學費（完整金額）','number','2400000')}
       <div class="field"><label>幣別</label><select data-jc="${i}" data-k="cur"><option value="VND"${(c.cur||'VND')==='VND'?' selected':''}>越南盾 VND</option><option value="TWD"${c.cur==='TWD'?' selected':''}>臺幣 NT$</option><option value="USD"${c.cur==='USD'?' selected':''}>美元 US$</option></select></div>
-      ${fld('early_fee','早鳥價（選填）','number','2000000')}
-      ${fld('early_until','早鳥價到哪一天','date')}
-      ${fld('cap','名額（空白＝不限）','number','8')}
-      ${fld('note','補充說明（選填，學生看得到）','text','例如：用《時代華語》第一冊',true)}
+      ${fld('cap','名額（空白＝不限；滿了會自動停止報名）','number','8')}
     </div></div>`;}
 function jcPaint(){const b=document.getElementById('jc-body');if(!b)return;
   b.innerHTML=(JC_ROWS.length?JC_ROWS.map(jcRowHtml).join(''):'<div class="muted" style="padding:6px 2px 12px">還沒有開班。按下面「＋ 新增一班」。</div>')
     +'<button class="btn btn-sm btn-accent" data-act="jcAdd">＋ 新增一班</button>'
-    +'<div class="hint" style="margin-top:10px">學生在報名表選了班級，就不用再填上課時間；送出後會直接看到要付多少錢和收款帳號，可以上傳轉帳截圖（在報名名單按「📎」看）。名額滿了、或過了截止日，報名表就不會再讓人選這一班。</div>';}
+    +'<div class="hint" style="margin-top:10px">學生在報名表選了班級，送出後會看到學費和收款帳號，可以上傳轉帳截圖；截圖會出現在首頁的「📤 轉帳截圖」。不想再收人，就把「開放報名」取消勾選。</div>';}
 function jcCollect(){document.querySelectorAll('#jc-body [data-jc]').forEach(e=>{const i=+e.dataset.jc,k=e.dataset.k;if(!JC_ROWS[i])return;
   if(k==='open')JC_ROWS[i].open=e.checked;
   else if(['fee','early_fee','cap'].indexOf(k)>=0)JC_ROWS[i][k]=e.value===''?null:Number(e.value);
@@ -28476,3 +28471,47 @@ async function jcSyncTaken(){try{if(!S.site||!S.site.id||!Array.isArray(S.site.j
   let ch=false;const rows=S.site.join_classes.map(c=>{const n=jcTaken(c.id);if(Number(c.taken||0)!==n){ch=true;return Object.assign({},c,{taken:n});}return c;});
   if(!ch)return;await DB.update('site',S.site.id,{join_classes:rows});S.site.join_classes=rows;}catch(e){}}
 setInterval(()=>{try{if(typeof S!=='undefined'&&S.leads&&S.leads.length)jcSyncTaken();}catch(e){}},60000);
+
+/* SIMPLE_V2048 Quinn：「你的這些系統會不會太複雜了？」→「重新再調整」
+   1. 轉帳截圖只在一個地方確認：報名表上傳的截圖（lead_files 裡名字開頭是 💰 的）也列進首頁「轉帳截圖」清單。
+      還不是正式學生的，按「✓ 已收款」只在報名名單標記已收款（存在 lead.paid），再按「👤 建立成客戶」。
+   2. 開班設定只留：班名、上課時間、開課日、學費、名額、開放報名。 */
+let LP_ROWS=[],LP_AT=0;
+function lpCls(l){return ((S.site&&S.site.join_classes)||[]).find(c=>c&&c.id===l.cls)||null;}
+async function lpLoad(){
+  const ls=(S.leads||[]).filter(l=>l&&l.cls&&l.file_key&&!l.paid&&!l.deleted_at);
+  const out=[];
+  for(const l of ls){try{const rows=await DB.listWhere('lead_files','lead_key',l.file_key);
+    (rows||[]).filter(r=>/^💰/.test(String(r.name||''))).forEach(r=>out.push({id:'L_'+l.id+'_'+r.id,lead:l,img:r.data||'',at:r.created_at||l.created_at||''}));}catch(e){}}
+  const was=LP_ROWS.length;LP_ROWS=out;LP_AT=Date.now();
+  if(out.length!==was){try{render();}catch(e){}}}
+setTimeout(function lpTick(){try{if(typeof S!=='undefined'&&S.leads&&S.leads.length)lpLoad();}catch(e){}setTimeout(lpTick,120000);},4000);
+const _ppNew0=ppNew;
+ppNew=function(){return _ppNew0().concat(LP_ROWS);};
+function lpRowHtml(x){const l=x.lead,c=lpCls(l),id=esc(x.id);
+  const amt=c&&Number(c.fee)?(c.cur==='VND'?(Number(c.fee).toLocaleString('en-US')+' VND'):((({TWD:'NT$',USD:'US$'})[c.cur]||'')+Number(c.fee).toLocaleString('en-US'))):'';
+  return '<div class="ppr">'
+    +(x.img?'<img class="ppr-img" src="'+esc(x.img)+'" alt="轉帳截圖" data-act="lpZoom" data-id="'+id+'">':'<div class="ppr-img ppr-noimg">沒有圖</div>')
+    +'<div class="ppr-m"><div class="ppr-h"><span class="badge b-warn">新報名</span><b>'+esc(l.name||'（沒有名字）')+'</b><span class="muted">'+esc(String(x.at||'').slice(0,10))+'</span></div>'
+    +'<div class="ppr-a">'+esc(l.need||(c?c.name:''))+'</div>'
+    +(amt?'<div class="ppr-a">學費：<b>'+esc(amt)+'</b></div>':'')
+    +'<div class="ppr-b"><button class="btn btn-sm btn-primary" data-act="lpOk" data-id="'+id+'">✓ 已收款</button>'
+    +'<button class="btn btn-sm" data-act="leadMake" data-id="'+esc(l.id)+'">👤 建立成客戶</button></div>'
+    +'<div class="hint" style="margin-top:4px">他還不是正式學生，按「已收款」只會在報名名單標記已收款。建立成客戶後，學費記錄請在他的繳費記錄補一筆。</div>'
+    +'</div></div>';}
+H.lpZoom=(id)=>{const x=LP_ROWS.find(r=>r.id===id);if(!x||!x.img)return;
+  const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,20,40,.85);display:grid;place-items:center;padding:16px;cursor:zoom-out';
+  z.innerHTML='<img src="'+esc(x.img)+'" alt="" style="max-width:100%;max-height:100%;border-radius:10px">';z.onclick=()=>z.remove();document.body.appendChild(z);};
+H.lpOk=async(id)=>{const x=LP_ROWS.find(r=>r.id===id);if(!x)return;const l=x.lead,c=lpCls(l);
+  const paid=localToday()+(c&&c.fee?('｜'+c.fee+' '+(c.cur||'')):'');
+  try{await DB.update('leads',l.id,{paid});l.paid=paid;LP_ROWS=LP_ROWS.filter(r=>r.lead.id!==l.id);H.ppList();render();toast('已標記「'+(l.name||'')+'」已收款');}
+  catch(e){toast(writeErr('儲存失敗',e));}};
+const _ppList0=H.ppList;
+H.ppList=()=>{_ppList0();
+  const b=document.querySelector('.modal-body');if(!b)return;
+  const mine=ppAll();
+  if(LP_ROWS.length){
+    const h='<div class="lesson-label" style="margin:0 0 8px">📝 從報名表來的（還不是正式學生）</div>'+LP_ROWS.map(lpRowHtml).join('')
+      +(mine.length?'<div class="lesson-label" style="margin:14px 0 8px">👤 學生上傳的</div>':'');
+    if(!mine.length)b.innerHTML=h;else b.insertAdjacentHTML('afterbegin',h);}
+  if(Date.now()-LP_AT>30000)lpLoad();};
