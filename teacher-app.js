@@ -815,7 +815,7 @@ S.writings=_all.filter(x=>x.kind==='writing');}S.classicals=b.filter(x=>x.kind==
   if(bs)bs.textContent=owner?'QNA CHINESE':('管理員 · '+(MY_EMAIL||''));
   loadFailBanner();/* READERR_V1419 */
 }
-function splitResults(d){d=d||[];S.mistakes=d.filter(x=>x.kind==='mistake');S.acts=d.filter(x=>x.kind==='act');S.results=d.filter(x=>x.kind!=='mistake'&&x.kind!=='sentence'&&x.kind!=='quizresult'&&x.kind!=='discussion'&&x.kind!=='shadow'&&x.kind!=='note'&&x.kind!=='annot'&&x.kind!=='gprac'&&x.kind!=='hwv'&&x.kind!=='wb'&&x.kind!=='lqp'&&x.kind!=='wt'&&x.kind!=='fhw'&&x.kind!=='review'&&x.kind!=='act'&&x.kind!=='leavereq'&&x.kind!=='hanzi');S.hanzis=d.filter(x=>x.kind==='hanzi');/* HANZI_V1 */S.leavereqs=d.filter(x=>x.kind==='leavereq');/* LEAVEREQ_V1204 */S.reviews=d.filter(x=>x.kind==='review');S.sentences=d.filter(x=>x.kind==='sentence');S.quizResults=d.filter(x=>x.kind==='quizresult');S.discussions=d.filter(x=>x.kind==='discussion');S.shadows=d.filter(x=>x.kind==='shadow');S.gpracs=d.filter(x=>x.kind==='gprac');S.hwvs=d.filter(x=>x.kind==='hwv');S.wbdocs=d.filter(x=>x.kind==='wb');S.lqps=d.filter(x=>x.kind==='lqp');S.wts=d.filter(x=>x.kind==='wt');S.fhws=d.filter(x=>x.kind==='fhw');/* FREEHW_V1631 *//* WRITEHW_V1566 */}
+function splitResults(d){d=d||[];S.mistakes=d.filter(x=>x.kind==='mistake');S.acts=d.filter(x=>x.kind==='act');S.results=d.filter(x=>x.kind!=='mistake'&&x.kind!=='sentence'&&x.kind!=='quizresult'&&x.kind!=='discussion'&&x.kind!=='shadow'&&x.kind!=='note'&&x.kind!=='annot'&&x.kind!=='gprac'&&x.kind!=='hwv'&&x.kind!=='wb'&&x.kind!=='lqp'&&x.kind!=='wt'&&x.kind!=='fhw'&&x.kind!=='review'&&x.kind!=='act'&&x.kind!=='leavereq'&&x.kind!=='payproof'&&x.kind!=='hanzi');S.hanzis=d.filter(x=>x.kind==='hanzi');/* HANZI_V1 */S.leavereqs=d.filter(x=>x.kind==='leavereq');S.payproofs=d.filter(x=>x.kind==='payproof');/* PAYPROOF_V2046 *//* LEAVEREQ_V1204 */S.reviews=d.filter(x=>x.kind==='review');S.sentences=d.filter(x=>x.kind==='sentence');S.quizResults=d.filter(x=>x.kind==='quizresult');S.discussions=d.filter(x=>x.kind==='discussion');S.shadows=d.filter(x=>x.kind==='shadow');S.gpracs=d.filter(x=>x.kind==='gprac');S.hwvs=d.filter(x=>x.kind==='hwv');S.wbdocs=d.filter(x=>x.kind==='wb');S.lqps=d.filter(x=>x.kind==='lqp');S.wts=d.filter(x=>x.kind==='wt');S.fhws=d.filter(x=>x.kind==='fhw');/* FREEHW_V1631 *//* WRITEHW_V1566 */}
 /* MENU_MODAL_V12 一開視窗就把還開著的「⋯」收起來，不然會浮在視窗旁邊 */
 document.addEventListener('toggle',(e)=>{const d=e.target;
   if(d&&d.classList&&d.classList.contains('crm-card')){const id=d.getAttribute('data-cid');
@@ -1597,6 +1597,13 @@ function renderDashboard(){
   /* REMSORT_V1076 有日期的照剩幾天排，過期的（負數）排最前面；一樣天數的維持原本順序 */
   remDate.sort((a,b)=>a.d-b.d);
   remDate.forEach(x=>remRows.push(x.html));
+  /* PAYPROOF_V2046 學生上傳的轉帳截圖，等你確認 */
+  try{const _ppn=ppNew().length;
+    if(_ppn)remRows.unshift('<div class="dash-row rem-row" style="background:#E8EFF7;border:1.5px solid #C7D8EF;border-radius:10px;padding:8px 10px">'
+      +'<span class="badge b-warn" >\u{1F4E4} 轉帳截圖</span>'
+      +'<b>'+_ppn+' 筆等你確認收款</b><span class="grow"></span>'
+      +'<button class="btn btn-sm btn-primary" data-act="ppList">去看</button></div>');
+  }catch(e){}
   /* LEAVEREQ_V1204 學生送過來的請假／改時間，排在待辦最前面——他在等回覆 */
   try{const _lvn=lvNew().length;
     if(_lvn)remRows.unshift('<div class="dash-row rem-row" style="background:#E8EFF7;border:1.5px solid #C7D8EF;border-radius:10px;padding:8px 10px">'
@@ -28348,3 +28355,70 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
  +'.bgx-ph{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0 38px}.bgx-pl{font-size:12.5px;color:#8A96AB}'
  +'.bgx-c{border:1px solid #DCE5F0;background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;color:#1E4C86;cursor:pointer}.bgx-c:hover{background:#EEF4FB;border-color:#1E4C86}'
  +'.bgx-kb{font-size:12px;color:#8A96AB;margin-left:10px}@media(max-width:720px){.bgx-kb{display:none}.bgx-ph{margin-left:0}}';document.head.appendChild(st);})();
+
+/* PAYPROOF_V2046 學生從學生端上傳的轉帳截圖（results 的 kind:'payproof'）。
+   按「✓ 已收款」才會在那位學生的繳費記錄加一筆（跟「新增繳費」同一套欄位）；「↩ 退回」只回覆學生，不動帳。 */
+function ppAll(){return (S.payproofs||[]).filter(x=>x&&!x.deleted_at)
+  .slice().sort((a,b)=>{const na=(a.status||'new')==='new'?0:1,nb=(b.status||'new')==='new'?0:1;return na-nb||String(b.created_at||'').localeCompare(String(a.created_at||''));});}
+function ppNew(){return ppAll().filter(x=>(x.status||'new')==='new');}
+function ppStu(r){return (S.students||[]).find(x=>x.id===r.student_id)||(r.uid?(S.students||[]).find(x=>x.uid===r.uid):null)||null;}
+function ppRaw(r){const v=Number(r.amount)||0,c=r.currency||'TWD';return c==='VND'?(v.toLocaleString('en-US')+' VND'):((({TWD:'NT$',USD:'US$'})[c]||'')+v.toLocaleString('en-US'));}
+function ppRowHtml(r){
+  const st=String(r.status||'new'),id=esc(r.id),s=ppStu(r);
+  const pill=st==='ok'?'<span class="badge badge-ok">✅ 已收款</span>':(st==='no'?'<span class="badge b-bad">↩ 退回</span>':'<span class="badge badge-soon">等你確認</span>');
+  const amtK=(r.currency==='VND')?Math.round((Number(r.amount)||0)/10)/100:(Number(r.amount)||0);
+  const cur=r.currency||'TWD';
+  return '<div class="ppr">'
+    +(r.img?'<img class="ppr-img" src="'+esc(r.img)+'" alt="轉帳截圖" data-act="ppZoomT" data-id="'+id+'">':'<div class="ppr-img ppr-noimg">沒有圖</div>')
+    +'<div class="ppr-m"><div class="ppr-h">'+pill+'<b>'+esc(r.student_name||(s&&s.name)||'（沒有名字）')+'</b><span class="muted">'+esc(r.paid_on||'')+'</span></div>'
+    +'<div class="ppr-a">學生填：<b>'+esc(ppRaw(r))+'</b>'+(r.note?('　'+esc(r.note)):'')+'</div>'
+    +(s?'':'<div class="ppr-a" style="color:#A33227">找不到這位學生的資料，沒辦法自動記帳</div>')
+    +(r.reply?('<div class="ppr-a" style="color:#5B6B80">你的回覆：'+esc(r.reply)+'</div>'):'')
+    +(st==='new'?('<div class="ppr-b">'
+      +'<label>記進帳的金額 <input id="pp-k-'+id+'" type="number" min="0" step="any" value="'+esc(String(amtK))+'"></label>'
+      +'<select id="pp-c-'+id+'"><option value="VND"'+(cur==='VND'?' selected':'')+'>越南盾（千）</option><option value="TWD"'+(cur==='TWD'?' selected':'')+'>臺幣</option><option value="USD"'+(cur==='USD'?' selected':'')+'>美元</option></select>'
+      +'<input class="pp-rin" id="pp-r-'+id+'" type="text" placeholder="退回原因（選填）">'
+      +'<button class="btn btn-sm btn-primary" data-act="ppOk" data-id="'+id+'"'+(s?'':' disabled')+'>✓ 已收款</button>'
+      +'<button class="btn btn-sm" data-act="ppNo" data-id="'+id+'">↩ 退回</button>'
+      +(s?'<button class="btn btn-sm btn-ghost" data-act="ppGo" data-id="'+id+'">🧾 看繳費記錄</button>':'')
+      +'</div><div class="hint" style="margin-top:4px">越南盾跟「新增繳費」一樣打千位（350＝350,000 VND）。按「已收款」會在繳費記錄加一筆。</div>'):'')
+    +'</div></div>';}
+H.ppList=()=>{
+  const rows=ppAll();
+  openModal('<div class="modal modal-wide modal-tall"><div class="modal-head"><h3>📤 學生上傳的轉帳截圖</h3><button class="x" data-act="closeModal">×</button></div><div class="modal-body">'
+    +(rows.length?rows.map(ppRowHtml).join(''):'<div class="muted" style="padding:14px 2px">目前沒有學生上傳轉帳截圖。</div>')
+    +'</div><div class="modal-foot"><button class="btn btn-ghost" data-act="closeModal">關閉</button></div></div>');
+  if(!document.getElementById('pp-css')){const st=document.createElement('style');st.id='pp-css';
+    st.textContent='.ppr{display:flex;gap:12px;border:1px solid var(--line,#DCE5F0);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}'
+      +'.ppr-img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#DCE5F0);cursor:zoom-in;flex:0 0 auto}'
+      +'.ppr-noimg{display:grid;place-items:center;color:#8E9CAF;font-size:12px;cursor:default}'
+      +'.ppr-m{flex:1;min-width:0}.ppr-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}'
+      +'.ppr-a{font-size:13.5px;margin-top:4px}'
+      +'.ppr-b{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}'
+      +'.ppr-b input,.ppr-b select{padding:6px 8px;border:1px solid var(--line,#DCE5F0);border-radius:8px;font-family:inherit;font-size:13.5px}'
+      +'.ppr-b label input{width:110px;margin-left:4px}.ppr-b .pp-rin{flex:1 1 160px;min-width:0}'
+      +'@media(max-width:560px){.ppr{flex-direction:column}.ppr-img{width:100%;height:180px}}';
+    document.head.appendChild(st);}};
+H.ppZoomT=(id)=>{const r=ppAll().find(x=>x.id===id);if(!r||!r.img)return;
+  const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(10,20,40,.85);display:grid;place-items:center;padding:16px;cursor:zoom-out';
+  z.innerHTML='<img src="'+esc(r.img)+'" alt="" style="max-width:100%;max-height:100%;border-radius:10px">';z.onclick=()=>z.remove();document.body.appendChild(z);};
+H.ppOk=async(id)=>{
+  const r=ppAll().find(x=>x.id===id);if(!r)return;const s=ppStu(r);if(!s)return toast('找不到這位學生');
+  const k=document.getElementById('pp-k-'+id),c=document.getElementById('pp-c-'+id);
+  const amount=Number(k&&k.value),currency=(c&&c.value)||r.currency||DEF_CUR;
+  if(!(amount>=0)||k.value==='')return toast('請填金額');
+  if(currency!==billCur(s)&&!confirm('這筆是 '+curZh(currency)+'，這位學生的帳單幣別是 '+curZh(billCur(s))+'。\n\n這樣不會去抵應收，收入也不會算進去。要到「繳費記錄」填換算金額比較好。\n\n還是要這樣記嗎？'))return;
+  const entry={date:r.paid_on||localToday(),amount,currency,sessions:null,note:('轉帳截圖'+(r.note?('：'+r.note):'')).slice(0,120),conv:null,proof_id:r.id};
+  const payments=(s.payments||[]).concat([entry]);
+  const patch={payments,payment_date:payments.map(p=>p&&p.date).filter(Boolean).sort().pop()||s.payment_date||null};
+  try{await DB.update('students',s.id,patch);
+    await DB.update('results',id,{status:'ok',reply:'',answered_at:new Date().toISOString()});
+    r.status='ok';try{await loadAll();}catch(e){}H.ppList();render();toast('已記進 '+(s.name||'')+' 的繳費記錄');}
+  catch(e){toast(writeErr('儲存失敗',e));}};
+H.ppNo=async(id)=>{
+  const r=ppAll().find(x=>x.id===id);if(!r)return;
+  const e=document.getElementById('pp-r-'+id);const reply=e?String(e.value||'').trim():'';
+  try{await DB.update('results',id,{status:'no',reply,answered_at:new Date().toISOString()});
+    r.status='no';r.reply=reply;H.ppList();render();toast('已退回');}
+  catch(err){toast(writeErr('退回失敗',err));}};
+H.ppGo=(id)=>{const r=ppAll().find(x=>x.id===id);const s=r&&ppStu(r);if(!s)return;try{closeModal();}catch(e){}H.payments(s.id);};

@@ -1796,7 +1796,7 @@ function wbWrongList(w,ans){
   (d.listen||[]).forEach(q=>{if(!q.ans)return;const v=(ans.listen||{})[q.n];if(v!==q.ans)push('listen',q.n,q.q||('聽力 '+q.n),v,q.ans);});
   return out;
 }
-function splitResults(rAll){rAll=rAll||[];S.mistDoc=rAll.find(x=>x.kind==='mistake')||null;S.acts=rAll.filter(x=>x.kind==='act');S.results=rAll.filter(x=>x.kind!=='mistake'&&x.kind!=='sentence'&&x.kind!=='quizresult'&&x.kind!=='discussion'&&x.kind!=='shadow'&&x.kind!=='note'&&x.kind!=='annot'&&x.kind!=='gprac'&&x.kind!=='hwv'&&x.kind!=='wb'&&x.kind!=='lqp'&&x.kind!=='wt'&&x.kind!=='fhw'&&x.kind!=='review'&&x.kind!=='act'&&x.kind!=='leavereq');S.leavereqs=rAll.filter(x=>x.kind==='leavereq');/* LEAVEREQ_V1204 */S.reviews=rAll.filter(x=>x.kind==='review');S.sentences=rAll.filter(x=>x.kind==='sentence');S.quizResults=rAll.filter(x=>x.kind==='quizresult');S.discussions=rAll.filter(x=>x.kind==='discussion');S.shadows=rAll.filter(x=>x.kind==='shadow');S.notes=rAll.filter(x=>x.kind==='note');S.annots=rAll.filter(x=>x.kind==='annot');S.gpracs=rAll.filter(x=>x.kind==='gprac');S.hwvs=rAll.filter(x=>x.kind==='hwv');S.wbdocs=rAll.filter(x=>x.kind==='wb');S.lqps=rAll.filter(x=>x.kind==='lqp');S.wts=rAll.filter(x=>x.kind==='wt');S.fhws=rAll.filter(x=>x.kind==='fhw');/* FREEHW_V1631 *//* WRITEHW_V1566 */}
+function splitResults(rAll){rAll=rAll||[];S.mistDoc=rAll.find(x=>x.kind==='mistake')||null;S.acts=rAll.filter(x=>x.kind==='act');S.results=rAll.filter(x=>x.kind!=='mistake'&&x.kind!=='sentence'&&x.kind!=='quizresult'&&x.kind!=='discussion'&&x.kind!=='shadow'&&x.kind!=='note'&&x.kind!=='annot'&&x.kind!=='gprac'&&x.kind!=='hwv'&&x.kind!=='wb'&&x.kind!=='lqp'&&x.kind!=='wt'&&x.kind!=='fhw'&&x.kind!=='review'&&x.kind!=='act'&&x.kind!=='leavereq'&&x.kind!=='payproof');S.payproofs=rAll.filter(x=>x.kind==='payproof');/* PAYPROOF_V2046 */S.leavereqs=rAll.filter(x=>x.kind==='leavereq');/* LEAVEREQ_V1204 */S.reviews=rAll.filter(x=>x.kind==='review');S.sentences=rAll.filter(x=>x.kind==='sentence');S.quizResults=rAll.filter(x=>x.kind==='quizresult');S.discussions=rAll.filter(x=>x.kind==='discussion');S.shadows=rAll.filter(x=>x.kind==='shadow');S.notes=rAll.filter(x=>x.kind==='note');S.annots=rAll.filter(x=>x.kind==='annot');S.gpracs=rAll.filter(x=>x.kind==='gprac');S.hwvs=rAll.filter(x=>x.kind==='hwv');S.wbdocs=rAll.filter(x=>x.kind==='wb');S.lqps=rAll.filter(x=>x.kind==='lqp');S.wts=rAll.filter(x=>x.kind==='wt');S.fhws=rAll.filter(x=>x.kind==='fhw');/* FREEHW_V1631 *//* WRITEHW_V1566 */}
 function hwvDocOf(lid,word){return (S.hwvs||[]).find(x=>x.hwv_lesson===lid&&x.hwv_word===word)||null;}
 function sentDocOf(lid){return (S.sentences||[]).find(x=>x.sent_lesson===lid)||null;}
 function discDocOf(lid){return (S.discussions||[]).find(x=>x.disc_lesson===lid)||null;}
@@ -3392,6 +3392,7 @@ function renderInfo(){
   const due=dueCardHtml();if(due)blocks.push(due);
   // 繳費提醒訊息＋收款 QR（原本散在課程／作業頁，現在只留在這裡）
   const pc=payCardHtml();if(pc)blocks.push(pc);
+  try{const pp=ppCardHtml();if(pp)blocks.push(pp);}catch(e){}/* PAYPROOF_V2046 */
   // 繳費記錄
   const pl=payLogHtml(true);
   if(pl){const n=(Array.isArray(S.me&&S.me.payments)?S.me.payments:[]).filter(p=>p&&(p.date||p.amount!=null)).length;
@@ -6941,3 +6942,88 @@ H.fhSend=async(_,b)=>{
   KL.upload='上傳檔案';
 })();
 /* ══════ HWNOTIFY_V1634 end ══════ */
+
+/* PAYPROOF_V2046 Quinn：「越南帳戶，就是學生轉帳後直接提供他們的轉帳成功截圖畫面」
+   學生在「我的資料」按「我已轉帳」→ 填金額、日期、上傳截圖 → 存成 results 的 kind:'payproof'（跟請假申請同一個地方，規則不用改）
+   老師後台確認後，才會真的記進繳費記錄；學生這裡看得到「等老師確認／已收款／退回」。 */
+function ppMine(){return (S.payproofs||[]).filter(x=>x&&!x.deleted_at).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));}
+function ppDefCur(){const a=String((S.me&&S.me.pay_acct)||'').trim();
+  if(a==='vn')return 'VND';if(a==='tw')return 'TWD';
+  try{return myCur();}catch(e){return 'TWD';}}
+function ppAmtStr(r){const v=Number(r.amount)||0;const c=r.currency||'TWD';
+  return c==='VND'?(v.toLocaleString('en-US')+' VND'):((({TWD:'NT$',USD:'US$'})[c]||'')+v.toLocaleString('en-US'));}
+function ppCardHtml(){
+  if(S.preview||!S.me)return '';
+  const acct=String((S.me.pay_acct||'')).trim();
+  const list=ppMine();
+  if(!acct&&!list.length)return '';
+  const L=x=>esc(LT(x));
+  const pill=r=>{const st=r.status||'new';
+    if(st==='ok')return '<span style="background:#E6F4EC;color:#1F6A54;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700">'+L({zh:'✅ 已收款',cn:'✅ 已收款',en:'✅ Received',vi:'✅ Đã nhận'})+'</span>';
+    if(st==='no')return '<span style="background:#FBEAEA;color:#A33227;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700">'+L({zh:'↩ 退回',cn:'↩ 退回',en:'↩ Returned',vi:'↩ Bị trả lại'})+'</span>';
+    return '<span style="background:#E8EFF7;color:#1E4C86;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700">'+L({zh:'⏳ 等老師確認',cn:'⏳ 等老师确认',en:'⏳ Waiting for teacher',vi:'⏳ Chờ giáo viên xác nhận'})+'</span>';};
+  const rows=list.slice(0,6).map(r=>'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7">'
+    +(r.img?'<img src="'+esc(r.img)+'" alt="" data-act="ppZoom" data-id="'+esc(r.id)+'" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid #DCE5F0;cursor:zoom-in">':'')
+    +'<div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+esc(ppAmtStr(r))+'</b>'+pill(r)+'</div>'
+    +'<div style="font-size:12.5px;color:#5B6B80">'+esc(r.paid_on||String(r.created_at||'').slice(0,10))+(r.note?('・'+esc(r.note)):'')+'</div>'
+    +((r.status==='no'&&r.reply)?('<div style="font-size:12.5px;color:#A33227">'+L({zh:'老師：',cn:'老师：',en:'Teacher: ',vi:'Giáo viên: '})+esc(r.reply)+'</div>'):'')
+    +'</div></div>').join('');
+  return '<div class="ip-card"><div class="ip-h">📤 '+L({zh:'轉帳截圖',cn:'转帐截图',en:'Transfer receipt',vi:'Ảnh chuyển khoản'})+'</div>'
+    +'<div style="font-size:13.5px;color:#5B6B80;line-height:1.6">'+L({zh:'轉帳完成後，上傳轉帳成功的截圖，老師確認後就會記進繳費記錄。',cn:'转帐完成后，上传转帐成功的截图，老师确认后就会记进缴费记录。',en:'After you transfer, upload a screenshot of the successful transfer. Your teacher will confirm it and record the payment.',vi:'Sau khi chuyển khoản, hãy tải lên ảnh chụp màn hình giao dịch thành công. Giáo viên xác nhận xong sẽ ghi vào lịch sử đóng học phí.'})+'</div>'
+    +'<button type="button" class="btn" data-act="ppOpen" style="margin:10px 0 4px;width:100%;justify-content:center">📤 '+L({zh:'我已轉帳，上傳截圖',cn:'我已转帐，上传截图',en:'I have paid — upload screenshot',vi:'Tôi đã chuyển khoản — tải ảnh lên'})+'</button>'
+    +rows+'</div>';}
+H.ppZoom=(id)=>{const r=ppMine().find(x=>x.id===id);if(!r||!r.img)return;
+  const z=document.createElement('div');z.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,20,40,.85);display:grid;place-items:center;padding:16px;cursor:zoom-out';
+  z.innerHTML='<img src="'+esc(r.img)+'" alt="" style="max-width:100%;max-height:100%;border-radius:10px">';z.onclick=()=>z.remove();document.body.appendChild(z);};
+let PP_FILE=null;
+H.ppOpen=()=>{
+  const L=x=>esc(LT(x));const cur=ppDefCur();
+  let due='';try{const b=myBill();if(b&&b.due>0){due=String(myCur()==='VND'?Math.round(b.due*1000):b.due);}}catch(e){}
+  PP_FILE=null;
+  const ov=document.createElement('div');ov.id='pp-ov';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(14,30,56,.5);display:flex;align-items:center;justify-content:center;padding:14px';
+  const inp='width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #DCE5F0;border-radius:10px;font:inherit;font-size:16px';
+  ov.innerHTML='<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.25)">'
+    +'<div style="display:flex;align-items:center;margin-bottom:10px"><b style="font-size:18px;color:#1E4C86;flex:1">📤 '+L({zh:'上傳轉帳截圖',cn:'上传转帐截图',en:'Upload transfer screenshot',vi:'Tải ảnh chuyển khoản'})+'</b><button type="button" id="pp-x" style="all:unset;cursor:pointer;font-size:26px;color:#8E9CAF;padding:0 6px">×</button></div>'
+    +'<label style="display:block;font-size:13.5px;color:#5B6B80;margin:8px 0 4px">'+L({zh:'轉帳截圖',cn:'转帐截图',en:'Screenshot',vi:'Ảnh chụp màn hình'})+'</label>'
+    +'<label id="pp-pick" style="display:flex;align-items:center;justify-content:center;min-height:120px;border:2px dashed #C7D8EF;border-radius:12px;cursor:pointer;color:#1E4C86;background:#F5F8FC;text-align:center;padding:8px"><span id="pp-pv">📷 '+L({zh:'點這裡選圖片',cn:'点这里选图片',en:'Tap to choose an image',vi:'Bấm để chọn ảnh'})+'</span><input id="pp-file" type="file" accept="image/*" style="display:none"></label>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label style="display:block;font-size:13.5px;color:#5B6B80;margin-bottom:4px">'+L({zh:'金額',cn:'金额',en:'Amount',vi:'Số tiền'})+'</label><input id="pp-amt" type="number" inputmode="decimal" min="0" value="'+esc(due)+'" style="'+inp+'"></div>'
+    +'<div style="width:118px"><label style="display:block;font-size:13.5px;color:#5B6B80;margin-bottom:4px">'+L({zh:'幣別',cn:'币别',en:'Currency',vi:'Loại tiền'})+'</label><select id="pp-cur" style="'+inp+'"><option value="VND"'+(cur==='VND'?' selected':'')+'>VND</option><option value="TWD"'+(cur==='TWD'?' selected':'')+'>NT$</option><option value="USD"'+(cur==='USD'?' selected':'')+'>US$</option></select></div></div>'
+    +'<div style="font-size:12px;color:#8E9CAF;margin-top:3px">'+L({zh:'越南盾請打完整金額，例如 1500000',cn:'越南盾请打完整金额，例如 1500000',en:'For VND, type the full amount, e.g. 1500000',vi:'Với VND, nhập đủ số tiền, ví dụ 1500000'})+'</div>'
+    +'<label style="display:block;font-size:13.5px;color:#5B6B80;margin:10px 0 4px">'+L({zh:'轉帳日期',cn:'转帐日期',en:'Transfer date',vi:'Ngày chuyển'})+'</label><input id="pp-date" type="date" value="'+esc(_today())+'" style="'+inp+'">'
+    +'<label style="display:block;font-size:13.5px;color:#5B6B80;margin:10px 0 4px">'+L({zh:'備註（選填）',cn:'备注（选填）',en:'Note (optional)',vi:'Ghi chú (không bắt buộc)'})+'</label><input id="pp-note" type="text" maxlength="120" placeholder="'+L({zh:'例如：12 月學費',cn:'例如：12 月学费',en:'e.g. December tuition',vi:'VD: học phí tháng 12'})+'" style="'+inp+'">'
+    +'<div id="pp-err" style="color:#A33227;font-size:13px;min-height:18px;margin-top:8px"></div>'
+    +'<button type="button" id="pp-send" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px">'+L({zh:'送出給老師',cn:'送出给老师',en:'Send to teacher',vi:'Gửi cho giáo viên'})+'</button></div>';
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.querySelector('#pp-x').onclick=close;ov.addEventListener('click',e=>{if(e.target===ov)close();});
+  ov.querySelector('#pp-file').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;PP_FILE=f;
+    const u=URL.createObjectURL(f);ov.querySelector('#pp-pv').innerHTML='<img src="'+u+'" alt="" style="max-width:100%;max-height:220px;border-radius:8px;display:block">';};
+  ov.querySelector('#pp-send').onclick=()=>ppSend(ov);};
+async function ppShrink(file,max,q){const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',q));}
+async function ppSend(ov){
+  const L=x=>LT(x);const err=ov.querySelector('#pp-err'),btn=ov.querySelector('#pp-send');
+  const amt=Number(ov.querySelector('#pp-amt').value);
+  if(!PP_FILE){err.textContent=L({zh:'請先選轉帳截圖',cn:'请先选转帐截图',en:'Please choose the screenshot first',vi:'Vui lòng chọn ảnh trước'});return;}
+  if(!(amt>0)){err.textContent=L({zh:'請填金額',cn:'请填金额',en:'Please enter the amount',vi:'Vui lòng nhập số tiền'});return;}
+  btn.disabled=true;btn.textContent=L({zh:'上傳中…',cn:'上传中…',en:'Uploading…',vi:'Đang tải lên…'});err.textContent='';
+  try{
+    const uid=myUid()||'';let img='',path='';
+    if(uid&&window.firebase&&firebase.storage){
+      try{const b=await ppShrink(PP_FILE,1600,0.82);const ref=firebase.storage().ref('uploads/'+uid+'/payproof_'+Date.now()+'.jpg');
+        await ref.put(b,{contentType:'image/jpeg'});img=await ref.getDownloadURL();path=ref.fullPath;}catch(e){img='';}}
+    if(!img){const b=await ppShrink(PP_FILE,1000,0.6);img=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b);});
+      if(img.length>900000)throw new Error(L({zh:'圖片太大',cn:'图片太大',en:'Image too large',vi:'Ảnh quá lớn'}));}
+    const u=(S.me&&S.me.uid)||uid||'';
+    await DB.insert('results',{kind:'payproof',uid:u,student_id:(S.me&&S.me.id)||'',student_name:(S.me&&S.me.name)||'',
+      amount:amt,currency:ov.querySelector('#pp-cur').value,paid_on:ov.querySelector('#pp-date').value||_today(),
+      note:String(ov.querySelector('#pp-note').value||'').trim(),img:img,img_path:path,status:'new',reply:'',created_at:new Date().toISOString()});
+    const rAll=u?await DB.listWhere('results','uid',u):(await DB.list('results')).filter(x=>x.student_id===S.me.id);
+    splitResults(rAll);ov.remove();
+    toast(L({zh:'已送出，等老師確認',cn:'已送出，等老师确认',en:'Sent — waiting for your teacher to confirm',vi:'Đã gửi, chờ giáo viên xác nhận'}));
+    try{renderSection();}catch(e){}
+  }catch(e){btn.disabled=false;btn.textContent=L({zh:'送出給老師',cn:'送出给老师',en:'Send to teacher',vi:'Gửi cho giáo viên'});
+    err.textContent=L({zh:'送出失敗：',cn:'送出失败：',en:'Failed: ',vi:'Không gửi được: '})+((e&&e.message)||e);}}
