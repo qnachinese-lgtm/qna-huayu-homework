@@ -201,6 +201,6 @@
    補充教材本身在 supp.html。跟漢字遊戲一樣，teacher.html／student.html 不用寫任何東西。這一段請保留。 */
 (function () {
   if (!/\/teacher(\.html)?$/.test(location.pathname)) return;   /* SUPP_V2 先只做老師端：學生端先不載入 */
-  function go() { if (document.getElementById('supp-plug-js')) return; var s = document.createElement('script'); s.id = 'supp-plug-js'; s.src = 'supp-plug.js?v=1'; document.body.appendChild(s); }
+  function go() { if (document.getElementById('supp-plug-js')) return; var s = document.createElement('script'); s.id = 'supp-plug-js'; s.src = 'supp-plug.js?v=2049'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();

@@ -29,7 +29,7 @@ if (isTeacher){
         var ref = p.querySelector('[data-py-menu]') || p.querySelector('button[data-id="hanzi"]') || p.querySelector('button[data-id="lessons"]'); if (!ref) return;
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-supp-menu', '1');
         b.innerHTML = '<span style="display:inline-block;width:1.25em;text-align:center">📚</span> 補充教材';
-        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); window.open('supp.html#tasks', '_blank', 'noopener'); });
+        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); location.href = 'supp.html#tasks'; /* NEXTGO_V2049 開新分頁會讓「不記住登入」的老師變成沒登入，改成同一個分頁 */ });
         ref.insertAdjacentElement('afterend', b);
       });
     }catch(x){}
