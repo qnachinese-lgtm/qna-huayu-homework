@@ -596,6 +596,26 @@ body:not(.reading) .bar{right:calc(max(4vw,20px) + var(--whoW,0px))!important}
  .fan .mw{display:none!important}
 }
 </style>
+<style>
+/* 老師管理：在新分頁，繪本館頁面不顯示 */
+body:not(.admin) #mgr,body:not(.admin) #reads,body:not(.admin) #recs{display:none!important}
+body.admin .hgrid,body.admin .hero svg.cl,body.admin .bar,body.admin #shelf,body.admin #reader,body.admin #goRec,body.admin #goMgr{display:none!important}
+body.admin .hero{background:#fff}
+body.admin[data-at=rec] #mgr,body.admin[data-at=rec] #reads,body.admin[data-at=read] #mgr,body.admin[data-at=read] #recs,body.admin[data-at=mgr] #reads,body.admin[data-at=mgr] #recs{display:none!important}
+body.admin #mgr,body.admin #reads,body.admin #recs{max-width:1100px;margin:0 auto 30px;flex:1}
+.atabs{max-width:1100px;width:100%;margin:22px auto 14px;padding:0 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.atabs[hidden]{display:none}
+.atabs h1{margin:0 8px 0 0;font-weight:400;font-size:28px;color:var(--navy)}
+.atabs .tabs{display:flex;gap:4px;background:#f1f5fb;border-radius:999px;padding:4px;flex:1;max-width:max-content}
+.atabs .tabs button{border:0;background:none;border-radius:999px;padding:6px 16px;min-height:40px;font-size:17px;color:var(--navy)}
+.atabs .tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.atabs .tabs b{font-weight:400;background:#f6d76b;color:var(--navy);border-radius:999px;padding:0 7px;margin-left:5px;font-size:13px}.atabs .tabs b:empty{display:none}
+.aref,.aback{border:1px solid #d9e1ec;background:#fff;border-radius:999px;padding:6px 14px;font-size:15px;color:var(--navy);text-decoration:none;min-height:38px;display:inline-flex;align-items:center}
+.aback{margin-left:auto}
+.who .wb{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border-radius:999px;background:#f1f5fb;color:#23457a;text-decoration:none;font-size:15px;white-space:nowrap}.who .wb:hover{background:#e6eef8}
+body.admin #mgr .card,body.admin #reads .card,body.admin #recs .card{border:1px solid #e7e0cf;box-shadow:0 8px 24px rgba(35,69,122,.08);border-radius:18px;background:#fff}
+@media(max-width:760px){body:not(.reading) .who #goMgr{display:none}.atabs h1{font-size:22px;flex-basis:100%}.aback{margin-left:0}}
+</style>
 <section id="reader" class="reader">
   <div class="rtop"><button class="rb" id="back" aria-label="回書架"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>書架</span></button><h2 id="rtitle"></h2>
     <button class="pill tool" id="clsBtn" hidden>🖥 上課模式</button>
@@ -646,6 +666,7 @@ body:not(.reading) .bar{right:calc(max(4vw,20px) + var(--whoW,0px))!important}
 .sum{font-size:clamp(22px,2.3vw,26px);line-height:1.3;padding-bottom:24px}
 footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 </style>
+<nav class="atabs" id="atabs" hidden><h1>老師管理</h1><div class="tabs"><button data-t="rec">🎤 學生錄音<b id="recN2"></b></button><button data-t="read">📚 閱讀紀錄</button><button data-t="mgr">🔑 繪本開通</button></div><button class="aref" id="aref">↻ 重新整理</button><a class="aback" href="books.html">回繪本館</a></nav>
 <section id="mgr" hidden><div class="card"><h2 style="margin:0 0 6px;font-weight:400;color:#23457a">🔑 繪本開通（只有老師看得到）</h2>
 <p style="margin:0 0 10px;color:#5d6b85;font-size:16px">你的學生登入就能看。自己註冊的會員，要在這裡按「開通」才看得到。</p>
 <input id="mq" placeholder="搜尋姓名或 Email" style="width:100%;font-size:16px;padding:8px 12px;border:2px solid #d9e3ef;border-radius:12px;margin-bottom:8px">
@@ -813,7 +834,7 @@ let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
 function open(bi){book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0)}
-function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>{window.__recs();window.__reads()},50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
+function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>window.__recs(),50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
 let voice=null,aud=null;const hasTTS='speechSynthesis' in window;
@@ -1059,8 +1080,7 @@ function letIn(u,label,me){
   if(window.__me.role==='owner'&&window.__showCls)window.__showCls();
   err('');$('#gate').classList.add('hide');
   let w=$('#who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.body.appendChild(w);}
-  w.innerHTML=`${esc(label)}${window.__me.role==='owner'?'<button type="button" id="goRec">🎤 學生錄音<b id="recN"></b></button>':''}<button type="button" id="lo2">登出</button>`;$('#lo2').onclick=()=>firebase.auth().signOut();
-  const gr=$('#goRec');if(gr)gr.onclick=()=>{if(document.body.classList.contains('reading'))$('#back').click();setTimeout(()=>{const r=$('#recs');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},120)};
+  w.innerHTML=`${esc(label)}${window.__me.role==='owner'?'<a class="wb" id="goRec" href="books.html?t=rec" target="qnaBooksAdmin">🎤 學生錄音<b id="recN"></b></a><a class="wb" id="goMgr" href="books.html?t=read" target="qnaBooksAdmin">👥 管理學生</a>':''}<button type="button" id="lo2">登出</button>`;$('#lo2').onclick=()=>firebase.auth().signOut();
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--whoW',(w.offsetWidth+16)+'px'));
   if(!window.__booted){window.__booted=1;window.__loadBooks();}
 }
@@ -1107,7 +1127,7 @@ async function recs(){
     b.disabled=false;draw();};
   try{const s=await firebase.firestore().collection('results').where('kind','==','bookrec').get();rows=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));}
   catch(x){$('#rrows').innerHTML='讀不到錄音：'+esc(x.message||x);return;}
-  draw();const n=rows.filter(r=>!r.heard).length,rn=$('#recN');if(rn)rn.textContent=n?` ${n}`:'';
+  draw();const n=rows.filter(r=>!r.heard).length;['#recN','#recN2'].forEach(k=>{const rn=$(k);if(rn)rn.textContent=n?` ${n}`:''});
 }
 window.__recs=recs;window.__reads=reads;
 if(!window.firebase||!firebase.auth){loginForm('登入元件沒有載入，請重新整理頁面');}
@@ -1115,7 +1135,15 @@ else firebase.auth().onAuthStateChanged(async u=>{
   if(!u){$('#mgr').hidden=true;$('#recs').hidden=true;$('#reads').hidden=true;window.__me=null;const w=$('#who');if(w)w.remove();loginForm();return;}
   $('#g-body').innerHTML='<p>確認身分中…</p>';err('');
   try{
-    if(owner(u)){letIn(u,'老師',{role:'owner'});manage();reads();recs();return;}
+    if(owner(u)){letIn(u,'老師',{role:'owner'});
+      const T=new URLSearchParams(location.search).get('t');
+      if(T){document.body.classList.add('admin');document.title='老師管理 · 小小繪本館';const nav=$('#atabs');nav.hidden=false;
+        const pick=t=>{t=['rec','read','mgr'].includes(t)?t:'rec';document.body.dataset.at=t;nav.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));history.replaceState(null,'','?t='+t)};
+        nav.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.t)};
+        const all=()=>{manage();reads();recs()};$('#aref').onclick=all;window.addEventListener('focus',()=>{recs();reads()});
+        pick(T);all();}
+      else recs();
+      return;}
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
     if(me){letIn(u,(me.name||'學生'),{role:'student',sid:me.id});return;}
