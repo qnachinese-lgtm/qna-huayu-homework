@@ -11,7 +11,7 @@
    PICTURE: the watercolor illustrations themselves; covers on the shelf, picture + text side by side on wide screens
    COLOUR: cream paper #fdf7e8, ink navy #2a3550, brand blue #3f6aa6, sky #cfe4f7, butter yellow #f6d76b (no orange, pink, green)
    TYPE: 教育部標準楷書 subset for Chinese, Times New Roman for pinyin; LAYOUT: hero → toggles → shelf; reader is a spread that stacks on phones */
-@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=10") format("woff2");font-display:swap}
+@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=11") format("woff2");font-display:swap}
 :root{color-scheme:light;--paper:#fdf7e8;--card:#fffdf6;--ink:#2a3550;--blue:#3f6aa6;--navy:#23457a;--sky:#cfe4f7;--sun:#f6d76b;--line:#eadcb8;--mut:#7a8296;--hi:#ffe98a;
  --kai:"Times New Roman","Liberation Serif","QKai","BiauKai","DFKai-SB","標楷體","Kaiti TC",serif;--latin:"Times New Roman","Liberation Serif",Times,serif}
 *{box-sizing:border-box;min-width:0}
@@ -141,7 +141,7 @@ body.reading .hero h1,body.reading .hero p{display:none}
   <div class="books" id="books"></div>
   <div class="hstrip" id="hstrip" hidden></div>
   <div class="spines" id="spines" hidden></div>
-  <div class="myth" id="myth" hidden><div class="mhd"><h2>神話小故事</h2><span class="soon-tag">即將上架</span></div>
+  <div class="myth" id="myth" hidden><div class="mhd"><h2>神話小故事</h2><span class="soon-tag" id="mythTag">即將上架</span></div><div class="spines myths" id="mythSpines" hidden></div>
     <div class="mshelf"><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="mnote">女媧、后羿、嫦娥……<br>新的故事正在畫圖中</span></div></div>
   <div class="pick" id="pick" hidden><div class="pk-bg"></div><div class="pk-in"><div class="pk-book" id="pkBook"><img id="pkImg" alt=""><span class="pk-ed"></span></div>
     <div class="pk-info"><button class="pk-x" id="pkX" aria-label="放回書架">✕</button><small id="pkSer"></small><h3 id="pkT"></h3><p id="pkLv"></p><div class="pk-st" id="pkSt"></div>
@@ -1075,6 +1075,13 @@ a.brand:focus-visible{outline:2px solid #9db3d6;outline-offset:4px}
 .bar .grp button[aria-pressed=true],body:not(.reading) .bar .grp button[aria-pressed=true],body.reading .bar .grp button[aria-pressed=true]{background:#fff!important;color:#1f3f73!important;box-shadow:0 1px 3px rgba(35,69,122,.18)!important}
 @media(max-width:480px){.bar .grp button{padding:3px 10px!important;font-size:14px!important}}
 </style>
+<style>
+/* MYTH_SHELF 神話小故事書架：上架的書用書背排，後面放幾個「敬請期待」空位 */
+.mshelf[hidden]{display:none!important}
+.spines.myths{margin-top:4px}
+.spines .sp-ghost{height:calc(var(--row) - 58px);width:64px;margin-bottom:18px;box-sizing:border-box}
+@media(max-width:760px){.spines .sp-ghost{height:calc(var(--row) - 46px)}}
+</style>
 <section id="reader" class="reader">
   <div class="rtop"><button class="rb" id="back" aria-label="回書架"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>書架</span></button><h2 id="rtitle"></h2>
     <button class="pill tool" id="clsBtn" hidden>🖥 上課模式</button>
@@ -1208,15 +1215,21 @@ const SPC=[['#23457a','#fff'],['#f6d76b','#23457a'],['#3f6aa6','#fff'],['#efe4c8
 function helperPick(){const isR=b=>PR.read[b.id+'-s']||PR.read[b.id+'-a'];const n=BOOKS.filter(isR).length;const k=BOOKS.findIndex(b=>!isR(b));return {n,k};}
 function helperHTML(){const {n,k}=helperPick();const t=k<0?`<b>全部讀完了！</b>你好厲害，再挑一本喜歡的重讀吧！`:n===0?`你好！從第一本開始吧，<br>試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`:`你已經讀完 <b>${n}</b> 本了！<br>下一本試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`;
   return `<button class="sp-help" type="button" data-k="${k<0?0:k}" aria-label="打開推薦的書"><span class="sh-say">${t}${k<0?'':'<i>點我打開 →</i>'}</span><svg class="masc" viewBox="0 0 120 140" aria-hidden="true"><use href="#mascot"/></svg></button>`}
+const SERN={history:'歷史人物小故事',myth:'神話小故事'};const serOf=b=>b.series||'history';
+const volOf=b=>BOOKS.filter(x=>serOf(x)===serOf(b)).indexOf(b)+1;
 function renderSpines(){
   const box=$('#spines');box.hidden=false;$('#books').hidden=true;
-  box.innerHTML=BOOKS.map((b,i)=>{const [bg,fg]=SPC[i%SPC.length],h=[94,100,90,97,92,99,95,91,98][i%9],w=[60,66,58,64,62,68,60,63,65][i%9];
+  const spine=(b,i)=>{const v=volOf(b),[bg,fg]=SPC[(v-1+(serOf(b)==='myth'?3:0))%SPC.length];
     const read=PR.read[b.id+'-s']||PR.read[b.id+'-a'];
-    return `<button class="spb" data-b="${i}" style="--bg:${bg};--fg:${fg}" aria-label="${esc(plain(b.title))}"><span class="sp-seal">美</span><span class="sp-t">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}<span class="sp-n">${i+1}</span></button>`}).join('');const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
+    return `<button class="spb" data-b="${i}" style="--bg:${bg};--fg:${fg}" aria-label="${esc(plain(b.title))}"><span class="sp-seal">美</span><span class="sp-t">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}<span class="sp-n">${v}</span></button>`};
+  box.innerHTML=BOOKS.map((b,i)=>serOf(b)==='history'?spine(b,i):'').join('');
+  const ms=BOOKS.map((b,i)=>serOf(b)==='myth'?spine(b,i):'').join(''),mn=BOOKS.filter(b=>serOf(b)==='myth').length,mb=$('#mythSpines');
+  if(mb){mb.hidden=!mn;mb.innerHTML=ms+(mn&&mn<12?Array.from({length:Math.min(4,12-mn)},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');
+    const mo=document.querySelector('#myth .mshelf');if(mo)mo.hidden=!!mn;const mt=$('#mythTag');if(mt)mt.textContent=mn?`上架中　${mn} / 12`:'即將上架';}const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
 }
 function pickBook(i,el){
   const b=BOOKS[i],pk=$('#pick');pk.dataset.b=i;
-  $('#pkImg').src=b.cover;$('#pkT').textContent=plain(b.title);$('#pkSer').textContent=`歷史人物小故事　第 ${i+1} 冊`;
+  $('#pkImg').src=b.cover;$('#pkT').textContent=plain(b.title);$('#pkSer').textContent=`${SERN[serOf(b)]}　第 ${volOf(b)} 冊`;
   const s=b.s&&b.s.tocfl,a=b.a&&b.a.tocfl;$('#pkLv').innerHTML=`簡易版　${esc(s||'')}<br>進階版　${esc(a||'')}`;
   const rs=PR.read[b.id+'-s'],ra=PR.read[b.id+'-a'];$('#pkSt').textContent=rs||ra?`✓ 讀完了：${[rs&&'簡易版',ra&&'進階版'].filter(Boolean).join('、')}`:'';
   pk.hidden=false;const bk=$('#pkBook');
@@ -1230,6 +1243,7 @@ function unpick(){const pk=$('#pick');pk.classList.remove('on');document.querySe
 if(SPINE){
   document.body.classList.add('spine');
   $('#hstrip').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);}});
+  $('#mythSpines')&&$('#mythSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#spines').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);return;}const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#pick').addEventListener('click',e=>{if(e.target.classList.contains('pk-bg'))unpick()});
   $('#pkX').onclick=unpick;$('#pkBack').onclick=unpick;
@@ -1281,13 +1295,13 @@ function renderShelf(){
     return `<span class="stamp" aria-label="讀完了"><span>讀完<small>${s&&a?'簡易・進階':s?'簡易版':'進階版'}</small>${g?`<i>${'★'.repeat(g)}</i>`:''}</span></span>`};
   $('#books').innerHTML=BOOKS.map((b,i)=>`<div class="slot"><button class="bk" data-b="${i}" aria-label="${esc(plain(b.title))}"><span class="cv"><img src="${esc(b.cover)}" alt="" loading="lazy"><span class="vol">${i+1}</span>${st(b)}</span><span class="bt">${esc(plain(b.title))}</span>${b[lv]&&b[lv].tocfl?`<span class="tfl">${esc(b[lv].tocfl)}</span>`:''}</button></div>`).join('');
   const fan=$('#fan');if(fan&&!fan.dataset.ok&&BOOKS.length>2){fan.dataset.ok=1;[2,3,4].forEach((k,j)=>{const im=document.createElement('img');im.src=BOOKS[k].cover;im.alt='';im.className='f'+j;fan.prepend(im)})}
-  const bc=$('#bcount');if(bc)bc.textContent=`共 ${BOOKS.length} 本`;
+  const bc=$('#bcount');if(bc)bc.textContent=`共 ${BOOKS.filter(b=>serOf(b)==='history').length} 本`;
   const n=BOOKS.filter(b=>PR.read[b.id+'-s']||PR.read[b.id+'-a']).length,t=$('#tally');
   t.hidden=!n;t.innerHTML=`你已經讀完 <b>${n}</b> 本書了！${n===BOOKS.length?'全部讀完，好厲害！':'繼續加油！'}`;
 }
 function build(){
   const L=book[lv];pages=[];
-  pages.push({html:`<div class="sp cvsp"><img src="${esc(book.cover)}" alt=""><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${lv==='s'?'簡易版':'進階版'}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">歷史人物小故事　第 ${BOOKS.indexOf(book)+1} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
+  pages.push({html:`<div class="sp cvsp"><img src="${esc(book.cover)}" alt=""><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${lv==='s'?'簡易版':'進階版'}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
   L.pages.forEach((p,i)=>pages.push({html:`<div class="sp"><img src="${esc(p.img)}" alt=""><div class="txt ${md}"><span class="rh">${esc(plain(book.title))}</span><div>${line(p.t)}</div><span class="pn">${i+1}</span></div></div>`,say:plain(p.t),arr:p.t,sel:'.txt .c',audio:L.audio&&L.audio[i+1]}));
   pages.push({html:`<div class="more"><div class="sec"><h3>認識生詞</h3><p style="margin:0;color:var(--mut);font-size:17px">點一下卡片，聽聽看怎麼念。</p></div><div class="vgrid">${L.vocab.map(v=>`<button class="vc" data-say="${esc(plain(v.w))}"><div class="w ${md}">${line(v.w)}</div><div class="e ${md}">${line(v.ex)}</div></button>`).join('')}</div></div>`,say:L.vocab.map(v=>plain(v.w)).join('，')});
   pages.push({html:`<div class="more"><div class="moral ${md}">${line(book.moral)}</div><div class="duo"><div class="sec qs"><h3>想一想</h3><ol class="${md}">${L.qs.map(q=>`<li>${line(q)}</li>`).join('')}</ol></div><div class="sec"><h3>故事說完了</h3><div class="sum ${md}">${line(L.sum)}</div></div></div></div>`,say:plain(book.moral)+'。'+L.qs.map(plain).join('')});
