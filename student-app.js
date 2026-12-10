@@ -1941,10 +1941,7 @@ function renderGate(){
       <input id="rg-pw" type="password" autocomplete="new-password"></div>
     <div class="err" id="g-err"></div>
     <button class="btn btn-primary" style="width:100%;padding-top:12px;padding-bottom:12px;font-size:15px" data-act="doReg">${LT({zh:'免費註冊',cn:'免费注册',en:'Sign up free',vi:'Đăng ký miễn phí'})}</button>
-    ${perk(LT({zh:'影片課程，隨時看、看幾遍都可以',cn:'视频课程，随时看、看几遍都可以',
-      en:'Video lessons you can watch any time',vi:'Bài giảng video, xem lúc nào cũng được'}))}
-    ${perk(LT({zh:'生詞表和練習題，系統馬上對答案',cn:'生词表和练习题，系统马上对答案',
-      en:'Vocabulary and exercises, graded instantly',vi:'Từ vựng và bài tập, chấm điểm ngay'}))}`;}
+    `;/* NOPERK_V2107 Quinn：註冊下面「影片課程…」「生詞表和練習題…」兩行不用出現 */}
   else{form=`
     <div class="field"><label>${t('loginEmail')}</label><input id="rs-email" type="email"></div>
     <div class="err" id="g-err"></div>
