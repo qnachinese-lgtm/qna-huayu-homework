@@ -85,3 +85,6 @@
     new MutationObserver(kick).observe(b,{childList:true,subtree:true});kick();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+
+/* V2070 手機：小卡不能比畫面寬（長的作業名稱會把整頁撐寬，變成要左右滑） */
+(function(){var s=document.createElement('style');s.textContent='.dt-grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important}.dt-t{min-width:0!important;max-width:100%;overflow:hidden}.dt-t *{min-width:0;overflow-wrap:anywhere}';document.head.appendChild(s);})();

@@ -1,4 +1,4 @@
-/* NAVTIDY_V2069 Quinn 選了設計圖 D「極簡＋搜尋」
+/* NAVTIDY_V2070 Quinn 選了設計圖 D「極簡＋搜尋」
    上方只留：一個搜尋框（想做什麼？）＋三個常用（今日、課表、批改）。
    · 點搜尋框什麼都不打：列出全部功能（分好類）。
    · 打字：先找功能（也認得「錢」「故事」「出作業」這種說法），最後一行可以接著找學生、題目、課程（用原本的全站搜尋）。
@@ -99,7 +99,8 @@
    +'#tnav .cp-f .tn-b{display:flex;align-items:center;gap:7px}'
    /* 順序：標誌、今日、課表、批改、搜尋框（Quinn：「那三個應該一起出現，而不是搜尋放在中間」） */
    +'@media(min-width:861px){#tnav{display:contents!important}.topbar-inner>*{order:10}#nav-toggle{order:0}.topbar-inner>.brand{order:1}#tnav>.cp-f[data-f="0"]{order:2}#tnav>.cp-f[data-f="1"]{order:3}#tnav>.cp-f[data-f="2"]{order:4}#cp-w{order:5;margin:0 4px 0 10px}}'
-   +'@media(max-width:860px){#cp-w{flex:1;margin:0 8px}.cp-box kbd{display:none}.cp-p{width:calc(100vw - 24px);left:50%;transform:translateX(-50%);position:fixed;top:64px}.cp-all{grid-template-columns:repeat(2,1fr)}}';
+   /* 手機（Quinn：「手機版太怪胎了」）：搜尋框縮成一顆放大鏡，點了才展開成整排；標誌旁的字藏起來，不然上面那排會把整頁撐寬 */
+   +'@media(max-width:860px){.topbar-inner>.brand>div:not(.brand-badge){display:none!important}#cp-w{flex:0 0 40px!important;min-width:0!important;margin:0!important}.cp-box{width:40px;padding:0!important;justify-content:center}.cp-box kbd{display:none}.cp-box input{flex:0 0 0!important;width:0!important;opacity:0}#cp-w.open .cp-box{position:fixed;left:10px;right:10px;top:10px;width:auto;z-index:601;padding:0 14px!important;justify-content:flex-start;background:#fff}#cp-w.open .cp-box input{flex:1 1 auto!important;width:auto!important;opacity:1}.cp-p{position:fixed!important;top:60px!important;left:10px!important;right:10px!important;width:auto!important;transform:none!important;max-height:calc(100vh - 80px)!important}.cp-all{grid-template-columns:repeat(2,1fr)!important}}';
   document.head.appendChild(css);
   var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{favs();if(W&&W.classList.contains('open')&&!IN.value)render();}catch(e){}});}
   var n=0,t=setInterval(function(){var nav=document.getElementById('tnav');if(nav&&mount()){clearInterval(t);favs();
