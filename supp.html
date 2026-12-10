@@ -698,7 +698,10 @@ function gate(msg,btn){$('#tabs').hidden=true;
     try{const ss=await DB.listWhere('students','uid',u.uid);me.student=ss.find(x=>x&&!x.deleted_at)||null}catch(e){}
     if(!me.student&&!me.teacher){try{const ms=await DB.listWhere('members','uid',u.uid);const m=(ms||[]).find(x=>x&&!x.deleted_at);if(m)me.student={id:'mem_'+m.id,name:m.name||''}}catch(e){}}
     if(!me.student&&!me.teacher){$('#who').textContent='';gate('這個帳號還不是學生帳號，請用老師給你的學生帳號登入。');return}
-    if(!me.teacher&&!STUDENT_OPEN){$('#who').textContent=me.student.name||'';gate('補充教材還沒開放，請先回學習平台。','回學習平台');return}
+    /* PLANGATE_V2071 Quinn：補充教材要賺錢——買了「補充教材」付費方案、老師按開通、還沒到期的學生才能用（老師永遠可以） */
+    if(!me.teacher){try{const d0=new Date(),td=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+      const rs0=await DB.listWhere('results','uid',u.uid);me.paid=(rs0||[]).some(x=>x&&x.kind==='planbuy'&&x.plan_kind==='supp'&&x.status==='ok'&&(!x.expires_on||x.expires_on>=td));}catch(e){me.paid=false}}
+    if(!me.teacher&&!STUDENT_OPEN&&!me.paid){$('#who').textContent=me.student.name||'';gate('補充教材是付費內容：時間、錢、點餐、天氣、聲調、對話接龍…一共十多種練習。<br>到學習平台「我的資料 → 付費方案」購買，老師確認後就能用。','去購買');return}
     if(me.teacher){$('#backLink').href='teacher.html';$('#backLink').textContent='← 回老師後台'}
     $('#tabs').hidden=false;document.querySelectorAll('.tab[data-teacher]').forEach(b=>b.hidden=!me.teacher);
     $('#who').textContent=me.student?(me.student.name||'已登入'):'老師帳號';
