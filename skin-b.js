@@ -16,7 +16,7 @@
    +'.cp-box{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important;color:#B8C7DB!important;box-shadow:none!important}'
    +'.cp-box input{color:#fff!important}.cp-box input::placeholder{color:#AFC0D6!important}.cp-box kbd{border-color:rgba(255,255,255,.25)!important;color:#AFC0D6!important}'
    +'#cp-w.open .cp-box{background:#fff!important;border-color:#fff!important;color:#5B6B80!important}#cp-w.open .cp-box input{color:#16202E!important}#cp-w.open .cp-box input::placeholder{color:#8E9CAF!important}'
-   +'.tb-right .btn,.tb-right a.btn,.tb-right button{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#DCE6F3!important}'
+   +'.tb-right>.btn,.tb-right>a.btn,.tb-right>button,.tb-right .tb-ic>*{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#DCE6F3!important}'
    +'.tb-right .btn:hover,.tb-right button:hover{background:rgba(255,255,255,.16)!important;color:#fff!important}'
    +'.tb-right .tb-ic{background:transparent!important;border-color:rgba(255,255,255,.18)!important}'
    +'#sk-tab{display:none}'
@@ -30,6 +30,14 @@
      +'#sk-tab button.on{color:#1E4C86;font-weight:600}'
    +'}';
   document.head.appendChild(css);
+
+  /* V2091 Quinn：「看不到字」——原本的外觀設定有更強的規則把標題字壓成深色、右上角按鈕變淡，這裡用更強的寫法蓋過去（語言下拉選單裡面維持白底深字） */
+  var c2=document.createElement('style');c2.id='skinb-css2';c2.textContent='html body #app .topbar .brand .brand-title,html body #app .topbar .brand b,html body #app .topbar .brand-title{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}'
+   +'html body #app .topbar .brand .brand-sub{color:#9FB3CF!important;-webkit-text-fill-color:#9FB3CF!important}'
+   +'html body #app .topbar .tb-right>.btn,html body #app .topbar .tb-right>a,html body #app .topbar .tb-right>button,html body #app .topbar .tb-right .tb-ic>*,html body #app .topbar #ui-lang{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.2)!important;color:#E6EDF7!important;-webkit-text-fill-color:#E6EDF7!important;opacity:1!important;filter:none!important}'
+   +'html body #app .topbar .tb-right svg{opacity:1!important}html body #app .topbar .tb-right .tb-ic{background:transparent!important;border-color:rgba(255,255,255,.2)!important}'
+   +'html body #app .topbar #ui-lang-menu button{background:#fff!important;color:#16202E!important;-webkit-text-fill-color:#16202E!important;border-color:transparent!important}html body #app .topbar #ui-lang-menu button.on{background:#EAF0F8!important;color:#1E4C86!important;-webkit-text-fill-color:#1E4C86!important}';
+  document.head.appendChild(c2);
   /* 右上角那排小按鈕做記號，讓「全部」清單的「工具」找得到（手機上它們收起來了） */
   function mark(){var r=document.querySelector('.tb-right');if(!r)return;
     [].slice.call(r.querySelectorAll('button,a')).forEach(function(b){var t=(b.title||'')+'|'+(b.textContent||'').trim();
