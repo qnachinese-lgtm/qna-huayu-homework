@@ -1,4 +1,4 @@
-/* NAVTIDY_V2065 Quinn 選了設計圖 D「極簡＋搜尋」
+/* NAVTIDY_V2067 Quinn 選了設計圖 D「極簡＋搜尋」
    上方只留：一個搜尋框（想做什麼？）＋三個常用（今日、課表、批改）。
    · 點搜尋框什麼都不打：列出全部功能（分好類）。
    · 打字：先找功能（也認得「錢」「故事」「出作業」這種說法），最後一行可以接著找學生、題目、課程（用原本的全站搜尋）。
@@ -97,8 +97,8 @@
    +'.cp-r small{font-size:12px;color:#8E9CAF}'
    +'.cp-ft{font-size:12px;color:#8E9CAF;padding:10px 12px 4px;border-top:1px solid #EEF2F7;margin-top:6px}'
    +'#tnav .cp-f .tn-b{display:flex;align-items:center;gap:7px}'
-   /* 順序：標誌、今日、搜尋框、課表、批改（Quinn：「今日應該出現在前面一點，然後再來才是搜尋」） */
-   +'@media(min-width:861px){#tnav{display:contents!important}.topbar-inner>*{order:10}#nav-toggle{order:0}.topbar-inner>.brand{order:1}#tnav>.cp-f[data-f="0"]{order:2}#cp-w{order:3;margin:0 4px}#tnav>.cp-f[data-f="1"]{order:4}#tnav>.cp-f[data-f="2"]{order:5}}'
+   /* 順序：標誌、今日、課表、批改、搜尋框（Quinn：「那三個應該一起出現，而不是搜尋放在中間」） */
+   +'@media(min-width:861px){#tnav{display:contents!important}.topbar-inner>*{order:10}#nav-toggle{order:0}.topbar-inner>.brand{order:1}#tnav>.cp-f[data-f="0"]{order:2}#tnav>.cp-f[data-f="1"]{order:3}#tnav>.cp-f[data-f="2"]{order:4}#cp-w{order:5;margin:0 4px 0 10px}}'
    +'@media(max-width:860px){#cp-w{flex:1;margin:0 8px}.cp-box kbd{display:none}.cp-p{width:calc(100vw - 24px);left:50%;transform:translateX(-50%);position:fixed;top:64px}.cp-all{grid-template-columns:repeat(2,1fr)}}';
   document.head.appendChild(css);
   var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{favs();if(W&&W.classList.contains('open')&&!IN.value)render();}catch(e){}});}
