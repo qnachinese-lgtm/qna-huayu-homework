@@ -263,6 +263,16 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 <p style="margin:0 0 10px;color:#5d6b85;font-size:16px">你的學生登入就能看。自己註冊的會員，要在這裡按「開通」才看得到。</p>
 <input id="mq" placeholder="搜尋姓名或 Email" style="width:100%;font-size:16px;padding:8px 12px;border:2px solid #d9e3ef;border-radius:12px;margin-bottom:8px">
 <div style="overflow-x:auto"><table><thead><tr><th>會員</th><th>Email</th><th>繪本</th></tr></thead><tbody id="mrows"><tr><td colspan="3">載入中…</td></tr></tbody></table></div></div></section>
+<section id="reads" hidden><div class="card"><h2 style="margin:0 0 6px;font-weight:400;color:#23457a">📚 學生閱讀紀錄（只有老師看得到）</h2>
+<p style="margin:0 0 10px;color:#5d6b85;font-size:16px">「簡」「進」＝讀完簡易版／進階版（翻到「認識生詞」就算讀完）；★＝生詞小遊戲拿到的星星。</p>
+<div style="overflow-x:auto"><table class="rt"><thead id="rhead"></thead><tbody id="rbody"><tr><td>載入中…</td></tr></tbody></table></div></div></section>
+<style>
+#reads{max-width:1000px;margin:20px auto 0;padding:0 16px;width:100%}
+#reads .card{background:#fffdf6;border:2px solid #eadcb8;border-radius:18px;padding:16px 18px}
+.rt{width:100%;border-collapse:collapse;font-size:16px}.rt th,.rt td{padding:8px 6px;border-bottom:1px solid #efe5cf;text-align:center;white-space:nowrap}
+.rt th:first-child,.rt td:first-child{text-align:left}.rt th{font-weight:400;color:#23457a}
+.rt .d{display:inline-block;border-radius:6px;padding:0 6px;margin:1px;background:#eef4fb;color:#23457a}.rt .st{color:#d8a514}.rt .no{color:#c9cfdb}
+</style>
 <section id="recs" hidden><div class="card"><h2 style="margin:0 0 6px;font-weight:400;color:#23457a">🎤 學生錄音（只有老師看得到）</h2>
 <p style="margin:0 0 10px;color:#5d6b85;font-size:16px">學生在故事頁按「我來念」錄的音。聽完可以寫一句話給學生，按「聽過了」。</p>
 <div class="rf"><button type="button" data-f="new" aria-pressed="true">還沒聽</button><button type="button" data-f="all" aria-pressed="false">全部</button></div>
@@ -655,6 +665,22 @@ async function manage(){
   try{rows=await DB.list('members');}catch(x){$('#mrows').innerHTML='<tr><td colspan="3">讀不到會員資料：'+esc(x.message||x)+'</td></tr>';return;}
   draw();
 }
+async function reads(){
+  const box=$('#reads');box.hidden=false;
+  const when=t=>{try{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`}catch(e){return''}};
+  let BK=[];try{BK=await (await fetch('picbook/books.json?v=3')).json()}catch(e){}
+  $('#rhead').innerHTML=`<tr><th>學生</th>${BK.map(b=>`<th>${esc(b.title.map(x=>x[0]).join(''))}</th>`).join('')}<th>錄音</th><th>最近</th></tr>`;
+  try{
+    const fs=firebase.firestore();
+    const [a,r]=await Promise.all([fs.collection('results').where('kind','==','book').get(),fs.collection('results').where('kind','==','bookrec').get()]);
+    const rc={};r.docs.forEach(d=>{const x=d.data();rc[x.uid]=(rc[x.uid]||0)+1});
+    const rows=a.docs.map(d=>d.data()).sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')));
+    $('#rbody').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.name||'學生')}</td>${BK.map(b=>{
+      const s=x.read&&x.read[b.id+'-s'],v=x.read&&x.read[b.id+'-a'],g=Math.max((x.game||{})[b.id+'-s']||0,(x.game||{})[b.id+'-a']||0);
+      return `<td>${s?'<span class="d">簡</span>':''}${v?'<span class="d">進</span>':''}${g?`<div class="st">${'★'.repeat(g)}</div>`:''}${!s&&!v&&!g?'<span class="no">－</span>':''}</td>`}).join('')}<td>${rc[x.uid]||0}</td><td>${when(x.updated_at)}</td></tr>`).join('')
+      :`<tr><td colspan="${BK.length+3}" style="text-align:left;color:#5d6b85">還沒有學生讀完繪本。</td></tr>`;
+  }catch(x){$('#rbody').innerHTML=`<tr><td>讀不到紀錄：${esc(x.message||x)}</td></tr>`}
+}
 async function recs(){
   const box=$('#recs');box.hidden=false;let rows=[],f='new';
   const LV={s:'簡易版',a:'進階版'};
@@ -675,10 +701,10 @@ async function recs(){
 }
 if(!window.firebase||!firebase.auth){loginForm('登入元件沒有載入，請重新整理頁面');}
 else firebase.auth().onAuthStateChanged(async u=>{
-  if(!u){$('#mgr').hidden=true;$('#recs').hidden=true;window.__me=null;const w=$('#who');if(w)w.remove();loginForm();return;}
+  if(!u){$('#mgr').hidden=true;$('#recs').hidden=true;$('#reads').hidden=true;window.__me=null;const w=$('#who');if(w)w.remove();loginForm();return;}
   $('#g-body').innerHTML='<p>確認身分中…</p>';err('');
   try{
-    if(owner(u)){letIn(u,'老師',{role:'owner'});manage();recs();return;}
+    if(owner(u)){letIn(u,'老師',{role:'owner'});manage();reads();recs();return;}
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
     if(me){letIn(u,(me.name||'學生'),{role:'student',sid:me.id});return;}
