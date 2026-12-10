@@ -175,6 +175,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 
+/* ══════ BOOKS_LOADER 小小繪本館外掛 ══════
+   老師後台（teacher.html）自動載入 books-btn.js，右上角出現「小小繪本館」書本圖示（開新分頁）。這一段請保留。 */
+(function () {
+  if (!/\/teacher(\.html)?$/.test(location.pathname)) return;
+  function go() { if (document.getElementById('books-btn-js')) return; var s = document.createElement('script'); s.id = 'books-btn-js'; s.src = 'books-btn.js?v=1'; document.body.appendChild(s); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+
 /* ══════ PINYIN_LOADER 拼音練習外掛 ══════
    老師後台（teacher.html）和學生端（student.html）自動載入 pinyin-plug.js：
    學生首頁多一張「拼音練習」卡片，老師後台右上角多一個「拼音練習」圖示。
