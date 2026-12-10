@@ -1971,7 +1971,7 @@ function renderGate(){
         zh:'建立我的線上課會員資料',cn:'创建我的在线课会员资料',
         en:'Create my member profile',vi:'Tạo hồ sơ hội viên'})}</button>`:''}
     ${tab==='login'?`<button class="btn btn-ghost" style="margin-top:14px;font-size:13px" data-act="authTab" data-id="reset">${t('reset')}</button>`:''}
-    ${tab==='reg'?'':`<div class="notice" style="margin-top:16px">${t('needLogin')}</div>`}
+    <!-- V2087 Quinn：「最下面本平台什麼的，拿掉，不要廢話那麼多」 -->
   </div>`;
 }
 
