@@ -544,7 +544,12 @@ function vocabBlockHtml(l,di,vocab,chips){
     +'（'+[..._hwCs].length+'）</button>'
     +'<span class="hint">'+esc(LT({zh:'一個一個描，有米字格和筆順',cn:'一个一个描，有米字格和笔顺',
       en:'One by one, with a grid and stroke order',vi:'Viết từng chữ, có ô kẻ và thứ tự nét'}))+'</span></div>'):'';
-  let out=_hwBar+'<div class="vocab-rows vtab">'
+  /* VOCREC_V2098 Quinn：「學生那邊生詞可以給學生錄音句子，然後給我聽」——生詞表上面多一顆「錄例句給老師聽」，
+     開的是跟課文「逐句跟讀」同一個錄音視窗，送出後老師在後台同一個地方聽、寫回饋（標題是「生詞例句」）。 */
+  const _svN=(vocab||[]).reduce((a,v)=>a+((v&&Array.isArray(v.ex))?v.ex.filter(x=>String(x||'').trim()).length:0),0);
+  const _svBar=(_svN&&!S.preview)?('<div class="vhw-bar"><button type="button" class="vex-btn" data-act="shadowVocab" data-id="'+esc(l.id)+'::'+di+'">🎤 '+esc(LT({zh:'錄例句給老師聽',cn:'录例句给老师听',en:'Record the examples for your teacher',vi:'Ghi âm câu ví dụ gửi giáo viên'}))+'（'+_svN+'）</button>'
+    +'<span class="hint">'+esc(LT({zh:'一句一句錄，錄好按送出',cn:'一句一句录，录好按送出',en:'One sentence at a time, then send',vi:'Ghi từng câu rồi bấm gửi'}))+'</span></div>'):'';
+  let out=_hwBar+_svBar+'<div class="vocab-rows vtab">'
     +`<div class="vtab-h">${esc(H_W)}</div><div class="vtab-h">${esc(H_P)}</div><div class="vtab-h">${esc(H_C)}</div><div class="vtab-h">${esc(H_M)}</div><div class="vtab-h"></div>`;
   vocab.forEach((v,k)=>{
     const hasEx=v.ex&&v.ex.length;
@@ -4484,6 +4489,12 @@ function renderSS(){let ov=document.getElementById('ss-ov');if(ov)ov.remove();ov
 H.shadowDlg=(key)=>{const p=String(key).split('::');const l=S.lessons.find(x=>x.id===p[0]);if(!l)return;const di=+p[1];const d=lessonDialogues(l)[di];const sents=splitSentences(d&&d.content);if(!sents.length){toast(t('noContent'));return;}
   const doc=shadowDocOf(l.id,di);const recs={};if(doc&&Array.isArray(doc.sents))doc.sents.forEach((sd,i)=>{if(sd&&sd.audio_url)recs[i]={url:sd.audio_url,tr:sd.tr||'',score:sd.score,remote:true};});
   SS={sents,recs,mr:null,audioUrl:(d&&d.audio_url)||'',lineSegs:(d&&Array.isArray(d.line_segments))?d.line_segments:[],lid:l.id,di,title:(d&&d.title)||'',doc};renderSS();};
+/* VOCREC_V2098 生詞例句跟讀：SS 的 di 用 'v'+對話序號，不會跟課文跟讀的紀錄混在一起 */
+H.shadowVocab=(key)=>{const p=String(key).split('::');const l=S.lessons.find(x=>x.id===p[0]);if(!l)return;const di0=+p[1];const d=lessonDialogues(l)[di0];
+  const sents=parseVocab(d&&d.vocabulary).flatMap(v=>(v&&Array.isArray(v.ex))?v.ex:[]).map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(x=>x&&/[㐀-鿿]/.test(x));
+  if(!sents.length){toast(t('noContent'));return;}const di='v'+di0;
+  const doc=shadowDocOf(l.id,di);const recs={};if(doc&&Array.isArray(doc.sents))doc.sents.forEach((sd,i)=>{if(sd&&sd.audio_url)recs[i]={url:sd.audio_url,tr:sd.tr||'',score:sd.score,remote:true};});
+  SS={sents,recs,mr:null,audioUrl:'',lineSegs:[],lid:l.id,di,title:LT({zh:'生詞例句',cn:'生词例句',en:'Vocabulary examples',vi:'Câu ví dụ từ vựng'})+((d&&d.title)?('・'+d.title):''),doc};renderSS();};
 H.ssClose=()=>{try{if(SS&&SS.mr&&SS.mr.state==='recording')SS.mr.stop();}catch(e){}try{speechSynthesis.cancel();}catch(e){}const ov=document.getElementById('ss-ov');if(ov)ov.remove();SS=null;};
 H.ssPlay=(_,b)=>{if(!SS)return;const i=+b.dataset.i,row=document.getElementById('ss-row-'+i);try{speechSynthesis.cancel();}catch(e){}document.querySelectorAll('.ss-row.playing').forEach(r=>r.classList.remove('playing'));
   const seg=SS.lineSegs&&SS.lineSegs[i];
