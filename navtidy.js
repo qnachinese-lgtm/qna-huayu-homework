@@ -1,4 +1,4 @@
-/* NAVTIDY_V2067 Quinn 選了設計圖 D「極簡＋搜尋」
+/* NAVTIDY_V2069 Quinn 選了設計圖 D「極簡＋搜尋」
    上方只留：一個搜尋框（想做什麼？）＋三個常用（今日、課表、批改）。
    · 點搜尋框什麼都不打：列出全部功能（分好類）。
    · 打字：先找功能（也認得「錢」「故事」「出作業」這種說法），最後一行可以接著找學生、題目、課程（用原本的全站搜尋）。
@@ -10,12 +10,12 @@
     {t:'學生',ic:'users',s:['[data-k="students"]','button[data-id="calendar"]','[data-k="acct"]','[data-k="rules"]','[data-k="oc"]']},
     {t:'作業與成績',ic:'pen',s:['[data-hwhub]','button[data-id="grades"]','[data-hwhub-due]','[data-k="files"]']},
     {t:'教材',ic:'book',s:['[data-k="lessons"]','[data-supp-menu]','[data-book-menu]','[data-k="lib"]','[data-k="hanzi"]','[data-py-menu]','[data-k="games"]']},
-    {t:'收費',ic:'wallet',s:['[data-k="pay"]','[data-k="mb"]','[data-k="ops"]','#fchk-btn','[data-k="give"]','[data-k="tpl"]']},
+    {t:'收費',ic:'wallet',s:['[data-k="pay"]','[data-plans-menu]','[data-k="mb"]','[data-k="ops"]','#fchk-btn','[data-k="give"]','[data-k="tpl"]']},
     {t:'留學業務',ic:'plane',s:['[data-k="agency"]','[data-k="interview"]','[data-k="writing"]','[data-k="msgs"]','[data-k="replyst"]','[data-k="school"]']},
     {t:'合作老師',ic:'hand',s:['[data-k="tteach"]','[data-k="pstud"]']},
     {t:'設定',ic:'gear',s:['button[data-id="__settings"]','[data-k="fbk"]']}];
   var RENAME={'[data-k="tpl"]':'文件範本','button[data-id="grades"]':'批改・成績'};
-  var ALIAS={'學生':'名單 學員','課表':'行事曆 上課 時間 排課','派作業':'出作業 作業','批改・成績':'改作業 作業 成績 分數','教材與課程':'課本 講義 簡報 PPT 課程','補充教材':'補充 活動','繪本館':'故事 繪本 書','拼音練習':'注音 聲調','繳費':'錢 學費 收錢 付款 收款','月結單':'帳單','財務・營運':'收入 支出 錢','代辦申請':'留學 申請 簽證','面試練習':'面試','合作老師':'老師 合作','設定':'設置'};
+  var ALIAS={'學生':'名單 學員','課表':'行事曆 上課 時間 排課','派作業':'出作業 作業','批改・成績':'改作業 作業 成績 分數','教材與課程':'課本 講義 簡報 PPT 課程','補充教材':'補充 活動','繪本館':'故事 繪本 書','拼音練習':'注音 聲調','繳費':'錢 學費 收錢 付款 收款','付費方案':'方案 訂閱 會員 開通 購買 代辦 收費','月結單':'帳單','財務・營運':'收入 支出 錢','代辦申請':'留學 申請 簽證','面試練習':'面試','合作老師':'老師 合作','設定':'設置'};
   var ICON={home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',book:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>',plane:'<path d="M3 13.5 21 6l-4.5 14-4-6-6-1z"/><path d="m12.5 14 4-4"/>',hand:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/>'};
   function svg(k){return '<svg class="cp-i" viewBox="0 0 24 24" aria-hidden="true">'+(ICON[k]||'')+'</svg>';}
   function txt(e){return String(e&&e.textContent||'').replace(/\s+/g,' ').trim();}
