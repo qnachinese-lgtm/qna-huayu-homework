@@ -1,4 +1,4 @@
-/* NAVTIDY_V2064 Quinn 選了設計圖 D「極簡＋搜尋」
+/* NAVTIDY_V2065 Quinn 選了設計圖 D「極簡＋搜尋」
    上方只留：一個搜尋框（想做什麼？）＋三個常用（今日、課表、批改）。
    · 點搜尋框什麼都不打：列出全部功能（分好類）。
    · 打字：先找功能（也認得「錢」「故事」「出作業」這種說法），最後一行可以接著找學生、題目、課程（用原本的全站搜尋）。
@@ -84,7 +84,7 @@
    +'#cp-w.open .cp-box{border-color:#1E4C86;box-shadow:0 0 0 3px rgba(30,76,134,.12)}'
    +'.cp-box input{all:unset;flex:1;min-width:0;font:inherit;font-size:15px;color:#16202E}.cp-box input::placeholder{color:#8E9CAF}'
    +'.cp-box kbd{font:inherit;font-size:11px;border:1px solid #DCE5F0;border-radius:5px;padding:0 6px;color:#8E9CAF}'
-   +'.cp-p{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:600;background:#fff;border:1px solid #DCE5F0;border-radius:14px;box-shadow:0 20px 48px rgba(22,32,46,.16);padding:8px;width:max(100%,720px);max-height:min(70vh,620px);overflow:auto}'
+   +'.cp-p{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:600;background:#fff;border:1px solid #DCE5F0;border-radius:14px;box-shadow:0 20px 48px rgba(22,32,46,.16);padding:8px;width:max(100%,720px);max-height:min(80vh,680px);overflow:auto}'
    +'#cp-w.open .cp-p{display:block}'
    +'.cp-all{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;padding:6px}'
    +'.cp-gh{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.08em;color:#8E9CAF;padding:8px 8px 6px;border-bottom:1px solid #EEF2F7;margin-bottom:4px}.cp-gh .cp-i{width:14px;height:14px}'
@@ -97,6 +97,8 @@
    +'.cp-r small{font-size:12px;color:#8E9CAF}'
    +'.cp-ft{font-size:12px;color:#8E9CAF;padding:10px 12px 4px;border-top:1px solid #EEF2F7;margin-top:6px}'
    +'#tnav .cp-f .tn-b{display:flex;align-items:center;gap:7px}'
+   /* 順序：標誌、今日、搜尋框、課表、批改（Quinn：「今日應該出現在前面一點，然後再來才是搜尋」） */
+   +'@media(min-width:861px){#tnav{display:contents!important}.topbar-inner>*{order:10}#nav-toggle{order:0}.topbar-inner>.brand{order:1}#tnav>.cp-f[data-f="0"]{order:2}#cp-w{order:3;margin:0 4px}#tnav>.cp-f[data-f="1"]{order:4}#tnav>.cp-f[data-f="2"]{order:5}}'
    +'@media(max-width:860px){#cp-w{flex:1;margin:0 8px}.cp-box kbd{display:none}.cp-p{width:calc(100vw - 24px);left:50%;transform:translateX(-50%);position:fixed;top:64px}.cp-all{grid-template-columns:repeat(2,1fr)}}';
   document.head.appendChild(css);
   var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{favs();if(W&&W.classList.contains('open')&&!IN.value)render();}catch(e){}});}
