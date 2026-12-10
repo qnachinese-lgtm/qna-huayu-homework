@@ -1455,6 +1455,17 @@ function wizInit(code){const card=app.querySelector('.wzcard');if(!card)return;
   document.addEventListener('click',()=>setTimeout(wzPaint,60));
   if(WZ.cat)w.querySelectorAll('[data-wc]').forEach(x=>x.classList.toggle('on',x.dataset.wc===WZ.cat));
   wzEnter();}
+/* TTRIAL_V2073 Quinn：「免費使用7天」——合作老師註冊後免費試用 7 天；之後要美娟老師在後台開通（paid_until）才能繼續用。美娟老師自己不受影響。 */
+function trialOf(p){const d=new Date(),td=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(p&&p.paid_until&&p.paid_until>=td)return {paid:true,until:p.paid_until};
+  const c=Date.parse((p&&p.created_at)||'');if(!c)return {paid:false,left:7,expired:false,end:''};
+  const e=new Date(c+7*864e5),left=Math.ceil((c+7*864e5-Date.now())/864e5);
+  return {paid:false,left:left,expired:left<=0,end:e.getFullYear()+'-'+String(e.getMonth()+1).padStart(2,'0')+'-'+String(e.getDate()).padStart(2,'0')};}
+function trialEndView(){bar();const o=document.getElementById('trial-bar');if(o)o.remove();
+  app.innerHTML='<div class="card auth"><div class="logo">美</div><h2>7 天免費試用已經結束</h2><p class="sub">謝謝你試用老師專區！想繼續開班、出作業、用主題生詞和遊戲，請聯絡美娟老師開通。<br>你的班級和學生資料都還在，開通後就能接著用。</p><a class="btn pri" href="index.html">看聯絡方式</a> <button class="btn" onclick="location.reload()">已經開通了，重新整理</button></div>';}
+function trialBar(){const old=document.getElementById('trial-bar');const T=S.trial;if(!T||T.paid||T.expired){if(old)old.remove();return;}
+  const b=old||document.createElement('div');b.id='trial-bar';b.style.cssText='max-width:1100px;margin:10px auto 0;padding:9px 14px;border-radius:10px;background:#EAF0F8;color:#1E4C86;font-size:14px;text-align:center';
+  b.textContent='免費試用還剩 '+T.left+' 天'+(T.end?'（到 '+T.end+'）':'')+'。之後要繼續用，請聯絡美娟老師開通。';if(!old)app.insertAdjacentElement('beforebegin',b);}
 /* ---------- 開機 ---------- */
 async function load(){const u=S.user;
   const own=String(u.email||'').toLowerCase()===OWNER;
@@ -1467,10 +1478,11 @@ async function load(){const u=S.user;
   if(!own&&(S.prof.status==='blocked'||S.prof.status==='rejected'))return waitView(S.prof.status);
   /* TVERIFY_V1806 Quinn：「這邊的話，是需要驗證」——老師帳號要先驗證 Email 才能用 */
   if(!own&&!u.emailVerified)return tVerifyView();
+  if(!own&&p){S.trial=trialOf(p);if(S.trial.expired)return trialEndView();}else S.trial=null;/* TTRIAL_V2073 */
   if(p&&!own){db.collection('tteachers').doc(u.uid).update({last_at:now()}).catch(()=>{});}/* TDASH_V1734 後台看得到最後登入 */
   if(u.emailVerified&&p&&!p.email_verified){try{await u.getIdToken(true);await db.collection('tteachers').doc(u.uid).update({email_verified:true});}catch(e){}}
   route();}
-function route(){if(!S.user||!S.prof)return;if(location.hash==='#bank')return myBankView();const m=/c=([A-Z0-9]+)/.exec(location.hash||'');if(m)classView(m[1]);else listView();}
+function route(){if(!S.user||!S.prof)return;try{trialBar();}catch(e){}if(location.hash==='#bank')return myBankView();const m=/c=([A-Z0-9]+)/.exec(location.hash||'');if(m)classView(m[1]);else listView();}
 window.addEventListener('hashchange',route);
 /* REMEMBER_V1777 只有「在老師專區登入、而且勾了記住我」（或這個分頁剛登入）才自動進去；
    在學生頁或別的地方登入的帳號，不會自動變成老師專區的登入 */

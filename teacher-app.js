@@ -27687,11 +27687,28 @@ function tdList(){const link=location.origin+'/class.html';
        +'<td>'+(tdOff(t.status)?'<span class="tt-c no">已停用</span>':'<span class="tt-c ok">使用中</span>')+'<br>'+(t.email_verified?'<span class="tt-c ok">Email 已驗證</span>':'<span class="tt-c wait">Email 未驗證</span>')+'</td>'
        +'<td>'+esc(tdDate(t.created_at).slice(0,10))+'</td><td>'+esc(tdAgo(t.last_at))+'</td><td>'+x.cs.length+'</td><td>'+x.ks.length+'</td><td>'+x.ss.length+'</td><td>'+esc(tdAgo(x.ss.map(z=>z.last_at).filter(Boolean).sort().pop()))+'</td>'
        +'<td class="td-act"><button class="btn btn-sm btn-primary" data-act="tteachView" data-id="'+esc(t.id)+'">查看 →</button>'
-       +(tdOff(t.status)?'<button class="btn btn-sm btn-ghost" data-act="tteachSet" data-id="'+esc(t.id)+'::active">恢復使用</button>':'<button class="btn btn-sm btn-ghost" style="color:#C03A3A" data-act="tteachSet" data-id="'+esc(t.id)+'::blocked">停用</button>')+'<button class="btn btn-sm btn-ghost" style="color:#C03A3A" data-act="tteachDel" data-id="'+esc(t.id)+'">刪除</button></td></tr>';}).join('')
+       +'<button class="btn btn-sm" data-act="tteachPaid" data-id="'+esc(t.id)+'">'+esc(tdTrialTxt(t))+'</button>'+(tdOff(t.status)?'<button class="btn btn-sm btn-ghost" data-act="tteachSet" data-id="'+esc(t.id)+'::active">恢復使用</button>':'<button class="btn btn-sm btn-ghost" style="color:#C03A3A" data-act="tteachSet" data-id="'+esc(t.id)+'::blocked">停用</button>')+'<button class="btn btn-sm btn-ghost" style="color:#C03A3A" data-act="tteachDel" data-id="'+esc(t.id)+'">刪除</button></td></tr>';}).join('')
      +'</tbody></table></div>':'<div class="hint" style="padding:14px">還沒有老師註冊。</div>')
    +(TD.c.some(c=>TD.t.some(t=>t.id===c.owner_uid))?'<div class="td-sec"><h4>全部班級・點一個班進去看題目和學生作答</h4><div class="tdx-cards">'+TD.c.filter(c=>TD.t.some(t=>t.id===c.owner_uid)).slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(c=>tdClassCard(c).replace('<small>','<small>'+esc((tdTeacherOf(c)||{}).name||'')+'・')).join('')+'</div></div>':'')
    +(TD.c.some(c=>!TD.t.some(t=>t.id===c.owner_uid))?'<div class="td-sec"><h4>您自己開的班級</h4><div class="tdx-cards">'+TD.c.filter(c=>!TD.t.some(t=>t.id===c.owner_uid)).map(tdClass).join('')+'</div></div>':'');}
 function tdClass(c){return tdClassCard(c);}
+/* TTRIAL_V2073 Quinn：「免費使用7天」——合作老師註冊後免費試用 7 天，之後要你在這裡按「開通」（存在 tteachers 的 paid_until）才能繼續用 */
+function tdDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function tdTrialTxt(t){const td=tdDay(new Date());if(t.paid_until&&t.paid_until>=td)return '✅ 開通到 '+t.paid_until+'・延長';
+  const c=Date.parse(t.created_at||'');if(!c)return '開通';const left=Math.ceil((c+7*864e5-Date.now())/864e5);
+  return left>0?('⏳ 試用剩 '+left+' 天・開通'):'⛔ 試用結束・開通';}
+H.tteachPaid=(id)=>{const t=(TD.t||[]).find(x=>x.id===id);if(!t)return;
+  openModal('<div class="modal"><div class="modal-head"><h3>開通合作老師：'+esc(t.name||t.email||'')+'</h3><button class="x" data-act="closeModal">×</button></div><div class="modal-body">'
+    +'<p class="hint" style="margin-top:0">現在：'+esc(tdTrialTxt(t).replace(/・.*$/,''))+'</p>'
+    +'<label style="display:flex;align-items:center;gap:8px">開通多久 <select id="tp-d"><option value="30">1 個月</option><option value="90">3 個月</option><option value="180">半年</option><option value="365">1 年</option></select></label>'
+    +'<p class="hint">從今天（還沒到期的話從到期日）往後加。收到的錢請另外記在財務。</p></div><div class="modal-foot">'
+    +(t.paid_until?'<button class="btn btn-ghost" data-act="tteachPaidGo" data-id="'+esc(id)+'::0">取消開通</button>':'')
+    +'<button class="btn btn-primary" data-act="tteachPaidGo" data-id="'+esc(id)+'::1">開通</button></div></div>');};
+H.tteachPaidGo=async(v)=>{const i=String(v).lastIndexOf('::');const id=v.slice(0,i),on=v.slice(i+2)==='1';const t=(TD.t||[]).find(x=>x.id===id);if(!t)return;
+  let pu='';if(on){const days=Number((document.getElementById('tp-d')||{}).value)||30;const td=tdDay(new Date());
+    const base=(t.paid_until&&t.paid_until>=td)?new Date(t.paid_until+'T00:00:00'):new Date();base.setDate(base.getDate()+days);pu=tdDay(base);}
+  try{await firebase.firestore().collection('tteachers').doc(id).update({paid_until:pu,paid_at:new Date().toISOString()});t.paid_until=pu;closeModal();tdRender();toast(on?('已開通到 '+pu):'已取消開通');}
+  catch(e){toast('存不進去：'+((e&&e.message)||e));}};
 H.tteachSet=async(v)=>{const i=String(v).lastIndexOf('::');const id=v.slice(0,i),st=v.slice(i+2);
   try{await firebase.firestore().collection('tteachers').doc(id).update({status:st,reviewed_at:new Date().toISOString()});toast(st==='blocked'?'已停用':'已恢復使用');const t=TD.t.find(x=>x.id===id);if(t)t.status=st;tdRender();}
   catch(e){toast('存不進去：'+((e&&e.message)||e));}};
