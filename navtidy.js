@@ -1,4 +1,4 @@
-/* NAVTIDY_V2070 Quinn 選了設計圖 D「極簡＋搜尋」
+/* NAVTIDY_V2079 Quinn 選了設計圖 D「極簡＋搜尋」
    上方只留：一個搜尋框（想做什麼？）＋三個常用（今日、課表、批改）。
    · 點搜尋框什麼都不打：列出全部功能（分好類）。
    · 打字：先找功能（也認得「錢」「故事」「出作業」這種說法），最後一行可以接著找學生、題目、課程（用原本的全站搜尋）。
@@ -33,10 +33,13 @@
   var W,IN,P,SEL=0,LIST=[];
   function open(){W.classList.add('open');render();}
   function close(){if(!W)return;W.classList.remove('open');IN.blur();}
-  function go(r){close();IN.value='';if(r.qs){qs(r.qs);return;}r.o.click();}
+  function go(r){close();IN.value='';if(r.qs){qs(r.qs);return;}
+    /* 繪本館、補充教材直接在同一頁打開（手機開新分頁常被擋，也會掉登入） */
+    if(r.o&&r.o.hasAttribute&&r.o.hasAttribute('data-book-menu')){location.href='books.html';return;}if(r.o&&r.o.hasAttribute&&r.o.hasAttribute('data-supp-menu')){location.href='supp.html#tasks';return;}
+    r.o.click();}
   function qs(q){var b=[].slice.call(document.querySelectorAll('.tb-right button')).find(function(x){return /全站搜尋/.test(x.title||'');});if(!b)return;b.click();
     setTimeout(function(){var i=document.getElementById('qs-q');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();}},120);}
-  function render(){var q=IN.value.trim().toLowerCase(),all=items(),h='';LIST=[];
+  function render(){var q=IN.value.trim().toLowerCase(),all=items(),h='';LIST=[];W.__sg=all.map(function(r){return r.l+r.n;}).join('|');
     if(!q){GROUPS.forEach(function(g){var rs=all.filter(function(r){return r.g===g.t;});if(!rs.length)return;
         h+='<div class="cp-g"><div class="cp-gh">'+svg(g.ic)+esc(g.t)+'</div>';rs.forEach(function(r){LIST.push(r);h+=row(r,LIST.length-1,false);});h+='</div>';});
       P.innerHTML='<div class="cp-all">'+h+'</div><div class="cp-ft">打字就能找，也找得到學生、題目、課程　·　↑↓ 選　Enter 開　Esc 關</div>';}
@@ -60,6 +63,9 @@
       else if(e.key==='Escape'){e.preventDefault();close();}});
     P.addEventListener('mousedown',function(e){e.preventDefault();});
     P.addEventListener('click',function(e){var b=e.target.closest('.cp-r');if(b){var r=LIST[+b.getAttribute('data-i')];if(r)go(r);}});
+    /* V2079 Quinn：「手機沒辦法點進去繪本館，搜尋那邊的都不能點」——手機用手指點：放開手指就算點到（沒有滑動的話），不等瀏覽器的 click */
+    var TS=null;P.addEventListener('touchstart',function(e){var t=e.touches&&e.touches[0];var b=e.target.closest&&e.target.closest('.cp-r');TS=(t&&b)?{x:t.clientX,y:t.clientY,i:+b.getAttribute('data-i')}:null;},{passive:true});
+    P.addEventListener('touchend',function(e){var s=TS;TS=null;if(!s)return;var t=e.changedTouches&&e.changedTouches[0];if(!t||Math.abs(t.clientX-s.x)>10||Math.abs(t.clientY-s.y)>10)return;var r=LIST[s.i];if(!r)return;e.preventDefault();go(r);});
     document.addEventListener('mousedown',function(e){if(W.classList.contains('open')&&!W.contains(e.target))close();});
     /* 按 / 叫出這個搜尋框（原本的全站搜尋改成從這裡接著找） */
     window.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target,tg=t&&t.tagName;
@@ -102,7 +108,7 @@
    /* 手機（Quinn：「手機版太怪胎了」）：搜尋框縮成一顆放大鏡，點了才展開成整排；標誌旁的字藏起來，不然上面那排會把整頁撐寬 */
    +'@media(max-width:860px){.topbar-inner>.brand>div:not(.brand-badge){display:none!important}#cp-w{flex:0 0 40px!important;min-width:0!important;margin:0!important}.cp-box{width:40px;padding:0!important;justify-content:center}.cp-box kbd{display:none}.cp-box input{flex:0 0 0!important;width:0!important;opacity:0}#cp-w.open .cp-box{position:fixed;left:10px;right:10px;top:10px;width:auto;z-index:601;padding:0 14px!important;justify-content:flex-start;background:#fff}#cp-w.open .cp-box input{flex:1 1 auto!important;width:auto!important;opacity:1}.cp-p{position:fixed!important;top:60px!important;left:10px!important;right:10px!important;width:auto!important;transform:none!important;max-height:calc(100vh - 80px)!important}.cp-all{grid-template-columns:repeat(2,1fr)!important}}';
   document.head.appendChild(css);
-  var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{favs();if(W&&W.classList.contains('open')&&!IN.value)render();}catch(e){}});}
+  var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{favs();if(W&&W.classList.contains('open')&&!IN.value){var sg=items().map(function(r){return r.l+r.n;}).join('|');if(sg!==W.__sg)render();}/* 清單沒變就不要重畫，不然手指點到一半按鈕被換掉 */}catch(e){}});}
   var n=0,t=setInterval(function(){var nav=document.getElementById('tnav');if(nav&&mount()){clearInterval(t);favs();
     try{new MutationObserver(function(ms){if(ms.some(function(m){return !(m.target.closest&&m.target.closest('.cp-f'));}))kick();}).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});}catch(e){}
     setInterval(kick,2000);}else if(++n>400)clearInterval(t);},250);
