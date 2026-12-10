@@ -11,7 +11,7 @@
    PICTURE: the watercolor illustrations themselves; covers on the shelf, picture + text side by side on wide screens
    COLOUR: cream paper #fdf7e8, ink navy #2a3550, brand blue #3f6aa6, sky #cfe4f7, butter yellow #f6d76b (no orange, pink, green)
    TYPE: 教育部標準楷書 subset for Chinese, Times New Roman for pinyin; LAYOUT: hero → toggles → shelf; reader is a spread that stacks on phones */
-@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=9") format("woff2");font-display:swap}
+@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=10") format("woff2");font-display:swap}
 :root{color-scheme:light;--paper:#fdf7e8;--card:#fffdf6;--ink:#2a3550;--blue:#3f6aa6;--navy:#23457a;--sky:#cfe4f7;--sun:#f6d76b;--line:#eadcb8;--mut:#7a8296;--hi:#ffe98a;
  --kai:"Times New Roman","Liberation Serif","QKai","BiauKai","DFKai-SB","標楷體","Kaiti TC",serif;--latin:"Times New Roman","Liberation Serif",Times,serif}
 *{box-sizing:border-box;min-width:0}
@@ -1037,6 +1037,18 @@ a.brand:hover{opacity:.8}
 a.brand:focus-visible{outline:2px solid #9db3d6;outline-offset:4px}
 </style>
 <script>document.addEventListener('click',e=>{const a=e.target.closest('#brandHome');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;if(document.body.classList.contains('admin'))return;e.preventDefault();if(location.hash){history.pushState('',document.title,location.pathname+location.search);dispatchEvent(new HashChangeEvent('hashchange'))}window.scrollTo({top:0,behavior:'smooth'})});</script>
+<style>
+/* REC_DELETE 刪除錄音：按一下變紅色「確定刪除？」，3 秒內再按一次才真的刪 */
+.rdel{margin-left:auto;border:0;background:transparent;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:#a3abba;padding:0;font-family:inherit}
+.rdel svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rdel:hover{background:#fdf0ef;color:#c0392b}
+.rdel.sure{width:auto;padding:0 10px;background:#c0392b;color:#fff;font-size:12px}
+.rt1{align-items:center!important}
+.rdelall{border:1px solid #f0d4d0;background:#fff;color:#c0392b;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.rdelall:hover{background:#fdf0ef}
+.rdelall.sure{background:#c0392b;color:#fff;border-color:#c0392b}
+.rhead{flex-wrap:wrap}
+</style>
 <section id="reader" class="reader">
   <div class="rtop"><button class="rb" id="back" aria-label="回書架"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>書架</span></button><h2 id="rtitle"></h2>
     <button class="pill tool" id="clsBtn" hidden>🖥 上課模式</button>
@@ -1661,14 +1673,18 @@ async function recs(){
     $('#rstu').innerHTML=stus.length?stus.map(g=>`<button type="button" data-k="${esc(g.k)}" class="${g.k===who?'on':''}"><i class="rav">${esc((g.name||'?').trim().charAt(0))}</i><span class="rnm"><b>${esc(g.name)}</b><small>共 ${g.all} 段</small></span>${g.nw?`<em class="rbadge">${g.nw}</em>`:''}</button>`).join(''):`<p>${q?'找不到這個學生。':(f==='new'?'全部都聽過了 🎉':'還沒有學生錄音。')}</p>`;
     const list=rows.filter(r=>key(r)===who&&(f==='all'||!r.heard));
     const g=byStu[who];
-    $('#rrows').innerHTML=!g?'':`<div class="rhead"><i class="rav big">${esc((g.name||'?').trim().charAt(0))}</i><div class="rhn"><b>${esc(g.name)}</b><span>${esc(g.email)}</span></div>${g.nw?'<button type="button" class="rall">全部標成聽過</button>':''}</div>`+(list.length?list.map(r=>`<div class="rr2${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="rpl"><button type="button" class="rpb" aria-label="播放"><svg viewBox="0 0 20 20"><path class="ip" d="M7 4.5l9 5.5-9 5.5z"/><path class="ipa" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg></button><div class="rmeta"><div class="rt1"><b>${esc(r.title||'')}</b><span>${LV[r.lv]||''}・第 ${esc(r.page)} 頁</span>${r.heard?'<span class="rok">已聽過</span>':''}</div><div class="rbar"><i></i></div><div class="rt2"><span class="rcur">0:00</span><span>錄音 ${esc(r.secs||0)} 秒・${when(r.created_at)}</span></div></div><audio preload="none" src="${esc(r.audio||'')}"></audio></div>
+    $('#rrows').innerHTML=!g?'':`<div class="rhead"><i class="rav big">${esc((g.name||'?').trim().charAt(0))}</i><div class="rhn"><b>${esc(g.name)}</b><span>${esc(g.email)}</span></div>${g.nw?'<button type="button" class="rall">全部標成聽過</button>':''}<button type="button" class="rdelall">刪除全部</button></div>`+(list.length?list.map(r=>`<div class="rr2${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="rpl"><button type="button" class="rpb" aria-label="播放"><svg viewBox="0 0 20 20"><path class="ip" d="M7 4.5l9 5.5-9 5.5z"/><path class="ipa" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg></button><div class="rmeta"><div class="rt1"><b>${esc(r.title||'')}</b><span>${LV[r.lv]||''}・第 ${esc(r.page)} 頁</span>${r.heard?'<span class="rok">已聽過</span>':''}<button type="button" class="rdel" title="刪除這段錄音" aria-label="刪除這段錄音"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div><div class="rbar"><i></i></div><div class="rt2"><span class="rcur">0:00</span><span>錄音 ${esc(r.secs||0)} 秒・${when(r.created_at)}</span></div></div><audio preload="none" src="${esc(r.audio||'')}"></audio></div>
       <p class="tx2">${esc(r.text||'')}</p>
       <div class="nt2"><input placeholder="留一句話給學生（可以不寫）" value="${esc(r.teacher_note||'')}"><button type="button">${r.heard?'更新留言':'聽過了'}</button></div></div>`).join(''):'<p style="color:#5d6b85">這個學生的錄音都聽過了。</p>');
     const n=rows.filter(r=>!r.heard).length;['#recN','#recN2'].forEach(k=>{const rn=$(k);if(rn)rn.textContent=n?` ${n}`:''});};
   $('#rq').oninput=draw;
   $('#rstu').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.k;draw();$('#rrows').scrollIntoView({block:'nearest'})};
   box.querySelector('.rf').onclick=e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;box.querySelectorAll('.rf button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
-  $('#rrows').onclick=async e=>{const ra=e.target.closest('.rall');if(ra){const todo=rows.filter(r=>key(r)===who&&!r.heard);ra.disabled=true;for(const r of todo){try{await firebase.firestore().collection('results').doc(r.id).update({heard:true,heard_at:new Date().toISOString()});r.heard=true}catch(x){}}draw();return;}
+  $('#rrows').onclick=async e=>{
+    const ask=(btn,label,run)=>{if(btn.dataset.sure){run();return}btn.dataset.sure='1';const old=btn.innerHTML;btn.classList.add('sure');btn.innerHTML=label;clearTimeout(btn.__t);btn.__t=setTimeout(()=>{delete btn.dataset.sure;btn.classList.remove('sure');btn.innerHTML=old},3500)};
+    const kill=async ids=>{const fs=firebase.firestore();let bad=0;for(const id of ids){try{await fs.collection('results').doc(id).delete();rows=rows.filter(x=>x.id!==id)}catch(x){bad++}}if(bad)alert(`有 ${bad} 段沒有刪成功，請重新整理後再試。`);draw()};
+    const rd=e.target.closest('.rdel');if(rd){ask(rd,'確定刪除？',()=>kill([rd.closest('.rr2').dataset.id]));return}
+    const rda=e.target.closest('.rdelall');if(rda){const ids=rows.filter(r=>key(r)===who).map(r=>r.id);ask(rda,`確定刪除 ${ids.length} 段？`,()=>kill(ids));return}const ra=e.target.closest('.rall');if(ra){const todo=rows.filter(r=>key(r)===who&&!r.heard);ra.disabled=true;for(const r of todo){try{await firebase.firestore().collection('results').doc(r.id).update({heard:true,heard_at:new Date().toISOString()});r.heard=true}catch(x){}}draw();return;}
     const pb=e.target.closest('.rpb');if(pb){const w=pb.closest('.rr2'),a=w.querySelector('audio');document.querySelectorAll('#rrows audio').forEach(x=>{if(x!==a&&!x.paused)x.pause()});if(a.paused){a.play().catch(()=>{})}else a.pause();if(!a.__w){a.__w=1;const bar=w.querySelector('.rbar i'),cur=w.querySelector('.rcur');const fm=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;a.ontimeupdate=()=>{bar.style.width=(a.duration?a.currentTime/a.duration*100:0)+'%';cur.textContent=fm(a.currentTime)};a.onplay=()=>w.classList.add('playing');a.onpause=a.onended=()=>w.classList.remove('playing');w.querySelector('.rbar').onclick=ev=>{if(!a.duration)return;const rc=ev.currentTarget.getBoundingClientRect();a.currentTime=(ev.clientX-rc.left)/rc.width*a.duration}}return;}
     const b=e.target.closest('.nt2 button');if(!b)return;const row=b.closest('.rr2'),r=rows.find(x=>x.id===row.dataset.id);if(!r)return;
     const note=row.querySelector('input').value.trim();b.disabled=true;
