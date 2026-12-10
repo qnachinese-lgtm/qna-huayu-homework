@@ -1284,8 +1284,16 @@ if(SPINE){
 
 /* 從書架抽出 → 轉成封面 → 封面翻開 → 進入閱讀（不變暗、不跳卡片） */
 let pulling=false;
+/* PULL_SAFE 開書動畫若中途出錯或卡住，一定收掉動畫層，直接顯示打開的書 */
 async function pullOpen(i,el){
-  if(pulling)return;pulling=true;const b=BOOKS[i];
+  if(pulling)return;
+  const clean=()=>{document.querySelectorAll('.fly,.fly-bg').forEach(x=>x.remove());document.querySelectorAll('body>.spb').forEach(x=>x.remove());document.querySelectorAll('.track .cvsp img').forEach(x=>x.style.visibility='');if(el){el.style.visibility='';el.getAnimations().forEach(a=>a.cancel())}pulling=false};
+  const dog=setTimeout(()=>{if(pulling){clean();if(book!==BOOKS[i]){idx=0;open(i)}}},4500);
+  try{await pullOpen0(i,el)}catch(e){console.warn('pullOpen',e);clean();if(book!==BOOKS[i]){idx=0;open(i)}}
+  finally{clearTimeout(dog);if(pulling)clean()}
+}
+async function pullOpen0(i,el){
+  pulling=true;const b=BOOKS[i];
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){idx=0;open(i);pulling=false;return;}
   const cs=getComputedStyle(el),spineHTML=el.innerHTML,spBg=cs.backgroundColor,spFg=cs.color;
   const bg=document.createElement('div');bg.className='fly-bg';document.body.append(bg);
@@ -1303,6 +1311,7 @@ async function pullOpen(i,el){
   const pg=document.querySelector('.track .page'),sp=pg&&pg.querySelector('.cvsp'),L=sp&&sp.querySelector('img'),R=sp&&sp.querySelector('.tp');
   const wide=!!(L&&R&&R.getBoundingClientRect().left>L.getBoundingClientRect().left+10);
   const T=(wide?R:pg).getBoundingClientRect(),W=T.width,H=T.height,sc=r.height/H,D=r.width/sc;
+  if(!(W>0&&H>0&&isFinite(sc)&&sc>0))throw new Error('measure');
   if(wide)L.style.visibility='hidden';
   const fly=document.createElement('div');fly.className='fly';
   fly.style.cssText=`width:${W}px;height:${H}px;left:${T.left}px;top:${T.top}px;--D:${D}px;--W:${W}px`;
