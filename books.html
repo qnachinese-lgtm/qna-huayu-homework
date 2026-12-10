@@ -653,15 +653,17 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 #recs{max-width:1000px;margin:20px auto 0;padding:0 16px;width:100%}
 .rf{display:flex;gap:8px;margin-bottom:10px}.rf button{border:2px solid #d9e3ef;background:#fff;border-radius:999px;padding:4px 16px;font-size:16px}.rf button[aria-pressed=true]{border-color:#3f6aa6;background:#eef4fb}
 .rr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;border-top:1px solid #eadcb8;padding:12px 0}
-.rr .who{font-size:18px;color:#23457a}.rr .who small{color:#5d6b85;font-size:15px;margin-left:6px}
+.rr .rwho{font-size:18px;color:#23457a}.rr .rwho small{color:#5d6b85;font-size:15px;margin-left:6px}
 .rr .tx{grid-column:1/-1;font-size:20px;line-height:1.4;color:#2a3550}
-.rr audio{width:min(360px,100%);height:40px}
+.rr audio{width:320px;max-width:100%;height:40px}@media(max-width:600px){.rr{grid-template-columns:1fr}}
 .rr .nt{grid-column:1/-1;display:flex;gap:8px}.rr .nt input{flex:1;font-size:16px;padding:6px 10px;border:2px solid #d9e3ef;border-radius:10px}
 .rr .nt button{border:2px solid #3f6aa6;background:#3f6aa6;color:#fff;border-radius:999px;padding:4px 16px;font-size:16px;white-space:nowrap}
 .rr.done .nt button{background:#fff;color:#3f6aa6}
 </style>
 <footer>© 2026 美娟華語工作室 QNA CHINESE　qnachinese@gmail.com　本網站內容僅供教學使用<span class="ver" id="verTag"></span></footer>
-<style>.ver{display:inline-block;margin-left:10px;background:#fff;border:2px solid var(--navy);border-radius:999px;padding:0 12px;color:var(--navy);font:14px/1.6 var(--latin)}.ver:empty{display:none}
+<style>.rr .rwho{font-size:19px;color:#23457a;margin-bottom:6px}.rr .rwho small{display:block;font-size:15px;color:#7a8296}
+#recN{font-weight:400;background:#f6d76b;color:#23457a;border-radius:999px;padding:0 7px;margin-left:4px;font-size:13px}#recN:empty{display:none}
+.ver{display:inline-block;margin-left:10px;background:#fff;border:2px solid var(--navy);border-radius:999px;padding:0 12px;color:var(--navy);font:14px/1.6 var(--latin)}.ver:empty{display:none}
 .verc{position:fixed;left:12px;bottom:12px;z-index:6;background:#fffaf0;border:2px solid var(--navy);border-radius:999px;padding:2px 12px;font:14px/1.5 var(--latin);color:var(--navy);box-shadow:0 3px 0 var(--navy)}.verc:empty,body.cls .verc{display:none}</style>
 <span class="verc" id="verCorner" title="網站版本"></span>
 <script>fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!v||!v.v)return;const d=v.at?new Date(v.at):null,t=d?` · ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'';document.getElementById('verTag').textContent='版本 '+v.v+t;document.getElementById('verCorner').textContent=v.v}).catch(()=>{})</script>
@@ -796,7 +798,7 @@ let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
 function open(bi){book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0)}
-function shelf(){stop();if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
+function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>{window.__recs();window.__reads()},50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
 let voice=null,aud=null;const hasTTS='speechSynthesis' in window;
@@ -935,7 +937,7 @@ async function recSend(){
     await firebase.firestore().collection('results').add({lesson_id:'__bookrec__',student_id:m.sid||'',uid:m.uid,kind:'bookrec',name:m.name||'',email:m.email||'',
       book:book.id,title:plain(book.title),lv,page:pg,text:P?plain(P.t):'',audio:url,mime:recBlob.type,secs:recBlob.secs||0,heard:false,
       created_at:new Date().toISOString(),updated_at:new Date().toISOString()});
-    recClear();recBar('<span class="msg">✓ 已經送給老師了！老師聽完會在這裡回覆你。</span>');setTimeout(()=>{if(!RC&&!recBlob)$('#recbar').hidden=true},4000);
+    recClear();recBar('<span class="msg">✓ 已經送給老師了！老師聽完會在這裡回覆你。</span>');if(m.role==='owner'&&window.__recs)window.__recs();setTimeout(()=>{if(!RC&&!recBlob)$('#recbar').hidden=true},4000);
   }catch(e){recBar(`<span class="msg">沒有送出去（${esc(e.code||e.message||e)}）。請再試一次，或告訴老師。</span><button class="main" data-r="send">再送一次</button>`)}
 }
 $('#recBtn').onclick=()=>{RC?recStop():recStart()};
@@ -1042,7 +1044,8 @@ function letIn(u,label,me){
   if(window.__me.role==='owner'&&window.__showCls)window.__showCls();
   err('');$('#gate').classList.add('hide');
   let w=$('#who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.body.appendChild(w);}
-  w.innerHTML=`${esc(label)}<button type="button" id="lo2">登出</button>`;$('#lo2').onclick=()=>firebase.auth().signOut();
+  w.innerHTML=`${esc(label)}${window.__me.role==='owner'?'<button type="button" id="goRec">🎤 學生錄音<b id="recN"></b></button>':''}<button type="button" id="lo2">登出</button>`;$('#lo2').onclick=()=>firebase.auth().signOut();
+  const gr=$('#goRec');if(gr)gr.onclick=()=>{if(document.body.classList.contains('reading'))$('#back').click();setTimeout(()=>{const r=$('#recs');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},120)};
   if(!window.__booted){window.__booted=1;window.__loadBooks();}
 }
 async function manage(){
@@ -1077,7 +1080,7 @@ async function recs(){
   const LV={s:'簡易版',a:'進階版'};
   const when=t=>{try{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){return''}};
   const draw=()=>{const list=rows.filter(r=>f==='all'||!r.heard);
-    $('#rrows').innerHTML=list.length?list.map(r=>`<div class="rr${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="who">${esc(r.name||r.email||'學生')}<small>${esc(r.title||'')}・${LV[r.lv]||''}・第 ${esc(r.page)} 頁・${esc(r.secs||0)} 秒・${when(r.created_at)}</small></div>
+    $('#rrows').innerHTML=list.length?list.map(r=>`<div class="rr${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="rwho">${esc(r.name||r.email||'學生')}<small>${esc(r.title||'')}・${LV[r.lv]||''}・第 ${esc(r.page)} 頁・${esc(r.secs||0)} 秒・${when(r.created_at)}</small></div>
       <audio controls preload="none" src="${esc(r.audio||'')}"></audio><div class="tx">${esc(r.text||'')}</div>
       <div class="nt"><input placeholder="寫一句話給學生（可以不寫）" value="${esc(r.teacher_note||'')}"><button type="button">${r.heard?'已聽過 ✓':'聽過了'}</button></div></div>`).join('')
       :`<p style="color:#5d6b85">${f==='new'?'目前沒有還沒聽的錄音。':'還沒有學生錄音。'}</p>`;};
@@ -1088,8 +1091,9 @@ async function recs(){
     b.disabled=false;draw();};
   try{const s=await firebase.firestore().collection('results').where('kind','==','bookrec').get();rows=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));}
   catch(x){$('#rrows').innerHTML='讀不到錄音：'+esc(x.message||x);return;}
-  draw();
+  draw();const n=rows.filter(r=>!r.heard).length,rn=$('#recN');if(rn)rn.textContent=n?` ${n}`:'';
 }
+window.__recs=recs;window.__reads=reads;
 if(!window.firebase||!firebase.auth){loginForm('登入元件沒有載入，請重新整理頁面');}
 else firebase.auth().onAuthStateChanged(async u=>{
   if(!u){$('#mgr').hidden=true;$('#recs').hidden=true;$('#reads').hidden=true;window.__me=null;const w=$('#who');if(w)w.remove();loginForm();return;}
