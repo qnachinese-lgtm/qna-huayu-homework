@@ -62,7 +62,8 @@
       if(OPEN){var k=OPEN;OPEN=null;var o=document.getElementById('dt-ov');if(o)o.remove();openM(k);}
     }catch(e){try{old.style.display='';}catch(x){}}
     BUSY=false;}
-  function kick(){if(BUSY)return;clearTimeout(T);T=setTimeout(tidy,30);}
+  /* V2074 Quinn：「首頁按顯示費用就閃」——首頁一重畫，舊的排法會先出現一下才變成小卡。改成馬上整理（在畫面顯示之前），30ms 後再補一次 */
+  function kick(){if(BUSY)return;try{tidy();}catch(e){}clearTimeout(T);T=setTimeout(tidy,30);}
   var css=document.createElement('style');css.textContent=
     '#dt-wrap{margin:14px 0 8px;display:flex;flex-direction:column;gap:10px}'
     +'.dt-stats .hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}.dt-stats .hst{min-height:0!important;padding:10px 12px!important}.dt-stats .hst .v{font-size:22px!important;margin-top:4px!important}.dt-stats .hst{justify-content:flex-start!important}'
