@@ -14235,23 +14235,25 @@ function spSubs(sid){
       quizKey:(r.quiz_id||'')+'::'+sid});});
   return out.sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));}
 function spSubsHtml(sid){
+  /* SUBLIST_V2115 Quinn：「這個排版太醜了」——表格改成一列一張：左邊課名（粗），下面一行小字寫類型・日期・自動分數；
+     右邊只放狀態，整列點下去就看他寫了什麼（跟原本按鈕同一個動作）。待批改的排前面、左邊一條深藍色。 */
   const q=spSubs(sid);
   if(!q.length)return '<div class="sp-empty">這位學生還沒有交過任何作業。</div>';
-  return '<div class="sp-scroll"><table class="sp-tb"><thead><tr>'
-    +'<th>交的時間</th><th>類型</th><th>哪一課</th><th>狀態</th><th class="r"></th>'
-    +'</tr></thead><tbody>'
-    +q.map(x=>{const k=SGKIND[x.kind]||(x.kind==='quiz'?{lab:'隨堂小考',ic:'📝'}:{lab:x.kind,ic:'📄'});
-      return '<tr><td>'+esc(String(x.ts||'').slice(0,10)||'—')+'</td>'
-        +'<td><span class="tag">'+k.ic+' '+esc(k.lab)+'</span></td>'
-        +'<td>'+esc(x.les||'—')+(x.extra?(' <span class="tag">'+esc(x.extra)+'</span>'):'')+'</td>'
-        +'<td>'+(x.kind==='quiz'?'<span class="badge badge-ok">電腦計分</span>'
-            :(x.pend?'<span class="badge badge-soon">待批改</span>':'<span class="badge badge-ok">已批改</span>'))+'</td>'
-        /* SEEANS_V1543／QZSUB_V1544 電腦自己改的（課文練習、作業簿、小考）直接看對錯，
-           要你親自看的（造句、問答…）才進批改台 */
-        +'<td class="r"><button class="btn btn-sm btn-primary" data-act="'
-        +(x.kind==='hw'?'spSeeAns':(x.kind==='wb'?'spSeeWb':(x.kind==='quiz'?'viewQuizResult':'spSeeHw')))+'" data-id="'
-        +esc(x.kind==='hw'||x.kind==='wb'?x.id:(x.kind==='quiz'?x.quizKey:(x.kind+'::'+x.id)))+'">👁 看他寫了什麼</button></td></tr>';}).join('')
-    +'</tbody></table></div>';}
+  if(!document.getElementById('sbl-css')){const st=document.createElement('style');st.id='sbl-css';st.textContent='.sbl{display:flex;flex-direction:column;gap:8px}'
+    +'.sbl-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:1px solid #DCE5F0;border-left:4px solid #DCE5F0;border-radius:12px;background:#fff;cursor:pointer}'
+    +'.sbl-r:hover{border-color:#B9CBE2;background:#F7FAFD}.sbl-r.pend{border-left-color:#1E4C86}'
+    +'.sbl-m{flex:1;min-width:0}.sbl-m b{display:block;font-size:15px;color:#16202E;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    +'.sbl-m small{display:block;margin-top:3px;font-size:12.5px;color:#7A8BA3}'
+    +'.sbl-st{flex:none;font-size:12.5px;padding:3px 10px;border-radius:999px;background:#EEF2F7;color:#5B6B80}.sbl-r.pend .sbl-st{background:#1E4C86;color:#fff}'
+    +'.sbl-go{flex:none;color:#9AA9BC;font-size:20px;line-height:1}';document.head.appendChild(st);}
+  const rows=q.slice().sort((a,b)=>((b.pend&&b.kind!=='quiz')?1:0)-((a.pend&&a.kind!=='quiz')?1:0)||String(b.ts||'').localeCompare(String(a.ts||'')));
+  return '<div class="sbl">'+rows.map(x=>{const k=SGKIND[x.kind]||(x.kind==='quiz'?{lab:'隨堂小考'}:{lab:x.kind});const pend=x.kind!=='quiz'&&x.pend;
+      const act=(x.kind==='hw'?'spSeeAns':(x.kind==='wb'?'spSeeWb':(x.kind==='quiz'?'viewQuizResult':'spSeeHw')));
+      const id=(x.kind==='hw'||x.kind==='wb'?x.id:(x.kind==='quiz'?x.quizKey:(x.kind+'::'+x.id)));
+      const meta=[k.lab,String(x.ts||'').slice(0,10)||'',x.extra||''].filter(Boolean).join('・');
+      return '<button type="button" class="sbl-r'+(pend?' pend':'')+'" data-act="'+act+'" data-id="'+esc(id)+'" title="看他寫了什麼">'
+        +'<span class="sbl-m"><b>'+esc(x.les||'—')+'</b><small>'+esc(meta)+'</small></span>'
+        +'<span class="sbl-st">'+(x.kind==='quiz'?'電腦計分':(pend?'待批改':'已批改'))+'</span><span class="sbl-go">›</span></button>';}).join('')+'</div>';}
 function spHwTab(s,sc,scOk,scTot,prog,pend){
   const rows=sc.map(x=>'<tr><td>'+esc(x.d||'—')+'</td><td><span class="tag">'+esc(x.t)+'</span></td><td>'+esc(x.n||'')+'</td>'
     +'<td class="r"><b>'+x.ok+'</b> / '+x.tot+'</td><td class="r">'+spPct(x.ok,x.tot)+'%</td>'
@@ -14274,7 +14276,7 @@ function spHwTab(s,sc,scOk,scTot,prog,pend){
     +(sc.length?('<div class="sp-scroll"><table class="sp-tb"><thead><tr><th>日期</th><th>類型</th><th>名稱</th><th class="r">得分</th><th class="r">百分比</th><th class="r"></th></tr></thead><tbody>'+rows+'</tbody></table></div>')
       :'<div class="sp-empty">還沒有完成的作業記錄。</div>');
   /* HWSEE_V1540 這一區才是她要的：不管有沒有分數，交過的每一筆都在，點進去看原文 */
-  const subSec='<div class="sp-h2" style="margin-top:20px">📄 他交過的東西 <span class="n">點「看他寫了什麼」就會跳到批改畫面</span></div>'
+  const subSec='<div class="sp-h2" style="margin-top:20px">📄 他交過的東西 <span class="n">點一列就看他寫了什麼</span></div>'
     +spSubsHtml(s.id);
   return head+dueSec+subSec+doneSec;}
 
