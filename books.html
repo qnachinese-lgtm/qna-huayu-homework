@@ -1049,6 +1049,14 @@ a.brand:focus-visible{outline:2px solid #9db3d6;outline-offset:4px}
 .rdelall.sure{background:#c0392b;color:#fff;border-color:#c0392b}
 .rhead{flex-wrap:wrap}
 </style>
+<style>
+/* REC_KIND 錄音名單分得出老師、學生：老師帳號排最後、深藍頭像「師」 */
+.rkind{font-family:var(--kai);display:inline-block;font-size:11px;line-height:1.6;padding:0 7px;border-radius:999px;background:#eef3fa;color:#3d5f93;margin-right:6px;vertical-align:1px;font-style:normal}
+.rkind.t{background:#1f3f73;color:#fff}
+.rhn b .rkind{margin-left:8px;font-size:12px}
+.tch .rav{background:#1f3f73;color:#fff}
+.rstu button.tch{margin-top:10px;border-top:1px dashed #e3e0d6!important;border-radius:0 0 12px 12px!important;padding-top:14px!important}
+</style>
 <section id="reader" class="reader">
   <div class="rtop"><button class="rb" id="back" aria-label="回書架"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>書架</span></button><h2 id="rtitle"></h2>
     <button class="pill tool" id="clsBtn" hidden>🖥 上課模式</button>
@@ -1666,14 +1674,14 @@ async function recs(){
   const when=t=>{try{const d=new Date(t);if(isNaN(d))return'';return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日一二三四五六'[d.getDay()]}）${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){return''}};
   let who='';const key=r=>r.uid||r.email||r.name||'?';
   const draw=()=>{const q=($('#rq').value||'').trim().toLowerCase();
-    const byStu={};rows.forEach(r=>{const k=key(r);(byStu[k]=byStu[k]||{k,name:r.name||r.email||'學生',email:r.email||'',all:0,nw:0,last:''});const g=byStu[k];g.all++;if(!r.heard)g.nw++;if(String(r.created_at)>g.last)g.last=String(r.created_at)});
-    let stus=Object.values(byStu).filter(g=>!q||g.name.toLowerCase().includes(q)||g.email.toLowerCase().includes(q)).sort((a,b)=>(b.nw-a.nw)||b.last.localeCompare(a.last));
+    const byStu={};rows.forEach(r=>{const k=key(r);(byStu[k]=byStu[k]||{k,name:r.name||r.email||'學生',email:r.email||'',all:0,nw:0,last:''});const g=byStu[k];if(r.email&&window.TEACHER_EMAIL&&String(r.email).toLowerCase()===String(TEACHER_EMAIL).toLowerCase())g.tch=1;g.all++;if(!r.heard)g.nw++;if(String(r.created_at)>g.last)g.last=String(r.created_at)});
+    let stus=Object.values(byStu).filter(g=>!q||g.name.toLowerCase().includes(q)||g.email.toLowerCase().includes(q)).sort((a,b)=>((a.tch||0)-(b.tch||0))||(b.nw-a.nw)||b.last.localeCompare(a.last));
     if(f==='new')stus=stus.filter(g=>g.nw>0);
     if(who&&!stus.find(g=>g.k===who))who='';if(!who&&stus[0])who=stus[0].k;
-    $('#rstu').innerHTML=stus.length?stus.map(g=>`<button type="button" data-k="${esc(g.k)}" class="${g.k===who?'on':''}"><i class="rav">${esc((g.name||'?').trim().charAt(0))}</i><span class="rnm"><b>${esc(g.name)}</b><small>共 ${g.all} 段</small></span>${g.nw?`<em class="rbadge">${g.nw}</em>`:''}</button>`).join(''):`<p>${q?'找不到這個學生。':(f==='new'?'全部都聽過了 🎉':'還沒有學生錄音。')}</p>`;
+    $('#rstu').innerHTML=stus.length?stus.map(g=>`<button type="button" data-k="${esc(g.k)}" class="${g.k===who?'on':''}${g.tch?' tch':''}"><i class="rav">${g.tch?'師':esc((g.name||'?').trim().charAt(0))}</i><span class="rnm"><b>${esc(g.name)}</b><small>${g.tch?'<span class="rkind t">老師帳號</span>':'<span class="rkind">學生</span>'}共 ${g.all} 段</small></span>${g.nw?`<em class="rbadge">${g.nw}</em>`:''}</button>`).join(''):`<p>${q?'找不到這個學生。':(f==='new'?'全部都聽過了 🎉':'還沒有學生錄音。')}</p>`;
     const list=rows.filter(r=>key(r)===who&&(f==='all'||!r.heard));
     const g=byStu[who];
-    $('#rrows').innerHTML=!g?'':`<div class="rhead"><i class="rav big">${esc((g.name||'?').trim().charAt(0))}</i><div class="rhn"><b>${esc(g.name)}</b><span>${esc(g.email)}</span></div>${g.nw?'<button type="button" class="rall">全部標成聽過</button>':''}<button type="button" class="rdelall">刪除全部</button></div>`+(list.length?list.map(r=>`<div class="rr2${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="rpl"><button type="button" class="rpb" aria-label="播放"><svg viewBox="0 0 20 20"><path class="ip" d="M7 4.5l9 5.5-9 5.5z"/><path class="ipa" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg></button><div class="rmeta"><div class="rt1"><b>${esc(r.title||'')}</b><span>${LV[r.lv]||''}・第 ${esc(r.page)} 頁</span>${r.heard?'<span class="rok">已聽過</span>':''}<button type="button" class="rdel" title="刪除這段錄音" aria-label="刪除這段錄音"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div><div class="rbar"><i></i></div><div class="rt2"><span class="rcur">0:00</span><span>錄音 ${esc(r.secs||0)} 秒・${when(r.created_at)}</span></div></div><audio preload="none" src="${esc(r.audio||'')}"></audio></div>
+    $('#rrows').innerHTML=!g?'':`<div class="rhead${g.tch?' tch':''}"><i class="rav big">${g.tch?'師':esc((g.name||'?').trim().charAt(0))}</i><div class="rhn"><b>${esc(g.name)}${g.tch?'<span class="rkind t">老師帳號・你自己試錄的</span>':'<span class="rkind">學生</span>'}</b><span>${esc(g.email)}</span></div>${g.nw?'<button type="button" class="rall">全部標成聽過</button>':''}<button type="button" class="rdelall">刪除全部</button></div>`+(list.length?list.map(r=>`<div class="rr2${r.heard?' done':''}" data-id="${esc(r.id)}"><div class="rpl"><button type="button" class="rpb" aria-label="播放"><svg viewBox="0 0 20 20"><path class="ip" d="M7 4.5l9 5.5-9 5.5z"/><path class="ipa" d="M6 4h3v12H6zM11 4h3v12h-3z"/></svg></button><div class="rmeta"><div class="rt1"><b>${esc(r.title||'')}</b><span>${LV[r.lv]||''}・第 ${esc(r.page)} 頁</span>${r.heard?'<span class="rok">已聽過</span>':''}<button type="button" class="rdel" title="刪除這段錄音" aria-label="刪除這段錄音"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div><div class="rbar"><i></i></div><div class="rt2"><span class="rcur">0:00</span><span>錄音 ${esc(r.secs||0)} 秒・${when(r.created_at)}</span></div></div><audio preload="none" src="${esc(r.audio||'')}"></audio></div>
       <p class="tx2">${esc(r.text||'')}</p>
       <div class="nt2"><input placeholder="留一句話給學生（可以不寫）" value="${esc(r.teacher_note||'')}"><button type="button">${r.heard?'更新留言':'聽過了'}</button></div></div>`).join(''):'<p style="color:#5d6b85">這個學生的錄音都聽過了。</p>');
     const n=rows.filter(r=>!r.heard).length;['#recN','#recN2'].forEach(k=>{const rn=$(k);if(rn)rn.textContent=n?` ${n}`:''});};
