@@ -628,7 +628,13 @@ body.admin #mgr .card,body.admin #reads .card,body.admin #recs .card{border:1px 
 <style>
 /* ===== SPINE_SHELF 書背書架 ===== */
 .spines[hidden],.pick[hidden],.books[hidden]{display:none!important}
-.sp-end{width:96px;margin-bottom:14px;pointer-events:none;grid-column:span 2;justify-self:start}
+.sp-help{grid-column:span 4;justify-self:start;align-self:end;margin:0 0 16px 14px;display:flex;align-items:flex-end;gap:4px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font:inherit}
+.sp-help .masc{width:92px;flex:none;transition:transform .25s}
+.sp-help:hover .masc{transform:translateY(-6px) rotate(-4deg)}
+.sh-say{order:2;align-self:center;margin-bottom:40px;background:#fff;border:1px solid #d9e1ec;border-radius:18px 18px 18px 4px;padding:10px 16px;font-size:16px;line-height:1.6;color:#4d5f80;box-shadow:0 6px 16px rgba(35,69,122,.12);white-space:nowrap}
+.sh-say b{color:var(--navy);font-weight:400}
+.sh-say i{display:block;font-style:normal;font-size:14px;color:var(--blue);margin-top:2px}
+.sp-help:hover .sh-say i{text-decoration:underline}
 .spines{--row:330px;--cw:74px;display:grid;grid-template-columns:repeat(auto-fill,var(--cw));grid-auto-rows:var(--row);align-items:end;justify-items:center;gap:0;padding:0 30px;border-radius:16px;
  background:#fff repeating-linear-gradient(180deg,transparent 0 calc(var(--row) - 16px),#dfe7f1 calc(var(--row) - 16px) calc(var(--row) - 12px),#c9d6e6 calc(var(--row) - 12px) var(--row));
  box-shadow:0 10px 30px rgba(35,69,122,.08);border:1px solid #e7e0cf}
@@ -645,6 +651,7 @@ body.admin #mgr .card,body.admin #reads .card,body.admin #recs .card{border:1px 
 .sp-n{font:14px var(--latin);opacity:.85}
 .sp-ok{position:absolute;right:-6px;top:72px;width:24px;height:24px;border-radius:50%;background:#fff;color:#23457a;font-size:14px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(35,69,122,.25)}
 body.spine .tfl{display:none}
+body.spine #tally{display:none}
 /* 抽出來的書 */
 .pick{position:fixed;inset:0;z-index:40;display:grid;place-items:center;perspective:1600px}
 .pk-bg{position:absolute;inset:0;background:rgba(27,44,74,.45);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
@@ -662,7 +669,8 @@ body.spine .tfl{display:none}
 .pk-x{position:absolute;right:14px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:#f1f5fb;color:var(--navy);font-size:16px}
 .pk-back{display:block;margin:12px auto 0;border:0;background:none;color:#8a93a6;font-size:16px;text-decoration:underline}
 @media(max-width:760px){
- .spines{--row:250px;--cw:52px;padding:0 10px}.sp-end{display:none}
+ .spines{--row:250px;--cw:52px;padding:0 10px}
+ .sp-help{grid-column:1/-1;margin:0 0 18px 0;justify-self:start}.sp-help .masc{width:64px}.sh-say{font-size:14px;margin-bottom:24px;white-space:normal}
  .spb{width:46px;padding-top:10px;gap:6px}.spb::before{top:40px}.spb::after{bottom:32px}
  .sp-seal{width:22px;height:22px;font-size:12px}.sp-t{font-size:17px;letter-spacing:.06em}
  .pk-in{flex-direction:column;gap:14px}.pk-book{width:min(220px,58vw)}
@@ -895,11 +903,15 @@ const plain=a=>a.map(x=>x[0]).join('');
 /* ===== SPINE_SHELF 書背書架（試做版：網址加 ?shelf=spine） ===== */
 const SPINE=new URLSearchParams(location.search).get('shelf')==='spine';
 const SPC=[['#23457a','#fff'],['#f6d76b','#23457a'],['#3f6aa6','#fff'],['#efe4c8','#23457a'],['#7fa8d8','#fff'],['#2f5a93','#fff'],['#fbf1c9','#23457a'],['#5d6b85','#fff']];
+/* 閱讀小幫手：告訴學生讀了幾本，推薦下一本，點它就打開那一本 */
+function helperPick(){const isR=b=>PR.read[b.id+'-s']||PR.read[b.id+'-a'];const n=BOOKS.filter(isR).length;const k=BOOKS.findIndex(b=>!isR(b));return {n,k};}
+function helperHTML(){const {n,k}=helperPick();const t=k<0?`<b>全部讀完了！</b>你好厲害，再挑一本喜歡的重讀吧！`:n===0?`你好！從第一本開始吧，<br>試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`:`你已經讀完 <b>${n}</b> 本了！<br>下一本試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`;
+  return `<button class="sp-help" type="button" data-k="${k<0?0:k}" aria-label="打開推薦的書"><span class="sh-say">${t}${k<0?'':'<i>點我打開 →</i>'}</span><svg class="masc" viewBox="0 0 120 140" aria-hidden="true"><use href="#mascot"/></svg></button>`}
 function renderSpines(){
   const box=$('#spines');box.hidden=false;$('#books').hidden=true;
   box.innerHTML=BOOKS.map((b,i)=>{const [bg,fg]=SPC[i%SPC.length],h=[94,100,90,97,92,99,95,91,98][i%9],w=[60,66,58,64,62,68,60,63,65][i%9];
     const read=PR.read[b.id+'-s']||PR.read[b.id+'-a'];
-    return `<button class="spb" data-b="${i}" style="--bg:${bg};--fg:${fg}" aria-label="${esc(plain(b.title))}"><span class="sp-seal">美</span><span class="sp-t">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}<span class="sp-n">${i+1}</span></button>`}).join('')+'<svg class="masc sp-end" viewBox="0 0 120 140" aria-hidden="true"><use href="#mascot"/></svg>';
+    return `<button class="spb" data-b="${i}" style="--bg:${bg};--fg:${fg}" aria-label="${esc(plain(b.title))}"><span class="sp-seal">美</span><span class="sp-t">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}<span class="sp-n">${i+1}</span></button>`}).join('')+helperHTML();
 }
 function pickBook(i,el){
   const b=BOOKS[i],pk=$('#pick');pk.dataset.b=i;
@@ -916,7 +928,7 @@ function pickBook(i,el){
 function unpick(){const pk=$('#pick');pk.classList.remove('on');document.querySelectorAll('.spb.out').forEach(x=>x.classList.remove('out'));setTimeout(()=>{pk.hidden=true},250)}
 if(SPINE){
   document.body.classList.add('spine');
-  $('#spines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
+  $('#spines').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);return;}const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#pick').addEventListener('click',e=>{if(e.target.classList.contains('pk-bg'))unpick()});
   $('#pkX').onclick=unpick;$('#pkBack').onclick=unpick;
   $('#pkGo').onclick=()=>{const i=+$('#pick').dataset.b;unpick();idx=0;open(i)};
