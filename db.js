@@ -204,3 +204,13 @@
   function go() { if (document.getElementById('supp-plug-js')) return; var s = document.createElement('script'); s.id = 'supp-plug-js'; s.src = 'supp-plug.js?v=2049'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ══════ BOOKS_LOADER 繪本館外掛（BOOKS_V1）══════
+   老師後台（teacher.html）和學生端（student.html）自動載入 books-plug.js：
+   老師「教學」下拉多一個「📖 繪本館」，學生首頁多一張「繪本館」卡片。
+   繪本本身在 books.html，圖和音檔在 picbook/。跟漢字遊戲一樣，teacher.html／student.html 不用寫任何東西。這一段請保留。 */
+(function () {
+  if (!/\/(teacher|student)(\.html)?$/.test(location.pathname)) return;
+  function go() { if (document.getElementById('books-plug-js')) return; var s = document.createElement('script'); s.id = 'books-plug-js'; s.src = 'books-plug.js?v=1'; document.body.appendChild(s); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
