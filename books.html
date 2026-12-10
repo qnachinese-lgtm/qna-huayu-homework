@@ -927,40 +927,39 @@ if(SPINE){
 let pulling=false;
 async function pullOpen(i,el){
   if(pulling)return;pulling=true;const b=BOOKS[i];
-  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(red){idx=0;open(i);pulling=false;return;}
-  const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
-  const H=Math.min(innerHeight*.6,440),W=H*.75,D=r.width*H/r.height,sc=r.height/H;
-  const X0=innerWidth/2-W/2,Y0=innerHeight/2-H/2;
-  const bg=document.createElement('div');bg.className='fly-bg';
-  const fly=document.createElement('div');fly.className='fly';
-  fly.style.cssText=`width:${W}px;height:${H}px;left:${X0}px;top:${Y0}px;--D:${D}px;--W:${W}px`;
-  fly.innerHTML=`<div class="fx-spine" style="background:${cs.backgroundColor};color:${cs.color}">${el.innerHTML}</div><div class="fx-front"><img src="${esc(b.cover)}" alt=""><div class="fx-in"><img src="${esc(b.cover)}" alt=""></div></div>`;
-  const front=fly.querySelector('.fx-front');
-  // 1. 從書架往上抽出
-  await el.animate([{transform:'translateY(0)'},{transform:`translateY(${-Math.min(r.height*.55,150)}px)`}],{duration:520,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
-  const r2=el.getBoundingClientRect(),cx=r2.left+r2.width/2-innerWidth/2,cy=r2.top+r2.height/2-innerHeight/2;
-  document.body.append(bg,fly);el.style.visibility='hidden';
-  // 2. 轉成封面、飛到中間；背景慢慢換成閱讀頁的底色
-  bg.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-in-out',fill:'forwards'});
-  await fly.animate([
-    {transform:`translate(${cx}px,${cy}px) scale(${sc}) rotateY(90deg)`},
-    {transform:`translate(${cx*.4}px,${cy*.4-24}px) scale(${(sc+1)/2}) rotateY(40deg)`,offset:.55},
-    {transform:'translate(0,0) scale(1) rotateY(0deg)'}],{duration:900,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
-  // 3. 後面先把書打開（被底色蓋住看不到），量好封面那一頁的位置
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){idx=0;open(i);pulling=false;return;}
+  const cs=getComputedStyle(el),spineHTML=el.innerHTML,spBg=cs.backgroundColor,spFg=cs.color;
+  const bg=document.createElement('div');bg.className='fly-bg';document.body.append(bg);
+  // 1. 書從書架往上抽出，背景同時慢慢換成閱讀頁的底色
+  const up=-Math.min(el.offsetHeight*.55,150);
+  bg.animate([{opacity:0},{opacity:1}],{duration:700,delay:250,easing:'ease-in-out',fill:'forwards'});
+  await el.animate([{transform:'translateY(0)'},{transform:`translateY(${up}px)`}],{duration:520,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
+  const r=el.getBoundingClientRect();
+  await new Promise(z=>setTimeout(z,450));
+  // 2. 底色蓋住以後，在後面把書打開、量好右頁（書名頁）和左頁（封面圖）的位置
   idx=0;open(i);await new Promise(z=>requestAnimationFrame(()=>requestAnimationFrame(z)));
-  const pg=document.querySelector('.track .page'),sp=pg&&pg.querySelector('.cvsp'),im=sp&&sp.querySelector('img'),tp=sp&&sp.querySelector('.tp');
-  const wide=im&&tp&&tp.getBoundingClientRect().left>im.getBoundingClientRect().left+10;
-  const T=(wide?tp:(pg||fly)).getBoundingClientRect();
-  const tx=T.left-X0,ty=T.top-Y0,sx=T.width/W,sy=T.height/H;
-  // 4. 闔著的書移到右頁的位置，同時底色退掉、書名頁露出來
-  bg.animate([{opacity:1},{opacity:0}],{duration:600,delay:150,easing:'ease-out',fill:'forwards'});
-  await fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${tx}px,${ty}px) scale(${sx},${sy})`}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
-  // 5. 封面往左翻開，剛好落在左頁的圖上（手機一頁一頁，就直接淡出）
-  if(wide){fly.style.transformOrigin='0 0';
-    await front.animate([{transform:'translateZ(calc(var(--D)/2)) rotateY(0deg)'},{transform:'translateZ(calc(var(--D)/2)) rotateY(-180deg)'}],{duration:850,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
-  }else await fly.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).finished;
-  fly.remove();bg.remove();el.style.visibility='';el.getAnimations().forEach(a=>a.cancel());pulling=false;
+  const pg=document.querySelector('.track .page'),sp=pg&&pg.querySelector('.cvsp'),L=sp&&sp.querySelector('img'),R=sp&&sp.querySelector('.tp');
+  const wide=!!(L&&R&&R.getBoundingClientRect().left>L.getBoundingClientRect().left+10);
+  const T=(wide?R:pg).getBoundingClientRect(),W=T.width,H=T.height,sc=r.height/H,D=r.width/sc;
+  if(wide)L.style.visibility='hidden';
+  const fly=document.createElement('div');fly.className='fly';
+  fly.style.cssText=`width:${W}px;height:${H}px;left:${T.left}px;top:${T.top}px;--D:${D}px;--W:${W}px`;
+  fly.innerHTML=`<div class="fx-spine" style="background:${spBg};color:${spFg}">${spineHTML}</div><div class="fx-front"><img src="${esc(b.cover)}" alt=""><div class="fx-in"><img src="${esc(b.cover)}" alt=""></div></div>`;
+  document.body.append(fly);
+  const front=fly.querySelector('.fx-front');
+  const dx=r.left+r.width/2-(T.left+W/2),dy=r.top+r.height/2-(T.top+H/2);
+  // 3. 從書背轉成封面，直接飛到右頁的位置；底色退掉，露出攤開的閱讀頁
+  bg.getAnimations().forEach(a=>a.cancel());bg.style.opacity=1;
+  bg.animate([{opacity:1},{opacity:0}],{duration:700,delay:350,easing:'ease-out',fill:'forwards'});
+  await fly.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(${sc}) rotateY(90deg)`},
+    {transform:`translate(${dx*.45}px,${dy*.45-30}px) scale(${(sc+1)/2}) rotateY(45deg)`,offset:.5},
+    {transform:'translate(0,0) scale(1) rotateY(0deg)'}],{duration:1100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
+  // 4. 封面往左翻開，剛好蓋到左頁的圖（手機一次一頁，就直接淡出）
+  if(wide)await front.animate([{transform:'translateZ(calc(var(--D)/2)) rotateY(0deg)'},{transform:'translateZ(calc(var(--D)/2)) rotateY(-180deg)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+  else await fly.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).finished;
+  if(L)L.style.visibility='';
+  fly.remove();bg.remove();el.getAnimations().forEach(a=>a.cancel());pulling=false;
 }
 function renderShelf(){
   if(typeof SPINE!=='undefined'&&SPINE)renderSpines();
