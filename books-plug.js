@@ -17,7 +17,7 @@ if (isTeacher){
         var ref = p.querySelector('[data-py-menu]') || p.querySelector('button[data-id="hanzi"]') || p.querySelector('button[data-id="lessons"]'); if (!ref) return;
         var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-book-menu', '1');
         b.textContent = '📖 繪本館';
-        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); window.open('books.html', '_blank', 'noopener'); });
+        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); location.href = 'books.html'; /* SAMETAB_V2125 Quinn：「已經登入了，點進去繪本館為什麼還要登入一次？」——沒勾「記住我」的登入只在這個分頁有效，開新分頁就變成沒登入；改成同一頁打開 */ });
         ref.insertAdjacentElement('afterend', b);
       });
     }catch(x){}

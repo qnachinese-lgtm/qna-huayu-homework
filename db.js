@@ -219,6 +219,6 @@
    繪本本身在 books.html，圖和音檔在 picbook/。跟漢字遊戲一樣，teacher.html／student.html 不用寫任何東西。這一段請保留。 */
 (function () {
   if (!/\/(teacher|student)(\.html)?$/.test(location.pathname)) return;
-  function go() { if (document.getElementById('books-plug-js')) return; var s = document.createElement('script'); s.id = 'books-plug-js'; s.src = 'books-plug.js?v=1'; document.body.appendChild(s); }
+  function go() { if (document.getElementById('books-plug-js')) return; var s = document.createElement('script'); s.id = 'books-plug-js'; s.src = 'books-plug.js?v=2125'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
