@@ -1,4 +1,4 @@
-/* NAVTIDY_V2060 Quinn：「一堆功能，太難用了」「還是不夠乾淨」
+/* NAVTIDY_V2061 Quinn：「一堆功能，太難用了」「還是不夠乾淨」
    上方只剩 6 個字，點了直接到那一頁（不再有下拉）：今日總覽／學生／作業／教材／收費／留學
    其他所有功能收在最右邊「☰ 全部」，打開是一張分好類的清單。原本的按鈕都還在（藏起來），這裡只是代按，功能和權限都不變。 */
 (function(){
@@ -43,7 +43,7 @@
     var all=nav.querySelector('.nt-all');
     if(!all){all=document.createElement('div');all.className='tn-i nt-i nt-all';
       all.innerHTML='<button class="tn-b" type="button" aria-expanded="false">☰ 全部</button><div class="nt-mega" role="menu"></div>';
-      all.querySelector('.tn-b').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var on=!all.classList.contains('open');all.classList.toggle('open',on);this.setAttribute('aria-expanded',String(on));});}
+      all.querySelector('.tn-b').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var on=!all.classList.contains('open');all.classList.toggle('open',on);if(on)place(all);this.setAttribute('aria-expanded',String(on));});}
     if(prev.nextElementSibling!==all)prev.insertAdjacentElement('afterend',all);
     var m=all.querySelector('.nt-mega'),sig=[],html=[];
     GROUPS.forEach(function(g){var rows=[];g.s.forEach(function(sel){var o=find(nav,sel);if(o&&shown(o))rows.push({o:o,l:label(o,sel),n:cnt(o),on:o.classList.contains('on')});});
@@ -57,19 +57,23 @@
           b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closeAll();r.o.click();});sec.appendChild(b);});
         m.appendChild(sec);});}
   }
+  /* V2061：清單照按鈕的位置往右展開，不會被左邊切掉 */
+  function place(all){var m=all.querySelector('.nt-mega'),r=all.getBoundingClientRect();if(innerWidth<=860){m.style.left=m.style.top='';return;}
+    var w=Math.min(720,innerWidth*.92);m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(16,Math.min(r.left-16,innerWidth-w-16))+'px';}
+  addEventListener('resize',function(){var a=document.querySelector('#tnav .nt-all.open');if(a)place(a);});
   function closeAll(){document.querySelectorAll('#tnav .nt-all.open').forEach(function(i){i.classList.remove('open');var b=i.querySelector('.tn-b');if(b)b.setAttribute('aria-expanded','false');});}
   var css=document.createElement('style');css.textContent=
     '#tnav .tn-i.nt-hide{display:none!important}'
    +'#tnav .nt-d .nt-c{display:none}'
    +'#tnav .nt-all{position:relative}'
-   +'#tnav .nt-all .nt-mega{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:500;background:#fff;border:1px solid #DCE5F0;border-radius:14px;box-shadow:0 18px 40px rgba(22,32,46,.14);padding:16px 18px;width:min(720px,92vw);grid-template-columns:repeat(4,1fr);gap:14px 20px}'
+   +'#tnav .nt-all .nt-mega{display:none;position:fixed;z-index:500;background:#fff;border:1px solid #DCE5F0;border-radius:14px;box-shadow:0 18px 40px rgba(22,32,46,.14);padding:16px 18px;width:min(720px,92vw);grid-template-columns:repeat(4,1fr);gap:14px 20px}'
    +'#tnav .nt-all.open .nt-mega{display:grid}'
    +'#tnav .nt-gh{font-size:12px;color:#8E9CAF;letter-spacing:.06em;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid #EEF2F7}'
    +'#tnav .nt-mega .nt-px{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;font-size:14px;color:#16202E}'
    +'#tnav .nt-mega .nt-px:hover{background:#F1F5FA}'
    +'#tnav .nt-mega .nt-px.on{color:#1E4C86;font-weight:600}'
    +'#tnav .nt-mega .nt-px em{font-style:normal;font-size:11px;padding:2px 6px;border-radius:999px;background:#E8EEF7;color:#1E4C86;font-weight:600}'
-   +'@media(max-width:860px){#tnav .nt-all .nt-mega{position:static;width:auto;grid-template-columns:repeat(2,1fr);box-shadow:none;margin-top:6px}}';
+   +'@media(max-width:860px){#tnav .nt-all .nt-mega{position:static!important;width:auto;grid-template-columns:repeat(2,1fr);box-shadow:none;margin-top:6px}}';
   document.head.appendChild(css);
   var raf=0;function kick(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;try{build();}catch(e){}});}
   var n=0,t=setInterval(function(){var nav=document.getElementById('tnav');if(nav){clearInterval(t);build();
