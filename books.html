@@ -1251,6 +1251,8 @@ body.admin #mgr td,body.admin #mgr th{white-space:nowrap}
 .game .opts{grid-template-columns:repeat(2,1fr)!important}
 .game .prog span{color:#cfd9e8}.game .prog span.ok{color:#E0A33A}
 @media(max-width:600px){.game .hear{width:52px!important;height:52px!important}.game .hear svg{width:24px;height:24px}.game .q.qh{gap:14px}}
+/* OWNER_ONLY gate */
+#g-body #lo{width:100%;white-space:nowrap;justify-content:center;height:48px!important;min-height:0!important;flex:none!important}
 /* REC_DOCK 錄音全部在下方工具列：麥克風按一下開始、再按一下停止；錄好以後旁邊出現 聽聽看／重錄／送給老師 三個圖示 */
 .dk-recx{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
 .dk-recx[hidden]{display:none!important}
@@ -1923,6 +1925,12 @@ function locked(u){
   err('');$('#lo').onclick=()=>firebase.auth().signOut();
 }
 function letIn(u,label,me){
+  /* OWNER_ONLY 繪本館目前只給老師（美娟）看；學生、會員先看到「準備中」 */
+  if(!me||me.role!=='owner'){window.__me=null;document.body.classList.remove('wy');$('#gate').classList.remove('hide');
+    $('#g-body').innerHTML=`<p>你好，${esc(label||u.email||'')}！<br>小小繪本館正在準備中，<br>完成後老師會通知你，敬請期待！</p>
+    <p style="font-size:16px">聯絡老師：qnachinese@gmail.com</p>
+    <button class="gbtn ghost" id="lo" type="button">換一個帳號登入</button>`;
+    err('');$('#lo').onclick=()=>firebase.auth().signOut();try{awOut()}catch(e){};return;}
   window.__me=Object.assign({uid:u.uid,email:u.email||'',name:label},me||{});
   /* WENYAN_TEACHER 文言文版先只給老師看，學生、會員看不到 */document.body.classList.toggle('wy',window.__me.role==='owner');if(window.__wyGate)window.__wyGate();
   if(window.__me.role==='owner'&&window.__showCls)window.__showCls();
