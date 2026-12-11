@@ -1116,6 +1116,10 @@ a.brand#brandHome{gap:10px!important}
 .ctt{font-family:var(--kai,"Kaiti TC","TW-Kai","BiauKai","DFKai-SB",serif);font-size:clamp(28px,4.2vw,46px);color:#1E4C86;letter-spacing:.12em;line-height:1.2}
 .chint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:1;background:rgba(255,255,255,.92);color:#1E4C86;font-family:"Noto Serif TC",serif;font-size:14px;letter-spacing:.1em;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(22,32,46,.15);white-space:nowrap}
 @media(max-width:820px){.closed{height:auto}.cbook{width:min(100%,520px);height:auto}.ctt{font-size:28px}}
+/* RECBAR_FLOAT 錄音提示浮在上方，不把書往下推；錄音時有清楚的「停止錄音」 */
+@media(min-width:821px){body.reading #recbar{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:calc(100% - 40px);margin:0;box-shadow:0 10px 30px rgba(22,32,46,.15);border:1px solid #f0e2b6;font-family:"Noto Serif TC",serif;font-size:16px}}
+#recbar .rstop{display:inline-flex;align-items:center;gap:8px;background:#d64541!important;color:#fff!important;border:0!important;box-shadow:none!important;font-weight:700}
+#recbar .rstop i{width:11px;height:11px;background:#fff;border-radius:2px;display:block}
 /* DOCK_V3 下方工具列：一條乾淨的膠囊，頁碼＋念給我聽＋我來念 */
 body.reading .dock{display:flex!important;align-items:center;justify-content:center;width:max-content!important;max-width:calc(100% - 24px)!important;margin:14px auto 0!important;padding:6px!important;background:#fff!important;border:1px solid #e7e0cf!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(22,32,46,.10)!important}
 body.reading .dock .dk-row{display:flex;align-items:center;gap:6px}
@@ -1353,7 +1357,7 @@ function renderShelf(){
 }
 function build(){
   const L=book[lv];pages=[];
-  pages.push({html:`<div class="closed"><button class="cbook" aria-label="打開書"><img src="${esc(book.cover)}" alt=""><span class="cband"><span class="ctt ${md}">${line(book.title)}</span></span><span class="chint">點一下，打開書</span></button></div>`,closed:true,say:plain(book.title),audio:L.audio&&L.audio[0]});
+  pages.push({html:`<div class="closed"><button class="cbook" aria-label="打開書"><img src="${esc(book.cover)}" alt=""><span class="cband"><span class="ctt ${md}">${line(book.title)}</span></span></button></div>`,closed:true,say:plain(book.title),audio:L.audio&&L.audio[0]});
   pages.push({html:`<div class="sp cvsp"><img src="${esc(book.cover)}" alt=""><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${lv==='s'?'簡易版':'進階版'}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
   L.pages.forEach((p,i)=>pages.push({html:`<div class="sp"><img src="${esc(p.img)}" alt=""><div class="txt ${md}"><span class="rh">${esc(plain(book.title))}</span><div>${line(p.t)}</div><span class="pn">${i+1}</span></div></div>`,say:plain(p.t),arr:p.t,sel:'.txt .c',audio:L.audio&&L.audio[i+1]}));
   pages.push({html:`<div class="more"><div class="sec"><h3>認識生詞</h3><p style="margin:0;color:var(--mut);font-size:17px">點一下卡片，聽聽看怎麼念。</p></div><div class="vgrid">${L.vocab.map(v=>`<button class="vc" data-say="${esc(plain(v.w))}"><div class="w ${md}">${line(v.w)}</div><div class="e ${md}">${line(v.ex)}</div></button>`).join('')}</div></div>`,say:L.vocab.map(v=>plain(v.w)).join('，')});
@@ -1391,6 +1395,10 @@ function show(i){idx=i;$('#track').replaceChildren(mkArt(i));mark()}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let flipping=null;
 /* COVER_OPEN 闔起來的封面：先往右滑到右頁的位置，再像真的書一樣往左翻開 */
+function coverStep(i,smooth){
+  if(i===1&&smooth&&!calm.matches&&innerWidth>820&&document.querySelector('.track .cbook')){openCover();return}
+  stop();show(i);const c=cur();if(c&&smooth&&!calm.matches)c.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+}
 async function openCover(){
   const cb=document.querySelector('.track .cbook');flipping={};
   try{
@@ -1414,7 +1422,7 @@ async function openCover(){
 function go(i,smooth=true){
   i=Math.max(0,Math.min(pages.length-1,i));
   if(flipping)return;
-  if(idx===0&&i===1&&smooth&&!calm.matches&&innerWidth>820&&document.querySelector('.track .cbook')){openCover();return}
+  if(((idx===0&&i===1)||(idx===1&&i===0))&&cur()){coverStep(i,smooth);return}
   if(!smooth||i===idx||calm.matches||!cur()){show(i);return}
   const c=startFlip(i);c.run(0,1,640).then(()=>c.done());
 }
@@ -1609,7 +1617,7 @@ async function recStart(){
     recBar(`<span class="msg">錄好了（${secs} 秒）。先聽聽看，滿意就送給老師。</span><button data-r="play">▶ 聽聽看</button><button data-r="again">🔁 重錄</button><button class="main" data-r="send">📤 送給老師</button>`)};
   mr.start(1000);
   $('#recBtn').classList.add('rec');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';$('#recBtn').title='念完了，停下來';
-  recBar('<span class="msg">正在錄音… 請看著字，大聲念這一頁。<b id="recT">0</b> 秒</span>');
+  recBar('<span class="msg">正在錄音… 請看著字，大聲念這一頁。<b id="recT">0</b> 秒</span><button class="rstop" data-r="stop"><i></i>停止錄音</button>');
   RC.tm=setInterval(()=>{const t=Math.round((Date.now()-RC.t0)/1000);const e=$('#recT');if(e)e.textContent=t;if(t>=45)recStop()},500);
 }
 function recStop(drop){if(!RC)return;RC.drop=!!drop;try{RC.mr.stop()}catch(e){RC=null}}
@@ -1629,7 +1637,7 @@ async function recSend(){
 $('#recBtn').onclick=()=>{RC?recStop():recStart()};
 $('#recbar').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const a=b.dataset.r;
   if(a==='play'&&recUrl){stop();aud=new Audio(recUrl);aud.onended=()=>{aud=null};aud.play().catch(()=>{})}
-  if(a==='again')recStart();if(a==='send')recSend()};
+  if(a==='stop')recStop(false);if(a==='again')recStart();if(a==='send')recSend()};
 /* --- 上課模式：分享畫面時只留下書，字更大 --- */
 function setCls(on){
   document.body.classList.toggle('cls',on);$('#clsBtn').textContent=on?'結束上課模式':'🖥 上課模式';
@@ -1667,6 +1675,7 @@ addEventListener('pointermove',e=>{
   if(!drag.c){
     if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;
     const to=idx+(dx<0?1:-1);if(to<0||to>=pages.length||calm.matches){drag=null;return}
+    if(idx===0||to===0){drag=null;dragged=true;setTimeout(()=>dragged=false,350);go(to);return}
     stop();drag.c=startFlip(to);drag.dir=dx<0?1:-1;$('#track').classList.add('drag');document.body.classList.add('nosel');try{getSelection().removeAllRanges()}catch(_){};try{$('#track').setPointerCapture(e.pointerId)}catch(_){}
   }
   const W=$('#track').clientWidth;drag.c.set(Math.max(0,-dx*drag.dir)/(W*(innerWidth>820?.8:.75)));
