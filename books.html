@@ -11,7 +11,7 @@
    PICTURE: the watercolor illustrations themselves; covers on the shelf, picture + text side by side on wide screens
    COLOUR: cream paper #fdf7e8, ink navy #2a3550, brand blue #3f6aa6, sky #cfe4f7, butter yellow #f6d76b (no orange, pink, green)
    TYPE: 教育部標準楷書 subset for Chinese, Times New Roman for pinyin; LAYOUT: hero → toggles → shelf; reader is a spread that stacks on phones */
-@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=19") format("woff2");font-display:swap}
+@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=20") format("woff2");font-display:swap}
 :root{color-scheme:light;--paper:#fdf7e8;--card:#fffdf6;--ink:#2a3550;--blue:#3f6aa6;--navy:#23457a;--sky:#cfe4f7;--sun:#f6d76b;--line:#eadcb8;--mut:#7a8296;--hi:#ffe98a;
  --kai:"Times New Roman","Liberation Serif","QKai","BiauKai","DFKai-SB","標楷體","Kaiti TC",serif;--latin:"Times New Roman","Liberation Serif",Times,serif}
 *{box-sizing:border-box;min-width:0}
@@ -144,6 +144,7 @@ body.reading .hero h1,body.reading .hero p{display:none}
   <div class="spines" id="spines" hidden></div>
   <div class="myth" id="myth" hidden><div class="mhd"><h2>神話小故事</h2><span class="soon-tag" id="mythTag">即將上架</span></div><div class="spines myths" id="mythSpines" hidden></div>
     <div class="mshelf"><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="mnote">女媧、后羿、嫦娥……<br>新的故事正在畫圖中</span></div></div>
+  <div class="myth wyshelf" id="wyS"><div class="mhd"><h2>文言文漫畫</h2><span class="soon-tag">老師專用</span></div><div class="spines myths" id="wySpines"></div></div>
   <div class="pick" id="pick" hidden><div class="pk-bg"></div><div class="pk-in"><div class="pk-book" id="pkBook"><img id="pkImg" alt=""><span class="pk-ed"></span></div>
     <div class="pk-info"><button class="pk-x" id="pkX" aria-label="放回書架">✕</button><small id="pkSer"></small><h3 id="pkT"></h3><p id="pkLv"></p><div class="pk-st" id="pkSt"></div>
     <button class="go1" id="pkGo">打開這本書 <span aria-hidden="true">→</span></button><button class="pk-back" id="pkBack">放回書架</button></div></div></div>
@@ -1411,7 +1412,7 @@ const SPC=[['#23457a','#fff'],['#8a3d4a','#fff'],['#3f6aa6','#fff'],['#6b5a8a','
 function helperPick(){const isR=b=>PR.read[b.id+'-s']||PR.read[b.id+'-a'];const n=BOOKS.filter(isR).length;const k=BOOKS.findIndex(b=>!isR(b));return {n,k};}
 function helperHTML(){const {n,k}=helperPick();const t=k<0?`<b>全部讀完了！</b>你好厲害，再挑一本喜歡的重讀吧！`:n===0?`你好！從第一本開始吧，<br>試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`:`你已經讀完 <b>${n}</b> 本了！<br>下一本試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`;
   return `<button class="sp-help" type="button" data-k="${k<0?0:k}" aria-label="打開推薦的書"><span class="sh-say">${t}</span><svg class="masc" viewBox="0 0 120 140" aria-hidden="true"><use href="#mascot"/></svg></button>`}
-const SERN={history:'歷史人物小故事',myth:'神話小故事'};const serOf=b=>b.series||'history';
+const SERN={history:'歷史人物小故事',myth:'神話小故事',wenyan:'文言文漫畫'};const serOf=b=>b.series||'history';
 const volOf=b=>BOOKS.filter(x=>serOf(x)===serOf(b)).indexOf(b)+1;
 function renderSpines(){
   const box=$('#spines');box.hidden=false;$('#books').hidden=true;
@@ -1421,12 +1422,12 @@ function renderSpines(){
   box.innerHTML=BOOKS.map((b,i)=>serOf(b)==='history'?spine(b,i):'').join('');
   const ms=BOOKS.map((b,i)=>serOf(b)==='myth'?spine(b,i):'').join(''),mn=BOOKS.filter(b=>serOf(b)==='myth').length,mb=$('#mythSpines');
   if(mb){mb.hidden=!mn;mb.innerHTML=ms+(mn&&mn<12?Array.from({length:12-mn},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');
-    const mo=document.querySelector('#myth .mshelf');if(mo)mo.hidden=!!mn;const mt=$('#mythTag');if(mt)mt.textContent=mn?`上架中　${mn} / 12`:'即將上架';}const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
+    const mo=document.querySelector('#myth .mshelf');if(mo)mo.hidden=!!mn;const mt=$('#mythTag');if(mt)mt.textContent=mn?`上架中　${mn} / 12`:'即將上架';}const wy=$('#wySpines');if(wy)wy.innerHTML=BOOKS.map((b,i)=>serOf(b)==='wenyan'?spine(b,i):'').join('');const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
 }
 function pickBook(i,el){
   const b=BOOKS[i],pk=$('#pick');pk.dataset.b=i;
   $('#pkImg').src=b.cover;$('#pkT').textContent=plain(b.title);$('#pkSer').textContent=`${SERN[serOf(b)]}　第 ${volOf(b)} 冊`;
-  const s=b.s&&b.s.tocfl,a=b.a&&b.a.tocfl;$('#pkLv').innerHTML=`簡易版　${esc(s||'')}<br>進階版　${esc(a||'')}`;
+  const s=b.s&&b.s.tocfl,a=b.a&&b.a.tocfl;$('#pkLv').innerHTML=serOf(b)==='wenyan'?`文言文原文<br>${esc((b.w&&b.w.src)||'')}`:`簡易版　${esc(s||'')}<br>進階版　${esc(a||'')}`;
   const rs=PR.read[b.id+'-s'],ra=PR.read[b.id+'-a'];$('#pkSt').textContent=rs||ra?`✓ 讀完了：${[rs&&'簡易版',ra&&'進階版'].filter(Boolean).join('、')}`:'';
   pk.hidden=false;const bk=$('#pkBook');
   if(el){const r=el.getBoundingClientRect(),t=bk.getBoundingClientRect();
@@ -1439,7 +1440,7 @@ function unpick(){const pk=$('#pick');pk.classList.remove('on');document.querySe
 if(SPINE){
   document.body.classList.add('spine');
   $('#hstrip').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);}});
-  $('#mythSpines')&&$('#mythSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
+  $('#mythSpines')&&$('#mythSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});$('#wySpines')&&$('#wySpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#spines').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);return;}const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#pick').addEventListener('click',e=>{if(e.target.classList.contains('pk-bg'))unpick()});
   $('#pkX').onclick=unpick;$('#pkBack').onclick=unpick;
@@ -1497,7 +1498,7 @@ function renderShelf(){
   if(typeof SPINE!=='undefined'&&SPINE)renderSpines();
   const st=b=>{const s=PR.read[b.id+'-s'],a=PR.read[b.id+'-a'];if(!s&&!a)return'';const g=Math.max(PR.game[b.id+'-s']||0,PR.game[b.id+'-a']||0);
     return `<span class="stamp" aria-label="讀完了"><span>讀完<small>${s&&a?'簡易・進階':s?'簡易版':'進階版'}</small>${g?`<i>${'★'.repeat(g)}</i>`:''}</span></span>`};
-  $('#books').innerHTML=BOOKS.map((b,i)=>`<div class="slot"><button class="bk${lv==='w'&&!b.w?' now':''}" data-b="${i}" aria-label="${esc(plain(b.title))}"><span class="cv"><img src="${esc(b.cover)}" alt="" loading="lazy"><span class="vol">${i+1}</span>${st(b)}</span><span class="bt">${esc(plain(b.title))}</span>${b[lv]&&b[lv].tocfl?`<span class="tfl">${esc(b[lv].tocfl)}</span>`:''}</button></div>`).join('');
+  $('#books').innerHTML=BOOKS.map((b,i)=>`<div class="slot${serOf(b)==='wenyan'?' wyonly':''}"><button class="bk${lv==='w'&&!b.w?' now':''}" data-b="${i}" aria-label="${esc(plain(b.title))}"><span class="cv"><img src="${esc(b.cover)}" alt="" loading="lazy"><span class="vol">${i+1}</span>${st(b)}</span><span class="bt">${esc(plain(b.title))}</span>${b[lv]&&b[lv].tocfl?`<span class="tfl">${esc(b[lv].tocfl)}</span>`:''}</button></div>`).join('');
   const fan=$('#fan');if(fan&&!fan.dataset.ok&&BOOKS.length>2){fan.dataset.ok=1;[2,3,4].forEach((k,j)=>{const im=document.createElement('img');im.src=BOOKS[k].cover;im.alt='';im.className='f'+j;fan.prepend(im)})}
   const bc=$('#bcount');if(bc)bc.textContent=`共 ${BOOKS.filter(b=>serOf(b)==='history').length} 本`;
   const n=BOOKS.filter(b=>PR.read[b.id+'-s']||PR.read[b.id+'-a']).length,t=$('#tally');
@@ -1643,7 +1644,7 @@ function startFlip(to){
 let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
-function open(bi){if(lv==='w'&&(!BOOKS[bi].w||!document.body.classList.contains('wy'))){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
+function open(bi){if(serOf(BOOKS[bi])==='wenyan'){if(!document.body.classList.contains('wy'))return;lv='w';setTog('#lvTog button','v',lv)}if(lv==='w'&&(!BOOKS[bi].w||!document.body.classList.contains('wy'))){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
 function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>window.__recs(),50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
@@ -1850,7 +1851,7 @@ $('#track').addEventListener('dragstart',e=>e.preventDefault());
 $('#track').addEventListener('click',e=>{if(e.target.closest('.cbook')&&!(typeof dragged!=='undefined'&&dragged)){stop();go(1)}});
 document.addEventListener('keydown',e=>{if(!book)return;if(e.key==='ArrowRight'){stop();go(idx+1)}if(e.key==='ArrowLeft'){stop();go(idx-1)}});
 function setTog(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)))}
-$('#lvTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='w'&&book&&!book.w){msay('這本書還沒有文言文版');return}lv=b.dataset.v;store.set('qna-lv',lv);setTog('#lvTog button','v',lv);stop();if(book)build();else renderShelf()};
+$('#lvTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(book&&serOf(book)==='wenyan'&&b.dataset.v!=='w'){msay('這本漫畫只有文言文原文');return}if(b.dataset.v==='w'&&book&&!book.w){msay('這本書還沒有文言文版');return}lv=b.dataset.v;store.set('qna-lv',lv);setTog('#lvTog button','v',lv);stop();if(book)build();else renderShelf()};
 $('#mdTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;md=b.dataset.v;store.set('qna-md',md);setTog('#mdTog button','v',md);setTog('#mdTog2 button','v',md);if(book)build()};
 $('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;store.set('qna-rate',rate);setTog('#spd button','r',b.dataset.r)};
 setTog('#lvTog button','v',lv);setTog('#mdTog button','v',md);setTog('#spd button','r',String(rate));
@@ -2050,5 +2051,6 @@ body:not(.reading) #barSlot .bar .grp button{background:none!important;color:#6b
 body:not(.reading) #barSlot .bar .grp button[aria-pressed=true]{background:#edf3fb!important;color:var(--navy)!important;font-weight:600}
 }
 </style>
+<style>/* WENYAN_COMIC 文言文漫畫書架：只有老師看得到 */body:not(.wy) #wyS,body:not(.wy) .wyonly{display:none!important}#wyS{margin-top:22px}</style>
 </body>
 </html>
