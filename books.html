@@ -1421,24 +1421,6 @@ function coverStep(i,smooth){
   if(i===1&&smooth&&!calm.matches&&innerWidth>820&&document.querySelector('.track .cbook')){openCover();return}
   stop();show(i);const c=cur();if(c&&smooth&&!calm.matches)c.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
 }
-/* 封面翻開也用彎曲的紙：把封面切成細條，翻的時候外側慢一點，看起來像紙在彎 */
-function curlOver(fly,front,faceEl,backSrc){return new Promise(res=>{
-  const w=fly.offsetWidth,h=fly.offsetHeight,N=12,sw=w/N;front.style.visibility='hidden';
-  const root=document.createElement('div');root.style.cssText=`position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center`;
-  const strips=[];let parent=root;
-  for(let k=0;k<N;k++){const sd=document.createElement('div');sd.style.cssText=`position:absolute;top:0;height:100%;width:${sw+2.5}px;left:${k?sw:0}px;transform-style:preserve-3d;transform-origin:left center`;
-    const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;outline:1px solid transparent;background:#fffaf0';const c=faceEl.cloneNode(true);c.style.cssText+=`;inset:auto;position:absolute;left:${-k*sw}px;top:0;width:${w}px;height:${h}px;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none`;f.append(c);
-    const fl=document.createElement('i');fl.style.cssText='position:absolute;inset:0;background:#1d2a40;opacity:0';f.append(fl);
-    const bk=document.createElement('div');bk.style.cssText=`position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;transform:rotateY(180deg);background:url("${backSrc}") ${-(w-(k+1)*sw)}px 0/${w}px ${h}px no-repeat`;
-    const bl=document.createElement('i');bl.style.cssText='position:absolute;inset:0;background:#1d2a40;opacity:0';bk.append(bl);
-    sd.append(f,bk);parent.append(sd);strips.push({sd,fl,bl});parent=sd}
-  fly.append(root);
-  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,t0=performance.now(),ms=1000;
-  const step=t=>{const q=Math.min(1,(t-t0)/ms),p=ease(q),a=-180*p,curl=Math.sin(Math.PI*p)*80,inc=curl/(N-1);
-    root.style.transform=`perspective(2400px) rotateY(${a}deg)`;
-    strips.forEach((o,k)=>{o.sd.style.transform=k?`rotateY(${inc}deg)`:'';const lit=Math.abs(Math.cos((a+k*inc)*Math.PI/180)),d=(1-lit)*.26;o.fl.style.opacity=d;o.bl.style.opacity=d});
-    q<1?requestAnimationFrame(step):res()};
-  requestAnimationFrame(step)})}
 async function openCover(){
   const cb=document.querySelector('.track .cbook');flipping={};
   try{
@@ -1486,27 +1468,15 @@ function startFlip(to){
   const front=document.createElement('div');front.className='face';const back=document.createElement('div');back.className='face bk';
   leaf.append(front,back);
   let fs,bs,cast;
-  let strips=null;
   if(wide){
-    /* PAPER_CURL 像真的紙：整頁切成幾條，越靠外側翻得越慢，紙會彎；每一條依角度加明暗 */
     const hw=W/2,st=half(old,dir>0?'l':'r',hw);st.style.left=(dir>0?0:hw)+'px';
-    const fH=half(old,dir>0?'r':'l',hw),bH=half(nw,dir>0?'l':'r',hw);
+    front.append(half(old,dir>0?'r':'l',hw));back.append(half(nw,dir>0?'l':'r',hw));
     leaf.style.cssText=`width:${hw}px;height:100%;left:${dir>0?hw:0}px;transform-origin:${dir>0?'left':'right'} center`;
-    leaf.replaceChildren();
-    const N=12,sw=hw/N;strips=[];let parent=leaf;
-    for(let k=0;k<N;k++){
-      const sd=document.createElement('div');sd.className='strip';
-      sd.style.cssText=`width:${sw+2.5}px;left:${k===0?(dir>0?0:hw-sw):(dir>0?sw:-sw)}px;transform-origin:${dir>0?'left':'right'} center`;
-      const fx=dir>0?k*sw:hw-(k+1)*sw,bx=dir>0?hw-(k+1)*sw:k*sw;
-      const mk=(src,x,cls)=>{const f=document.createElement('div');f.className='sface'+cls;const c=src.cloneNode(true);c.style.left=(-x)+'px';f.append(c);const l=document.createElement('i');f.append(l);return [f,l]};
-      const [ff,fl]=mk(fH,fx,''),[bf,bl]=mk(bH,bx,' bk');
-      sd.append(ff,bf);parent.append(sd);strips.push({sd,fl,bl});parent=sd;
-    }
-    fs=document.createElement('i');bs=document.createElement('i');
-    const edge=dir>0?'right':'left';
-    cast=sh(`linear-gradient(to ${dir>0?'left':'right'},rgba(30,40,60,.28),rgba(30,40,60,0) 60%)`);cast.style.cssText+=`;left:${dir>0?0:hw}px;right:auto;width:${hw}px`;
-    const gut=sh(`linear-gradient(to ${edge},rgba(30,40,60,0) 0,rgba(30,40,60,.18) 50%,rgba(30,40,60,0) 100%)`);gut.style.cssText+=`;left:${hw-30}px;width:60px;right:auto`;strips.gut=gut;
-    ov.append(st,cast,gut,leaf);
+    const toF=dir>0?'right':'left',toB=dir>0?'left':'right';
+    fs=sh(`linear-gradient(to ${toF},rgba(42,53,80,.32),rgba(42,53,80,0) 45%)`);bs=sh(`linear-gradient(to ${toB},rgba(42,53,80,.32),rgba(42,53,80,0) 45%)`);
+    front.append(fs);back.append(bs);
+    cast=sh(`linear-gradient(to right,rgba(42,53,80,0) 20%,rgba(42,53,80,.22) 50%,rgba(42,53,80,0) 80%)`);
+    ov.append(st,cast,leaf);
   }else{
     front.append(half(dir>0?old:nw,'l',W));const b=document.createElement('div');b.className='blank';back.append(b);
     leaf.style.cssText=`width:${W}px;height:100%;left:0;transform-origin:left center`;
@@ -1522,13 +1492,6 @@ function startFlip(to){
     let a;if(wide)a=dir>0?-180*p:180*p;else a=dir>0?-180*p:-180*(1-p);
     const q=wide||dir>0?p:1-p;
     leaf.style.transform=`rotateY(${a}deg)`;
-    if(strips){const N=strips.length,curl=Math.sin(Math.PI*p)*80*(dir>0?1:-1),inc=curl/(N-1);
-      const dk=j=>{const th=(a+j*inc)*Math.PI/180;return ((1-Math.abs(Math.cos(th)))*.2).toFixed(3)},gd=dir>0?'right':'left',bd=dir>0?'left':'right';
-      strips.forEach((o,k)=>{o.sd.style.transform=k?`rotateY(${inc}deg)`:'';const d0=dk(k),d1=dk(k+1);
-        o.fl.style.opacity=1;o.bl.style.opacity=1;
-        o.fl.style.background=`linear-gradient(to ${gd},rgba(29,42,64,${d0}),rgba(29,42,64,${d1}))`;
-        o.bl.style.background=`linear-gradient(to ${bd},rgba(29,42,64,${d0}),rgba(29,42,64,${d1}))`});
-      strips.gut.style.opacity=1-Math.sin(Math.PI*p)*.6;}
     fs.style.opacity=Math.min(1,q*2);bs.style.opacity=Math.min(1,(1-q)*2);
     cast.style.opacity=Math.sin(Math.PI*q)*(wide?1:(1-q));
     if(!wide)leaf.style.opacity=q>.55?Math.max(0,(1-q)/.45):1;
