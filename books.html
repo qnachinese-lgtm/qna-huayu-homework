@@ -1496,17 +1496,20 @@ function playPage(){
 const ME=()=>window.__me||{};
 /* --- 讀完蓋章：存在自己的帳號（results，lesson_id:'__books__'），沒網路也先記在這台裝置 --- */
 const PR={read:{},game:{}};
-try{const o=JSON.parse(store.get('qna-books-pr','{}'));Object.assign(PR.read,o.read||{});Object.assign(PR.game,o.game||{})}catch(e){}
+/* PR_PER_USER 讀書進度要跟著帳號走：每個帳號在這台裝置各存一份，換帳號不會看到別人讀過的書 */
+const prKey=()=>'qna-books-pr:'+(ME().uid||'guest');
+function prLocal(){for(const k in PR.read)delete PR.read[k];for(const k in PR.game)delete PR.game[k];try{const o=JSON.parse(store.get(prKey(),'{}'));Object.assign(PR.read,o.read||{});Object.assign(PR.game,o.game||{})}catch(e){}}
+prLocal();
 let prT=0;
 function savePR(){
-  store.set('qna-books-pr',JSON.stringify(PR));clearTimeout(prT);
+  store.set(prKey(),JSON.stringify(PR));clearTimeout(prT);
   prT=setTimeout(()=>{const m=ME();if(!m.uid||!m.sid||!window.DB)return;
     DB.upsertResult('__books__',m.sid,{uid:m.uid,kind:'book',name:m.name||'',read:PR.read,game:PR.game}).catch(()=>{})},800);
 }
 async function loadPR(){
-  const m=ME();if(!m.uid||!window.DB)return;
+  prLocal();const m=ME();if(!m.uid||!window.DB){if(!book)renderShelf();return}
   try{const all=(await DB.listWhere('results','uid',m.uid))||[];MYREC=all.filter(x=>x.kind==='bookrec');const r=all.find(x=>x.lesson_id==='__books__');
-    if(r){for(const k in r.read||{})PR.read[k]=1;for(const k in r.game||{})PR.game[k]=Math.max(PR.game[k]||0,r.game[k]||0);store.set('qna-books-pr',JSON.stringify(PR))}
+    if(r){for(const k in r.read||{})PR.read[k]=1;for(const k in r.game||{})PR.game[k]=Math.max(PR.game[k]||0,r.game[k]||0);store.set(prKey(),JSON.stringify(PR))}
   }catch(e){}
   if(!book)renderShelf();else recUI();
 }
