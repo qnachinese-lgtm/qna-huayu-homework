@@ -179,7 +179,7 @@
    老師後台（teacher.html）自動載入 books-btn.js，右上角出現「小小繪本館」書本圖示（開新分頁）。這一段請保留。 */
 (function () {
   if (!/\/teacher(\.html)?$/.test(location.pathname)) return;
-  function go() { if (document.getElementById('books-btn-js')) return; var s = document.createElement('script'); s.id = 'books-btn-js'; s.src = 'books-btn.js?v=1'; document.body.appendChild(s); }
+  function go() { if (document.getElementById('books-btn-js')) return; var s = document.createElement('script'); s.id = 'books-btn-js'; s.src = 'books-btn.js?v=2'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 
