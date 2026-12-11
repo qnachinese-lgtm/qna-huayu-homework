@@ -1351,7 +1351,7 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const LVN={s:'簡易版',a:'進階版',w:'文言文版'};let BOOKS=[],book=null,lv=store.get('qna-lv','s'),md=store.get('qna-md','py'),rate=+store.get('qna-rate','0.8'),idx=0,pages=[];
+const LVN={s:'簡易版',a:'進階版',w:'文言文版'};window.__wyGate=()=>{if(lv==='w'&&!document.body.classList.contains('wy')){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv);if(typeof renderShelf==='function'&&BOOKS.length)renderShelf()}};let BOOKS=[],book=null,lv=store.get('qna-lv','s'),md=store.get('qna-md','py'),rate=+store.get('qna-rate','0.8'),idx=0,pages=[];
 
 function zy(z){
   if(!z)return'';
@@ -1611,7 +1611,7 @@ function startFlip(to){
 let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
-function open(bi){if(lv==='w'&&!BOOKS[bi].w){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
+function open(bi){if(lv==='w'&&(!BOOKS[bi].w||!document.body.classList.contains('wy'))){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
 function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>window.__recs(),50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
@@ -1835,7 +1835,7 @@ function wmUser(){let el=document.getElementById('wmk');if(!el){el=document.crea
 setInterval(()=>{const k=JSON.stringify([window.__me&&window.__me.uid]);if(k!==wmUser.k){wmUser.k=k;wmUser()}},1500);
 function route(){
   const m=location.hash.match(/^#([a-z]+)-([saw])-(\d+)$/);
-  if(m){const bi=BOOKS.findIndex(b=>b.id===m[1]);if(bi>=0){lv=m[2];setTog('#lvTog button','v',lv);idx=+m[3];if(book!==BOOKS[bi])open(bi);else build();return}}
+  if(m){const bi=BOOKS.findIndex(b=>b.id===m[1]);if(bi>=0){lv=m[2]==='w'&&!document.body.classList.contains('wy')?'s':m[2];setTog('#lvTog button','v',lv);idx=+m[3];if(book!==BOOKS[bi])open(bi);else build();return}}
   if(book)shelf();
 }
 window.addEventListener('hashchange',route);
@@ -1891,6 +1891,7 @@ function locked(u){
 }
 function letIn(u,label,me){
   window.__me=Object.assign({uid:u.uid,email:u.email||'',name:label},me||{});
+  /* WENYAN_TEACHER 文言文版先只給老師看，學生、會員看不到 */document.body.classList.toggle('wy',window.__me.role==='owner');if(window.__wyGate)window.__wyGate();
   if(window.__me.role==='owner'&&window.__showCls)window.__showCls();
   err('');$('#gate').classList.add('hide');
   let w=$('#who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.body.appendChild(w);}
@@ -1999,6 +2000,7 @@ else firebase.auth().onAuthStateChanged(async u=>{
    if(rd){if(bar.previousElementSibling!==home)home.after(bar)}else if(bar.parentElement!==slot)slot.appendChild(bar)};
  place();new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});})();
 </script>
+<style>/* WENYAN 文言文版：只有老師看得到按鈕 */#lvTog button[data-v=w]{display:none}body.wy #lvTog button[data-v=w]{display:inline-flex;align-items:center;justify-content:center}</style>
 <style>/* WENYAN 文言文版：沒有文言文版的書變淡 */.spb.now,.bk.now{opacity:.35;filter:grayscale(.6)}</style>
 <style>/* MOBILE_BAR 手機：書架上的版本、標音各佔一行，按鈕平均分配，不撐寬頁面 */@media(max-width:600px){body:not(.reading) #barSlot{flex:1 1 100%;width:100%;min-width:0;margin-left:0}body:not(.reading) #barSlot .bar{flex-wrap:wrap!important;width:100%!important;max-width:100%!important;row-gap:8px}body:not(.reading) #barSlot .bar>.grp:not(.spd){flex:1 1 100%;display:flex;min-width:0}body:not(.reading) #barSlot .bar>.grp:not(.spd) button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}}</style>
 </body>
