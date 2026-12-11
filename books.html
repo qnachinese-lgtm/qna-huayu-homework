@@ -746,6 +746,7 @@ body.spine #tally{display:none}
 .fx-in{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden}.fx-in img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px 0 0 8px}
 .fly-bg{position:fixed;inset:0;z-index:44;background:#f6f2e9;pointer-events:none;opacity:0}
 .fly{transform-origin:50% 50%}
+.fx-cb{transform-style:preserve-3d}.fx-cb>.cbook{box-shadow:0 18px 40px rgba(22,32,46,.22)!important}
 .fx-front>img{backface-visibility:hidden}
 .fx-spine{left:calc(var(--W)/2 - var(--D)/2);width:var(--D);transform:rotateY(-90deg) translateZ(calc(var(--W)/2));display:flex;flex-direction:column;align-items:center;padding:4% 0;gap:4%;border-radius:4px;overflow:hidden}
 .fx-spine .sp-ok{display:none}
@@ -1118,10 +1119,10 @@ a.brand#brandHome{gap:10px!important}
 /* DOCK_V3 下方工具列：一條乾淨的膠囊，頁碼＋念給我聽＋我來念 */
 body.reading .dock{display:flex!important;align-items:center;justify-content:center;width:max-content!important;max-width:calc(100% - 24px)!important;margin:14px auto 0!important;padding:6px!important;background:#fff!important;border:1px solid #e7e0cf!important;border-radius:999px!important;box-shadow:0 8px 24px rgba(22,32,46,.10)!important}
 body.reading .dock .dk-row{display:flex;align-items:center;gap:6px}
-body.reading .dock .pgno{display:inline-block!important;min-width:0;padding:0 14px 0 16px;font-family:"Noto Serif TC",serif;font-size:15px;color:#7A8BA3!important;letter-spacing:.06em;border-right:1px solid #ece6d6;margin-right:4px}
-body.reading .dock .play{width:auto!important;height:42px!important;padding:0 20px 0 14px!important;border-radius:999px!important;gap:8px!important;display:inline-flex!important;align-items:center}
-body.reading .dock .play #pTxt{position:static!important;width:auto!important;height:auto!important;clip:auto!important;overflow:visible!important;color:#fff;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.08em}
-body.reading .dock .dk-rec{width:42px!important;height:42px!important;background:#f3f6fb!important;border:1px solid #e1e8f2!important;color:#1E4C86}
+body.reading .dock .pgno{display:none!important;min-width:0;padding:0 14px 0 16px;font-family:"Noto Serif TC",serif;font-size:15px;color:#7A8BA3!important;letter-spacing:.06em;border-right:1px solid #ece6d6;margin-right:4px}
+body.reading .dock .play{width:46px!important;height:46px!important;padding:0!important;border-radius:50%!important;display:inline-grid!important;place-items:center}
+body.reading .dock .play #pTxt{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+body.reading .dock .dk-rec{width:46px!important;height:46px!important;background:#f3f6fb!important;border:1px solid #e1e8f2!important;color:#1E4C86}
 @media(max-width:820px){body.reading .dock{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;transform:translateX(-50%);margin:0!important;border-top:1px solid #e7e0cf!important;padding:5px!important}body.reading .dock .pgno{font-size:13px;padding:0 10px 0 12px}}
 @media(min-width:821px){body.reading .track{--bh:min(calc(100vh - 300px),calc((100vw - 80px) / 2),620px)!important}}
 </style>
@@ -1299,7 +1300,7 @@ let pulling=false;
 /* PULL_SAFE 開書動畫若中途出錯或卡住，一定收掉動畫層，直接顯示打開的書 */
 async function pullOpen(i,el){
   if(pulling)return;
-  const clean=()=>{document.querySelectorAll('.fly,.fly-bg').forEach(x=>x.remove());document.querySelectorAll('body>.spb').forEach(x=>x.remove());document.querySelectorAll('.track .cvsp img').forEach(x=>x.style.visibility='');if(el){el.style.visibility='';el.getAnimations().forEach(a=>a.cancel())}pulling=false};
+  const clean=()=>{document.querySelectorAll('.fly,.fly-bg').forEach(x=>x.remove());document.querySelectorAll('body>.spb').forEach(x=>x.remove());document.querySelectorAll('.track .cvsp img,.track .cbook').forEach(x=>x.style.visibility='');if(el){el.style.visibility='';el.getAnimations().forEach(a=>a.cancel())}pulling=false};
   const dog=setTimeout(()=>{if(pulling){clean();if(book!==BOOKS[i]){idx=0;open(i)}}},4500);
   try{await pullOpen0(i,el)}catch(e){console.warn('pullOpen',e);clean();if(book!==BOOKS[i]){idx=0;open(i)}}
   finally{clearTimeout(dog);if(pulling)clean()}
@@ -1318,30 +1319,26 @@ async function pullOpen0(i,el){
   await ghost.animate([{transform:'translateY(0)'},{transform:`translateY(${up}px)`}],{duration:520,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
   const r=ghost.getBoundingClientRect();
   await new Promise(z=>setTimeout(z,120));
-  // 2. 底色蓋住以後，在後面把書打開、量好右頁（書名頁）和左頁（封面圖）的位置
-  idx=1;open(i);await new Promise(z=>requestAnimationFrame(()=>requestAnimationFrame(z)));
-  const pg=document.querySelector('.track .page'),sp=pg&&pg.querySelector('.cvsp'),L=sp&&sp.querySelector('img'),R=sp&&sp.querySelector('.tp');
-  const wide=!!(L&&R&&R.getBoundingClientRect().left>L.getBoundingClientRect().left+10);
-  const T=(wide?R:pg).getBoundingClientRect(),W=T.width,H=T.height,sc=r.height/H,D=r.width/sc;
+  // 2. 底色蓋住以後，在後面打開書（先停在闔起來的封面），量好封面的位置
+  idx=0;open(i);await new Promise(z=>requestAnimationFrame(()=>requestAnimationFrame(z)));
+  const cb=document.querySelector('.track .cbook');if(!cb)throw new Error('nocover');
+  const T=cb.getBoundingClientRect(),W=T.width,H=T.height,sc=r.height/H,D=r.width/sc;
   if(!(W>0&&H>0&&isFinite(sc)&&sc>0))throw new Error('measure');
-  if(wide)L.style.visibility='hidden';
+  cb.style.visibility='hidden';
   const fly=document.createElement('div');fly.className='fly';
   fly.style.cssText=`width:${W}px;height:${H}px;left:${T.left}px;top:${T.top}px;--D:${D}px;--W:${W}px`;
-  fly.innerHTML=`<div class="fx-spine" style="background:${spBg};color:${spFg}">${spineHTML}</div><div class="fx-front"><img src="${esc(b.cover)}" alt=""><div class="fx-in"><img src="${esc(b.cover)}" alt=""></div></div>`;
+  fly.innerHTML=`<div class="fx-spine" style="background:${spBg};color:${spFg}">${spineHTML}</div><div class="fx-front fx-cb"></div>`;
+  const cl=cb.cloneNode(true);cl.style.visibility='';cl.style.cssText+=';width:100%;height:100%;box-shadow:none;transition:none';cl.querySelector('.chint')?.remove();fly.querySelector('.fx-front').append(cl);
   document.body.append(fly);ghost.remove();
-  const front=fly.querySelector('.fx-front');
   const dx=r.left+r.width/2-(T.left+W/2),dy=r.top+r.height/2-(T.top+H/2);
-  // 3. 從書背轉成封面，直接飛到右頁的位置；底色退掉，露出攤開的閱讀頁
+  // 3. 從書背轉成封面，飛到畫面中間，停在闔起來的封面；讓讀者自己點開
   bg.getAnimations().forEach(a=>a.cancel());bg.style.opacity=1;
   bg.animate([{opacity:1},{opacity:0}],{duration:700,delay:350,easing:'ease-out',fill:'forwards'});
   await fly.animate([
     {transform:`translate(${dx}px,${dy}px) scale(${sc}) rotateY(90deg)`},
     {transform:`translate(${dx*.45}px,${dy*.45-30}px) scale(${(sc+1)/2}) rotateY(45deg)`,offset:.5},
     {transform:'translate(0,0) scale(1) rotateY(0deg)'}],{duration:1100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
-  // 4. 封面往左翻開，剛好蓋到左頁的圖（手機一次一頁，就直接淡出）
-  if(wide)await front.animate([{transform:'translateZ(calc(var(--D)/2)) rotateY(0deg)'},{transform:'translateZ(calc(var(--D)/2)) rotateY(-180deg)'}],{duration:900,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
-  else await fly.animate([{opacity:1},{opacity:0}],{duration:350,fill:'forwards'}).finished;
-  if(L)L.style.visibility='';
+  cb.style.visibility='';
   fly.remove();bg.remove();el.style.visibility='';el.getAnimations().forEach(a=>a.cancel());pulling=false;
 }
 function renderShelf(){
@@ -1393,9 +1390,31 @@ const cur=()=>$('#track').querySelector(':scope>.page');
 function show(i){idx=i;$('#track').replaceChildren(mkArt(i));mark()}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let flipping=null;
+/* COVER_OPEN 闔起來的封面：先往右滑到右頁的位置，再像真的書一樣往左翻開 */
+async function openCover(){
+  const cb=document.querySelector('.track .cbook');flipping={};
+  try{
+    const r0=cb.getBoundingClientRect();
+    const fly=document.createElement('div');fly.className='fly';
+    fly.style.cssText=`width:${r0.width}px;height:${r0.height}px;left:${r0.left}px;top:${r0.top}px;--D:0px;--W:${r0.width}px`;
+    fly.innerHTML=`<div class="fx-front fx-cb"><div class="fx-in"><img src="${esc(book.cover)}" alt=""></div></div>`;
+    const cl=cb.cloneNode(true);cl.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;transition:none;backface-visibility:hidden';cl.querySelector('.chint')?.remove();
+    const front=fly.querySelector('.fx-front');front.prepend(cl);document.body.append(fly);
+    stop();idx=1;$('#track').replaceChildren(mkArt(1));
+    const pg=cur(),L=pg.querySelector('.cvsp>img'),R=pg.querySelector('.cvsp .tp');
+    if(L)L.style.visibility='hidden';
+    const rr=(R||pg).getBoundingClientRect(),dx=rr.left-r0.left,dy=rr.top-r0.top,k=rr.height/r0.height;
+    pg.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
+    await fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:420,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
+    await front.animate([{transform:'perspective(2200px) rotateY(0deg)'},{transform:'perspective(2200px) rotateY(-180deg)'}],{duration:850,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+    if(L)L.style.visibility='';fly.remove();
+  }catch(e){console.warn('openCover',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(1)}
+  finally{flipping=null;mark()}
+}
 function go(i,smooth=true){
   i=Math.max(0,Math.min(pages.length-1,i));
   if(flipping)return;
+  if(idx===0&&i===1&&smooth&&!calm.matches&&innerWidth>820&&document.querySelector('.track .cbook')){openCover();return}
   if(!smooth||i===idx||calm.matches||!cur()){show(i);return}
   const c=startFlip(i);c.run(0,1,640).then(()=>c.done());
 }
