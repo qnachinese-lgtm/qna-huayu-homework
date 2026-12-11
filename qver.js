@@ -11,9 +11,9 @@
     +'.qver-tag:hover{opacity:1}'
     +'.qver-bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483001;display:flex;align-items:center;gap:12px;background:#1E4C86;color:#fff;border-radius:999px;padding:9px 10px 9px 18px;box-shadow:0 10px 30px rgba(22,32,46,.28);font:600 14px/1.3 "Noto Sans TC","PingFang TC",sans-serif;max-width:calc(100vw - 24px)}'
     +'.qver-bar button{border:0;border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}.qver-bar .go{background:#fff;color:#1E4C86}.qver-bar .no{background:transparent;color:rgba(255,255,255,.75);padding:7px 8px}'
-    +'@media print{.qver-tag,.qver-bar{display:none!important}}';document.head.appendChild(s);}
-  function showTag(v){if(!v||!document.body)return;if(!tag){tag=document.createElement('div');tag.className='qver-tag';document.body.appendChild(tag);}tag.textContent=v;tag.title='目前開著的版本：'+v;}
-  function showBar(v){if(bar||!document.body)return;bar=document.createElement('div');bar.className='qver-bar';
+    +'.qver-tag.qver-new{background:#1E4C86;color:#fff;border-color:#1E4C86;opacity:1;cursor:pointer;font:600 12px/1.2 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:0;padding:5px 11px}.qver-tag.qver-new:hover{background:#16365F}'+'@media print{.qver-tag,.qver-bar{display:none!important}}';document.head.appendChild(s);}
+  function showTag(v){if(!v||!document.body)return;if(!tag){tag=document.createElement('div');tag.className='qver-tag';document.body.appendChild(tag);}if(tag.classList.contains('qver-new'))return;tag.textContent=v;tag.title='目前開著的版本：'+v;}
+  function showBar(v){/* QVERTAG_V2179 Quinn：「不要顯示在這邊，很怪」——不再從上面跳一條，改成左下角版本標籤變深藍「有新版・點這裡更新」 */if(tag){tag.textContent='有新版 '+v+'・點這裡更新';tag.classList.add('qver-new');tag.title='網站已更新到 '+v+'，點一下重新整理';tag.onclick=function(){location.reload();};}return;if(bar||!document.body)return;bar=document.createElement('div');bar.className='qver-bar';
     bar.innerHTML='<span>網站已更新到 '+v+'</span><button type="button" class="go">重新整理</button><button type="button" class="no" aria-label="先不要">✕</button>';
     bar.querySelector('.go').onclick=function(){location.reload();};
     bar.querySelector('.no').onclick=function(){bar.remove();bar=null;LOADED=v;};
