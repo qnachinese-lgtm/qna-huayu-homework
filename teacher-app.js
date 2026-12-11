@@ -10125,9 +10125,9 @@ function gqListHtml(list){
   const nStu=order.filter(k=>by[k].items.some(x=>x.pend)).length;
   const sum=pend.length?('<div class="gq-sum"><span><b>'+pend.length+'</b> 份等批改</span><span><b>'+nStu+'</b> 位學生</span>'+(maxD>=2?('<span class="'+(maxD>=7?'hot':'')+'">最久等了 <b>'+maxD+'</b> 天</span>'):'')+'</div>'):'';
   const ini=n=>{const t=String(n||'').trim();return esc(t?[...t][0].toUpperCase():'?');};
-  return sum+'<div class="gq-list">'+order.map(k=>{const g=by[k];const p=g.items.filter(x=>x.pend);
+  return sum+'<style>/* GQFOLD_V2178 Quinn：「批改的頁面不要一次全部打開」——每位學生先收起來，點名字才打開 */.gq-stu:not(.gq-open) .gq-row{display:none!important}.gq-stu>header{cursor:pointer;user-select:none}.gq-stu>header:hover{background:#EEF3FA}.gq-car{display:inline-block;color:#1E4C86;font-size:14px;width:16px;transition:transform .15s}.gq-stu.gq-open .gq-car{transform:rotate(90deg)}</style><div class="gq-list">'+order.map(k=>{const g=by[k];const p=g.items.filter(x=>x.pend);
     let d0=null;p.forEach(x=>{const d=sgWaitDays(x.ts);if(d!=null&&(d0==null||d>d0))d0=d;});
-    return '<section class="gq-stu'+(d0!=null&&d0>=7?' late':'')+'"><header><span class="gq-av" style="background:'+avColor(g.name)+'">'+ini(g.name)+'</span><b>'+snm(g.name)+'</b>'
+    return '<section data-gqk="'+esc(k)+'" class="gq-stu'+(d0!=null&&d0>=7?' late':'')+((order.length===1||(S.gqOpen&&S.gqOpen[k]))?' gq-open':'')+'"><header title="點一下打開／收起"><span class="gq-car">▸</span><span class="gq-av" style="background:'+avColor(g.name)+'">'+ini(g.name)+'</span><b>'+snm(g.name)+'</b>'
       +'<span class="gq-n">'+(p.length?(p.length+' 份待批改'):(g.items.length+' 份'))+'</span><span class="grow"></span>'+(d0!=null&&d0>=2?('<span class="gq-w '+(d0>=7?'hot':'')+'">最久 '+d0+' 天</span>'):'')+'</header>'
       +g.items.map(x=>{const key=x.kind+'::'+x.id;const m=SGKIND[x.kind]||{ic:'',lab:''};const d=x.pend?sgWaitDays(x.ts):null;
         return '<button type="button" class="gq-row'+(x.pend?'':' done')+'" data-act="sgPick" data-id="'+esc(key)+'">'
@@ -28535,3 +28535,6 @@ H.ppList=()=>{_ppList0();
       +(mine.length?'<div class="lesson-label" style="margin:14px 0 8px">👤 學生上傳的</div>':'');
     if(!mine.length)b.innerHTML=h;else b.insertAdjacentHTML('afterbegin',h);}
   if(Date.now()-LP_AT>30000)lpLoad();};
+
+/* GQFOLD_V2178 點學生名字那一列打開／收起，記住開過的 */
+document.addEventListener('click',function(e){const h=e.target&&e.target.closest&&e.target.closest('.gq-stu>header');if(!h)return;const s=h.parentNode;s.classList.toggle('gq-open');try{S.gqOpen=S.gqOpen||{};S.gqOpen[s.getAttribute('data-gqk')]=s.classList.contains('gq-open');}catch(_){}});
