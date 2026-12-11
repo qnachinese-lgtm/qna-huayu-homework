@@ -891,3 +891,20 @@
 /* VCEXBIG_V1998 */(function(){function fit(){var v=document.querySelector('.vc');if(!v)return;var zs=v.querySelectorAll('.vc-e .zh');if(!zs.length)return;var f=40;function set(){for(var i=0;i<zs.length;i++)zs[i].style.setProperty('font-size',f+'px','important');}set();while(v.scrollHeight>v.clientHeight+1&&f>20){f-=2;set();}}var t;var mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(fit,30);});function go(){var s=document.querySelector('#stage');if(s)mo.observe(s,{childList:true,subtree:true});else setTimeout(go,500);}go();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,80);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();
 
 /* WCVC_V2180 */(function(){try{const c=document.createElement('style');c.textContent='#stage .vc .wq.vc-wq{font-size:84px!important;line-height:1.1;margin:0}#stage .vc .vc-blank{color:#1E4C86;letter-spacing:2px}';document.head.appendChild(c);}catch(e){}})();
+
+/* TXSCROLL_V2181 Quinn：「這裡如果輸入文字，然後往下捲，請它保留在原位，不要跟著下來」
+   打上去的字會記住它是打在哪一個可以捲的框上；那個框往下捲，字就跟著內容一起往上走；捲出框外就先藏起來。 */
+(function(){
+  const skip = e => e.closest && e.closest('.sp-tx,.sp-txl,.sp-txbar,.sp-tbm');
+  const canSc = n => { const cs = getComputedStyle(n); return /(auto|scroll)/.test(cs.overflowY + ' ' + cs.overflowX) && (n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 2); };
+  const scOf = (x, y) => { const els = document.elementsFromPoint(x, y); for (const e of els){ if (skip(e)) continue; let n = e; while (n && n !== document.documentElement && n !== document.body){ if (canSc(n)) return n; n = n.parentElement; } break; }
+    const se = document.scrollingElement; return (se && se.scrollHeight > se.clientHeight + 2) ? se : null; };
+  const clip = b => { const sc = b._sc; if (!sc || !sc.isConnected || sc === document.scrollingElement){ b.style.visibility = ''; return; }
+    const a = sc.getBoundingClientRect(), r = b.getBoundingClientRect(), cy = r.top + Math.min(r.height / 2, 24); b.style.visibility = (cy < a.top || cy > a.bottom) ? 'hidden' : ''; };
+  const bind = b => { try { const r = b.getBoundingClientRect(); const sc = scOf(r.left + Math.min(20, r.width / 2), r.top + Math.min(20, r.height / 2)); b._sc = sc; b._sy = sc ? sc.scrollTop : 0; b._sx = sc ? sc.scrollLeft : 0; clip(b); } catch(e){} };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.classList && n.classList.contains('sp-tx')) setTimeout(() => bind(n), 30); }))).observe(document.body, { childList: true });
+  document.addEventListener('scroll', e => { const el = e.target && e.target.nodeType === 9 ? document.scrollingElement : e.target; if (!el || el.nodeType !== 1) return;
+    document.querySelectorAll('.sp-tx').forEach(b => { if (b._sc !== el) return; const dy = el.scrollTop - b._sy, dx = el.scrollLeft - b._sx;
+      if (dy) b.style.top = (parseFloat(b.style.top) - dy) + 'px'; if (dx) b.style.left = (parseFloat(b.style.left) - dx) + 'px'; b._sy = el.scrollTop; b._sx = el.scrollLeft; clip(b); }); }, true);
+  document.addEventListener('pointerup', e => { const b = e.target && e.target.closest && e.target.closest('.sp-tx'); if (b) setTimeout(() => bind(b), 30); }, true);
+})();
