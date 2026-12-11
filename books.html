@@ -240,7 +240,7 @@ body.htxt .txt>div{visibility:hidden}body.himg .sp>img{visibility:hidden}body.hi
 .flipov .page{position:absolute;top:0;margin:0}
 .flipov .sh{position:absolute;inset:0;pointer-events:none;opacity:0}
 .flipov .strip{position:absolute;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
-.flipov .sface{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffaf0}
+.flipov .sface{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fffaf0;outline:1px solid transparent}
 .flipov .sface.bk{transform:rotateY(180deg)}
 .flipov .sface>.half{position:absolute;top:0}
 .flipov .sface>i{position:absolute;inset:0;background:#1d2a40;opacity:0;pointer-events:none}
@@ -1423,18 +1423,18 @@ function coverStep(i,smooth){
 }
 /* 封面翻開也用彎曲的紙：把封面切成細條，翻的時候外側慢一點，看起來像紙在彎 */
 function curlOver(fly,front,faceEl,backSrc){return new Promise(res=>{
-  const w=fly.offsetWidth,h=fly.offsetHeight,N=14,sw=w/N;front.style.visibility='hidden';
+  const w=fly.offsetWidth,h=fly.offsetHeight,N=12,sw=w/N;front.style.visibility='hidden';
   const root=document.createElement('div');root.style.cssText=`position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center`;
   const strips=[];let parent=root;
-  for(let k=0;k<N;k++){const sd=document.createElement('div');sd.style.cssText=`position:absolute;top:0;height:100%;width:${sw+0.6}px;left:${k?sw:0}px;transform-style:preserve-3d;transform-origin:left center`;
-    const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;overflow:hidden;backface-visibility:hidden';const c=faceEl.cloneNode(true);c.style.cssText+=`;inset:auto;position:absolute;left:${-k*sw}px;top:0;width:${w}px;height:${h}px;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none`;f.append(c);
+  for(let k=0;k<N;k++){const sd=document.createElement('div');sd.style.cssText=`position:absolute;top:0;height:100%;width:${sw+2.5}px;left:${k?sw:0}px;transform-style:preserve-3d;transform-origin:left center`;
+    const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;outline:1px solid transparent;background:#fffaf0';const c=faceEl.cloneNode(true);c.style.cssText+=`;inset:auto;position:absolute;left:${-k*sw}px;top:0;width:${w}px;height:${h}px;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none`;f.append(c);
     const fl=document.createElement('i');fl.style.cssText='position:absolute;inset:0;background:#1d2a40;opacity:0';f.append(fl);
     const bk=document.createElement('div');bk.style.cssText=`position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;transform:rotateY(180deg);background:url("${backSrc}") ${-(w-(k+1)*sw)}px 0/${w}px ${h}px no-repeat`;
     const bl=document.createElement('i');bl.style.cssText='position:absolute;inset:0;background:#1d2a40;opacity:0';bk.append(bl);
     sd.append(f,bk);parent.append(sd);strips.push({sd,fl,bl});parent=sd}
   fly.append(root);
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,t0=performance.now(),ms=1000;
-  const step=t=>{const q=Math.min(1,(t-t0)/ms),p=ease(q),a=-180*p,curl=Math.sin(Math.PI*p)*55,inc=curl/(N-1);
+  const step=t=>{const q=Math.min(1,(t-t0)/ms),p=ease(q),a=-180*p,curl=Math.sin(Math.PI*p)*80,inc=curl/(N-1);
     root.style.transform=`perspective(2400px) rotateY(${a}deg)`;
     strips.forEach((o,k)=>{o.sd.style.transform=k?`rotateY(${inc}deg)`:'';const lit=Math.abs(Math.cos((a+k*inc)*Math.PI/180)),d=(1-lit)*.26;o.fl.style.opacity=d;o.bl.style.opacity=d});
     q<1?requestAnimationFrame(step):res()};
@@ -1454,7 +1454,9 @@ async function openCover(){
     const rr=(R||pg).getBoundingClientRect(),dx=rr.left-r0.left,dy=rr.top-r0.top,k=rr.height/r0.height;
     pg.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
     await fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:420,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
-    await curlOver(fly,front,cl,book.cover);
+    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(29,42,64,.0),rgba(29,42,64,.35));opacity:0;backface-visibility:hidden';cl.append(shd);
+    shd.animate([{opacity:0},{opacity:1}],{duration:850,easing:'ease-in',fill:'forwards'});
+    await front.animate([{transform:'perspective(1800px) rotateY(0deg) skewY(0deg)'},{transform:'perspective(1800px) rotateY(-70deg) skewY(-2deg)',offset:.4},{transform:'perspective(1800px) rotateY(-180deg) skewY(0deg)'}],{duration:850,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
     if(L)L.style.visibility='';fly.remove();
   }catch(e){console.warn('openCover',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(1)}
   finally{flipping=null;mark()}
@@ -1491,10 +1493,10 @@ function startFlip(to){
     const fH=half(old,dir>0?'r':'l',hw),bH=half(nw,dir>0?'l':'r',hw);
     leaf.style.cssText=`width:${hw}px;height:100%;left:${dir>0?hw:0}px;transform-origin:${dir>0?'left':'right'} center`;
     leaf.replaceChildren();
-    const N=14,sw=hw/N;strips=[];let parent=leaf;
+    const N=12,sw=hw/N;strips=[];let parent=leaf;
     for(let k=0;k<N;k++){
       const sd=document.createElement('div');sd.className='strip';
-      sd.style.cssText=`width:${sw+0.6}px;left:${k===0?(dir>0?0:hw-sw):(dir>0?sw:-sw)}px;transform-origin:${dir>0?'left':'right'} center`;
+      sd.style.cssText=`width:${sw+2.5}px;left:${k===0?(dir>0?0:hw-sw):(dir>0?sw:-sw)}px;transform-origin:${dir>0?'left':'right'} center`;
       const fx=dir>0?k*sw:hw-(k+1)*sw,bx=dir>0?hw-(k+1)*sw:k*sw;
       const mk=(src,x,cls)=>{const f=document.createElement('div');f.className='sface'+cls;const c=src.cloneNode(true);c.style.left=(-x)+'px';f.append(c);const l=document.createElement('i');f.append(l);return [f,l]};
       const [ff,fl]=mk(fH,fx,''),[bf,bl]=mk(bH,bx,' bk');
@@ -1520,7 +1522,7 @@ function startFlip(to){
     let a;if(wide)a=dir>0?-180*p:180*p;else a=dir>0?-180*p:-180*(1-p);
     const q=wide||dir>0?p:1-p;
     leaf.style.transform=`rotateY(${a}deg)`;
-    if(strips){const N=strips.length,curl=Math.sin(Math.PI*p)*55*(dir>0?1:-1),inc=curl/(N-1);
+    if(strips){const N=strips.length,curl=Math.sin(Math.PI*p)*80*(dir>0?1:-1),inc=curl/(N-1);
       strips.forEach((o,k)=>{o.sd.style.transform=k?`rotateY(${inc}deg)`:'';const th=(a+k*inc)*Math.PI/180,lit=Math.abs(Math.cos(th));
         const dark=(1-lit)*.26+(k/(N-1))*Math.sin(Math.PI*p)*.05;o.fl.style.opacity=dark;o.bl.style.opacity=dark*.9});
       strips.gut.style.opacity=1-Math.sin(Math.PI*p)*.6;}
