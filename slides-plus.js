@@ -158,8 +158,8 @@
     const list = (lm && lm[wk2]) ? [].concat(lm[wk2]).filter(Boolean) : []; /* NOTOPICIMG_V2030 Quinn：「圖片跟這個不搭，不要放圖片」——只放這一課自己的生詞圖，不再拿主題生詞圖庫的圖來補 */
     const box = st.querySelector('.center.pop'); if (!box || box.querySelector('.spimg') || st.querySelector('.vc')) return;
     /* VCARD_V1989 Quinn：「這樣設計不好看」＋給的參考圖——生詞・詞類・拼音、黃框意思、藍虛線框例句（生詞標紅）、右邊大圖 */
-    if (box.querySelector('.big')){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
-      if (it && it.r){ const r = it.r, ws = String(r[0] || ''), hl = t => { let x = E(t || ''); /* HLVAR_V2040 Quinn：「這裡的聯絡爲什麼沒有標紅色？」——生詞寫成「連絡/聯絡」這種好幾個寫法的，每一個寫法都要標紅 */ const vs = String(ws || '').split(/\s*[\/／、,，]\s*/).map(s => s.trim()).filter(Boolean).sort((a, b) => b.length - a.length); if (!vs.length) return x; const re = new RegExp(vs.map(v => E(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); return x.replace(re, m => '<em class="vc-hl">' + m + '</em>'); };
+    /* WCVC_V2180 Quinn：「猜生詞的時候畫面跟原本學生詞不一樣，請保留原本的樣子」——猜生詞也用同一張生詞卡，只是生詞換成問號、拼音先藏起來、例句裡的生詞挖空 */ const _q = box.querySelector('.wq'); if (box.querySelector('.big') || _q){ let it = null; try { it = WG(LESSON)[wi]; } catch(e){}
+      if (it && it.r){ const r = it.r, ws = String(r[0] || ''), hl = t => { let x = E(t || ''); /* HLVAR_V2040 Quinn：「這裡的聯絡爲什麼沒有標紅色？」——生詞寫成「連絡/聯絡」這種好幾個寫法的，每一個寫法都要標紅 */ const vs = String(ws || '').split(/\s*[\/／、,，]\s*/).map(s => s.trim()).filter(Boolean).sort((a, b) => b.length - a.length); if (!vs.length) return x; const re = new RegExp(vs.map(v => E(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); return x.replace(re, m => _q ? '<span class="vc-blank">＿＿</span>' : '<em class="vc-hl">' + m + '</em>'); };
         /* VCPOS_V1989 Quinn：「詞類比較不明顯」——詞類改成拼音旁邊的彩色標籤，不同詞類不同顏色 */
         const vcPosC = p => /^Adv/i.test(p) ? 'p-adv' : /^Vs/i.test(p) ? 'p-vs' : /^V/i.test(p) ? 'p-v' : /^N/i.test(p) ? 'p-n' : 'p-o';
         const pos = String(r[2] || '').replace(/^[（(]\s*|\s*[）)]$/g, '').trim();
@@ -168,11 +168,11 @@
         const tag = st.querySelector(':scope>.tag');
         st.innerHTML = (tag ? tag.outerHTML : '') + '<div class="vc pop' + (list.length ? '' : ' noimg') + '"><div class="vc-l">'
           + '<div class="vc-head">'
-          + '<span class="vc-ic">📖</span><div class="vc-wd"><div class="vc-wbox"><b class="big vc-w">' + E(ws) + '</b>' + (pos ? '<span class="vc-pos ' + vcPosC(pos) + '">' + E(pos) + '</span>' : '') + '</div><div class="py vc-py">' + E(r[1] || '') + '</div></div></div>'
+          + '<span class="vc-ic">📖</span><div class="vc-wd"><div class="vc-wbox">' + (_q ? '<span class="vc-qslot"></span>' : '<b class="big vc-w">' + E(ws) + '</b>') + (pos ? '<span class="vc-pos ' + vcPosC(pos) + '">' + E(pos) + '</span>' : '') + '</div><div class="py vc-py"' + (_q ? ' style="visibility:hidden"' : '') + '>' + E(r[1] || '') + '</div></div></div>'
           + (r[3] ? '<div class="vc-box vc-mean"><span class="vc-i">💡</span><div class="tr">' + E(r[3]) + '</div></div>' : '')
-          + (exs.length ? '<div class="vc-box vc-ex"><span class="vc-i">✏️</span><div class="vc-exl">' + exs.map(e => '<div class="vc-e"><div class="zh">' + (/^\s*A[：:]/.test(e[0]) ? hl(e[0]).replace(/\s*([B-E][：:])/g, '<br>$1') : hl(e[0])) /* ABLINE_V2036 Quinn：「如果是對話，請下行 A：／B：」 */ + '</div>' + (e[1] ? '<div class="py">' + E(e[1]) + '</div>' : '') + '</div>').join('') + '</div></div>' : '')
+          + (exs.length ? '<div class="vc-box vc-ex"><span class="vc-i">✏️</span><div class="vc-exl">' + exs.map(e => '<div class="vc-e"><div class="zh">' + (/^\s*A[：:]/.test(e[0]) ? hl(e[0]).replace(/\s*([B-E][：:])/g, '<br>$1') : hl(e[0])) /* ABLINE_V2036 Quinn：「如果是對話，請下行 A：／B：」 */ + '</div>' + (e[1] && !_q ? '<div class="py">' + E(e[1]) + '</div>' : '') + '</div>').join('') + '</div></div>' : '')
           + '</div>' + pics + '</div>';
-        st.classList.add('sp-vc');
+        st.classList.add('sp-vc'); if (_q){ const sl = st.querySelector('.vc-qslot'); if (sl){ _q.style.fontSize = ''; _q.classList.add('vc-wq'); sl.replaceWith(_q); } }
         st.querySelectorAll('.vc-r img').forEach(t => t.onclick = () => { const z = document.createElement('div'); z.className = 'wszoom'; z.innerHTML = '<img src="' + E(t.src) + '" alt="">'; z.onclick = () => z.remove(); document.body.appendChild(z); });
         return; } }
     if (!list.length) return;
@@ -889,3 +889,5 @@
 })();
 
 /* VCEXBIG_V1998 */(function(){function fit(){var v=document.querySelector('.vc');if(!v)return;var zs=v.querySelectorAll('.vc-e .zh');if(!zs.length)return;var f=40;function set(){for(var i=0;i<zs.length;i++)zs[i].style.setProperty('font-size',f+'px','important');}set();while(v.scrollHeight>v.clientHeight+1&&f>20){f-=2;set();}}var t;var mo=new MutationObserver(function(){clearTimeout(t);t=setTimeout(fit,30);});function go(){var s=document.querySelector('#stage');if(s)mo.observe(s,{childList:true,subtree:true});else setTimeout(go,500);}go();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fit,80);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);})();
+
+/* WCVC_V2180 */(function(){try{const c=document.createElement('style');c.textContent='#stage .vc .wq.vc-wq{font-size:84px!important;line-height:1.1;margin:0}#stage .vc .vc-blank{color:#1E4C86;letter-spacing:2px}';document.head.appendChild(c);}catch(e){}})();
