@@ -11,7 +11,7 @@
    PICTURE: the watercolor illustrations themselves; covers on the shelf, picture + text side by side on wide screens
    COLOUR: cream paper #fdf7e8, ink navy #2a3550, brand blue #3f6aa6, sky #cfe4f7, butter yellow #f6d76b (no orange, pink, green)
    TYPE: 教育部標準楷書 subset for Chinese, Times New Roman for pinyin; LAYOUT: hero → toggles → shelf; reader is a spread that stacks on phones */
-@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=14") format("woff2");font-display:swap}
+@font-face{font-family:"QKai";src:url("picbook/kai.woff2?v=16") format("woff2");font-display:swap}
 :root{color-scheme:light;--paper:#fdf7e8;--card:#fffdf6;--ink:#2a3550;--blue:#3f6aa6;--navy:#23457a;--sky:#cfe4f7;--sun:#f6d76b;--line:#eadcb8;--mut:#7a8296;--hi:#ffe98a;
  --kai:"Times New Roman","Liberation Serif","QKai","BiauKai","DFKai-SB","標楷體","Kaiti TC",serif;--latin:"Times New Roman","Liberation Serif",Times,serif}
 *{box-sizing:border-box;min-width:0}
@@ -110,7 +110,7 @@ body.reading .hero h1,body.reading .hero p{display:none}
 </style>
 <span id="barHome" hidden></span>
 <nav class="bar" aria-label="閱讀設定">
-  <div class="grp" id="lvTog" role="group" aria-label="版本"><span>版本</span><button data-v="s">簡易版</button><button data-v="a">進階版</button></div>
+  <div class="grp" id="lvTog" role="group" aria-label="版本"><span>版本</span><button data-v="s">簡易版</button><button data-v="a">進階版</button><button data-v="w">文言文版</button></div>
   <div class="grp" id="mdTog" role="group" aria-label="標音"><span>標音</span><button data-v="py">拼音</button><button data-v="zy">注音</button><button data-v="no">只看字</button></div>
   <div class="grp spd" id="spd" role="group" aria-label="朗讀速度"><span>速度</span><button data-r="0.6">慢慢</button><button data-r="0.8">普通</button><button data-r="1">快</button></div>
 </nav>
@@ -1312,7 +1312,7 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let BOOKS=[],book=null,lv=store.get('qna-lv','s'),md=store.get('qna-md','py'),rate=+store.get('qna-rate','0.8'),idx=0,pages=[];
+const LVN={s:'簡易版',a:'進階版',w:'文言文版'};let BOOKS=[],book=null,lv=store.get('qna-lv','s'),md=store.get('qna-md','py'),rate=+store.get('qna-rate','0.8'),idx=0,pages=[];
 
 function zy(z){
   if(!z)return'';
@@ -1350,7 +1350,7 @@ function renderSpines(){
   const box=$('#spines');box.hidden=false;$('#books').hidden=true;
   const spine=(b,i)=>{const v=volOf(b),[bg,fg]=SPC[(v-1+(serOf(b)==='myth'?3:0))%SPC.length];
     const read=PR.read[b.id+'-s']||PR.read[b.id+'-a'];
-    return `<button class="spb" data-b="${i}" style="--bg:${bg};--fg:${fg}${b.av?`;--avimg:url(&quot;picbook/${esc(b.av)}&quot;)`:''}" aria-label="${esc(plain(b.title))}">${b.av?`<span class="sp-seal sp-av"><img src="picbook/${esc(b.av)}" alt="" loading="lazy"></span>`:'<span class="sp-seal">美</span>'}<span class="sp-t${plain(b.title).length>=6?' l6':plain(b.title).length===5?' l5':''}">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}${(()=>{const m=String((b[lv]||{}).tocfl||'').match(/[ABC]\d/);return m?`<span class="sp-lv" title="TOCFL ${m[0]}">${m[0]}</span>`:''})()}<span class="sp-n">${v}</span></button>`};
+    return `<button class="spb${lv==='w'&&!b.w?' now':''}" data-b="${i}" style="--bg:${bg};--fg:${fg}${b.av?`;--avimg:url(&quot;picbook/${esc(b.av)}&quot;)`:''}" aria-label="${esc(plain(b.title))}">${b.av?`<span class="sp-seal sp-av"><img src="picbook/${esc(b.av)}" alt="" loading="lazy"></span>`:'<span class="sp-seal">美</span>'}<span class="sp-t${plain(b.title).length>=6?' l6':plain(b.title).length===5?' l5':''}">${esc(plain(b.title))}</span>${read?'<span class="sp-ok" title="讀完了">✓</span>':''}${(()=>{const m=String((b[lv]||{}).tocfl||'').match(/[ABC]\d/);return m?`<span class="sp-lv" title="TOCFL ${m[0]}">${m[0]}</span>`:''})()}<span class="sp-n">${v}</span></button>`};
   box.innerHTML=BOOKS.map((b,i)=>serOf(b)==='history'?spine(b,i):'').join('');
   const ms=BOOKS.map((b,i)=>serOf(b)==='myth'?spine(b,i):'').join(''),mn=BOOKS.filter(b=>serOf(b)==='myth').length,mb=$('#mythSpines');
   if(mb){mb.hidden=!mn;mb.innerHTML=ms+(mn&&mn<12?Array.from({length:12-mn},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');
@@ -1430,7 +1430,7 @@ function renderShelf(){
   if(typeof SPINE!=='undefined'&&SPINE)renderSpines();
   const st=b=>{const s=PR.read[b.id+'-s'],a=PR.read[b.id+'-a'];if(!s&&!a)return'';const g=Math.max(PR.game[b.id+'-s']||0,PR.game[b.id+'-a']||0);
     return `<span class="stamp" aria-label="讀完了"><span>讀完<small>${s&&a?'簡易・進階':s?'簡易版':'進階版'}</small>${g?`<i>${'★'.repeat(g)}</i>`:''}</span></span>`};
-  $('#books').innerHTML=BOOKS.map((b,i)=>`<div class="slot"><button class="bk" data-b="${i}" aria-label="${esc(plain(b.title))}"><span class="cv"><img src="${esc(b.cover)}" alt="" loading="lazy"><span class="vol">${i+1}</span>${st(b)}</span><span class="bt">${esc(plain(b.title))}</span>${b[lv]&&b[lv].tocfl?`<span class="tfl">${esc(b[lv].tocfl)}</span>`:''}</button></div>`).join('');
+  $('#books').innerHTML=BOOKS.map((b,i)=>`<div class="slot"><button class="bk${lv==='w'&&!b.w?' now':''}" data-b="${i}" aria-label="${esc(plain(b.title))}"><span class="cv"><img src="${esc(b.cover)}" alt="" loading="lazy"><span class="vol">${i+1}</span>${st(b)}</span><span class="bt">${esc(plain(b.title))}</span>${b[lv]&&b[lv].tocfl?`<span class="tfl">${esc(b[lv].tocfl)}</span>`:''}</button></div>`).join('');
   const fan=$('#fan');if(fan&&!fan.dataset.ok&&BOOKS.length>2){fan.dataset.ok=1;[2,3,4].forEach((k,j)=>{const im=document.createElement('img');im.src=BOOKS[k].cover;im.alt='';im.className='f'+j;fan.prepend(im)})}
   const bc=$('#bcount');if(bc)bc.textContent=`共 ${BOOKS.filter(b=>serOf(b)==='history').length} 本`;
   const n=BOOKS.filter(b=>PR.read[b.id+'-s']||PR.read[b.id+'-a']).length,t=$('#tally');
@@ -1439,14 +1439,14 @@ function renderShelf(){
 function build(){
   const L=book[lv];pages=[];
   pages.push({html:`<div class="closed"><button class="cbook" aria-label="打開書"><img src="${esc(book.cover)}" alt=""><span class="cband"><span class="ctt ${md}">${line(book.title)}</span></span></button></div>`,closed:true,say:plain(book.title),audio:L.audio&&L.audio[0]});
-  pages.push({html:`<div class="sp cvsp"><img src="${esc(book.cover)}" alt=""><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${lv==='s'?'簡易版':'進階版'}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
+  pages.push({html:`<div class="sp cvsp"><img src="${esc(book.cover)}" alt=""><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${LVN[lv]}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
   L.pages.forEach((p,i)=>pages.push({html:`<div class="sp"><img src="${esc(p.img)}" alt=""><div class="txt ${md}"><span class="rh">${esc(plain(book.title))}</span><div>${line(p.t)}</div><span class="pn">${i+1}</span></div></div>`,say:plain(p.t),arr:p.t,sel:'.txt .c',audio:L.audio&&L.audio[i+1]}));
   pages.push({html:`<div class="more"><div class="sec"><h3>認識生詞</h3><p style="margin:0;color:var(--mut);font-size:17px">點一下卡片，聽聽看怎麼念。</p></div><div class="vgrid">${L.vocab.map(v=>`<button class="vc" data-say="${esc(plain(v.w))}"><div class="w ${md}">${line(v.w)}</div><div class="e ${md}">${line(v.ex)}</div></button>`).join('')}</div></div>`,say:L.vocab.map(v=>plain(v.w)).join('，')});
   pages.push({html:`<div class="more"><div class="moral ${md}">${line(book.moral)}</div><div class="duo"><div class="sec qs"><h3>想一想</h3><ol class="${md}">${L.qs.map(q=>`<li>${line(q)}</li>`).join('')}</ol></div><div class="sec"><h3>故事說完了</h3><div class="sum ${md}">${line(L.sum)}</div></div></div></div>`,say:plain(book.moral)+'。'+L.qs.map(plain).join('')});
   if(L.vocab.length>=3)pages.push({html:`<div class="game"></div>`,game:true,say:''});
   [book.cover,...L.pages.map(p=>p.img)].forEach(u=>{const im=new Image();im.src=u});
   $('#dots').innerHTML=pages.map((_,i)=>`<button data-d="${i}" aria-label="到第 ${i+1} 頁"></button>`).join('');
-  $('#rtitle').innerHTML=`${esc(plain(book.title))}<small>${lv==='s'?'簡易版':'進階版'}</small>${L.tocfl?`<small class="tf">TOCFL ${esc(L.tocfl)}</small>`:''}`;
+  $('#rtitle').innerHTML=`${esc(plain(book.title))}<small>${LVN[lv]}</small>${L.tocfl?`<small class="tf">TOCFL ${esc(L.tocfl)}</small>`:''}`;
   go(Math.min(idx,pages.length-1),false);
 }
 function msay(t){const m=$('#msay');if(!m)return;m.textContent=t;m.classList.remove('pop');void m.offsetWidth;m.classList.toggle('pop',!!t)}
@@ -1571,7 +1571,7 @@ function startFlip(to){
 let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
-function open(bi){book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
+function open(bi){if(lv==='w'&&!BOOKS[bi].w){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen)setTimeout(showCoach,pulling?2600:400)}
 function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>window.__recs(),50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
@@ -1747,7 +1747,7 @@ $('#track').addEventListener('click',e=>{
   if(e.target.closest('[data-hear]')){const q=G&&G.qs[G.i];if(q)speak(plain(book[lv].vocab[q.v].w));return}
   if(e.target.closest('[data-again]')){G=null;startGame();return}
   const v=e.target.closest('.vc');if(v){speak(v.dataset.say);return}
-  const c=e.target.closest('.c');if(c){speak(c.dataset.ch);c.classList.add('on')}
+  const c=e.target.closest('.c');if(c){speak(c.dataset.ch);c.classList.add('on');if(lv==='w'&&book&&book.w&&book.w.notes&&book.w.notes[c.dataset.ch]&&isStory())msay(c.dataset.ch+'：'+book.w.notes[c.dataset.ch])}
 });
 /* 用手指或滑鼠拖著翻頁 */
 let drag=null,dragged=false;
@@ -1778,7 +1778,7 @@ $('#track').addEventListener('dragstart',e=>e.preventDefault());
 $('#track').addEventListener('click',e=>{if(e.target.closest('.cbook')&&!(typeof dragged!=='undefined'&&dragged)){stop();go(1)}});
 document.addEventListener('keydown',e=>{if(!book)return;if(e.key==='ArrowRight'){stop();go(idx+1)}if(e.key==='ArrowLeft'){stop();go(idx-1)}});
 function setTog(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)))}
-$('#lvTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.v;store.set('qna-lv',lv);setTog('#lvTog button','v',lv);stop();if(book)build();else renderShelf()};
+$('#lvTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='w'&&book&&!book.w){msay('這本書還沒有文言文版');return}lv=b.dataset.v;store.set('qna-lv',lv);setTog('#lvTog button','v',lv);stop();if(book)build();else renderShelf()};
 $('#mdTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;md=b.dataset.v;store.set('qna-md',md);setTog('#mdTog button','v',md);setTog('#mdTog2 button','v',md);if(book)build()};
 $('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;store.set('qna-rate',rate);setTog('#spd button','r',b.dataset.r)};
 setTog('#lvTog button','v',lv);setTog('#mdTog button','v',md);setTog('#spd button','r',String(rate));
@@ -1794,12 +1794,12 @@ function wmUser(){let el=document.getElementById('wmk');if(!el){el=document.crea
   el.style.backgroundImage=`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`}
 setInterval(()=>{const k=JSON.stringify([window.__me&&window.__me.uid]);if(k!==wmUser.k){wmUser.k=k;wmUser()}},1500);
 function route(){
-  const m=location.hash.match(/^#([a-z]+)-([sa])-(\d+)$/);
+  const m=location.hash.match(/^#([a-z]+)-([saw])-(\d+)$/);
   if(m){const bi=BOOKS.findIndex(b=>b.id===m[1]);if(bi>=0){lv=m[2];setTog('#lvTog button','v',lv);idx=+m[3];if(book!==BOOKS[bi])open(bi);else build();return}}
   if(book)shelf();
 }
 window.addEventListener('hashchange',route);
-window.__loadBooks=()=>fetch('picbook/books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const P=x=>x&&!/^https?:/.test(x)?'picbook/'+x:x;d.forEach(b=>{b.cover=P(b.cover);['s','a'].forEach(k=>{b[k].pages.forEach(p=>p.img=P(p.img));if(b[k].audio)b[k].audio=b[k].audio.map(P);});});BOOKS=d;renderShelf();route();loadPR()});
+window.__loadBooks=()=>fetch('picbook/books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const P=x=>x&&!/^https?:/.test(x)?'picbook/'+x:x;d.forEach(b=>{b.cover=P(b.cover);['s','a','w'].filter(k=>b[k]).forEach(k=>{b[k].pages.forEach(p=>p.img=P(p.img));if(b[k].audio)b[k].audio=b[k].audio.map(P);});});BOOKS=d;renderShelf();route();loadPR()});
 }
 </script>
 
@@ -1959,5 +1959,6 @@ else firebase.auth().onAuthStateChanged(async u=>{
    if(rd){if(bar.previousElementSibling!==home)home.after(bar)}else if(bar.parentElement!==slot)slot.appendChild(bar)};
  place();new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']});})();
 </script>
+<style>/* WENYAN 文言文版：沒有文言文版的書變淡 */.spb.now,.bk.now{opacity:.35;filter:grayscale(.6)}</style>
 </body>
 </html>
