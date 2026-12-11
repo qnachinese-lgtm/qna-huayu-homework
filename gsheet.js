@@ -144,7 +144,7 @@
     var fs=fields(),p=pane(),ov=ovEl();
     var sub='';try{var hint=p.querySelector('.sg-body > .hint');if(hint)sub=hint.textContent;}catch(e){}
     var h='<div class="gx-sheet"><div class="gx-bar"><span class="gx-who">'+esc(title())+'</span><span class="gx-sub">'+esc(sub)+'</span><span class="gx-sp"></span>'
-      +'<span class="gx-st2" id="gx-st"></span><button type="button" class="gx-done" data-gs="done">批完了 →</button></div>';
+      +'<span class="gx-st2" id="gx-st"></span></div>';/* ONEDONE_V2177 Quinn：「這裡有兩個批改的按鈕，太多餘了」——上面那顆拿掉，只留最下面 */
     var lastSec=null;
     if(fs.length){
       fs.forEach(function(f,i){var s=secOf(f);if(s&&s!==lastSec){lastSec=s;h+='<div class="gx-sec">'+esc(s.textContent||'')+'</div>';}

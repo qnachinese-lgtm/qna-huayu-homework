@@ -3084,21 +3084,21 @@ function hwDueHtml(){
   /* 作業簿和小考沒有截止日的概念，預設也一起顯示；只有「沒設截止日的課文練習」才要按「看全部」 */
   const nodueOther=all.filter(x=>x.days==null&&x.kind!=='課文練習');
   const list=showAll?all:over.concat(soon).concat(nodueOther);
-  const chip=(x)=>x.days==null?'<span class="badge">未設截止日</span>'
+  const chip=(x)=>x.days==null?'<span class="hwn-nodue">未設截止日</span>'
     :(x.days<0?`<span class="badge badge-overdue">逾期 ${-x.days} 天</span>`
     :(x.days===0?'<span class="badge badge-soon">今天到期</span>':`<span class="badge badge-soon">還有 ${x.days} 天</span>`));
   const by={},order=[];
   list.forEach(x=>{if(!by[x.sid]){by[x.sid]=[];order.push(x.sid);}by[x.sid].push(x);});
   const rows=order.map(sid=>{const its=by[sid];const nm=its[0].name;
     return `<div class="dash-row" style="flex-wrap:wrap;align-items:flex-start">
-      <b>${snm(nm)}</b><span class="muted" style="font-size:12px">${its.length} 份未交</span>
+      <b style="font-size:18px">${snm(nm)}</b><span class="hwn-n">${its.length} 份未交</span>
       <span class="grow"></span>
       <button class="btn btn-sm" data-act="hwCopy" data-id="${esc(sid)}">📋 複製提醒訊息</button>
-      <div style="flex-basis:100%;margin-top:4px">${its.map(x=>`<div style="font-size:13px;margin:2px 0">${chip(x)} <span class="tag">${esc(x.kind)}</span>${esc(x.what)}${x.draft?' <span class="muted" style="font-size:12px">（寫到一半）</span>':''}${x.due?(' <span class="muted" style="font-size:12px">截止 '+esc(x.due)+'</span>'):''}</div>`).join('')}</div></div>`;}).join('');
+      <div style="flex-basis:100%;margin-top:4px">${its.map(x=>`<div class="hwn-r">${chip(x)} <span class="tag">${esc(x.kind)}</span>${esc(x.what)}${x.draft?' <span class="muted" style="font-size:12px">（寫到一半）</span>':''}${x.due?(' <span class="muted" style="font-size:12px">截止 '+esc(x.due)+'</span>'):''}</div>`).join('')}</div></div>`;}).join('');
   const noDue=all.filter(x=>x.days==null&&x.kind==='課文練習').length;
   const head=`<div class="hint" style="margin-bottom:8px">全部未交 <b>${all.length}</b> 份　·　逾期 <b style="color:#A33227">${over.length}</b> · 七天內到期 <b style="color:#A33227">${soon.length}</b>${noDue?(' · 沒設截止日的課文練習 '+noDue):''}
     <button class="btn btn-sm btn-ghost" data-act="hwToggleAll" style="margin-left:8px">${showAll?'只看急的':'看全部未交'}</button></div>`;
-  return head+(rows||'<div class="muted" style="padding:8px 2px">沒有逾期或快到期的作業 👍　（按「看全部未交」可以看其他的）</div>')
+  return '<style>/* HWBIG_V2177 Quinn：「這裡的字會不會太小了」 */.hwn-r{font-size:16px;margin:7px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.5;color:#16202E}.hwn-r .tag{font-size:13px!important;color:#33415C!important;background:#EAF0F8!important}.hwn-r .badge{font-size:13.5px!important}.hwn-r .muted{font-size:14px!important}.hwn-n{font-size:13px;background:#1E4C86;color:#fff;border-radius:999px;padding:2px 10px;margin-left:8px}.hwn-nodue{font-size:13.5px;color:#7A8BA3;min-width:5.5em}</style>'+head+(rows||'<div class="muted" style="padding:8px 2px">沒有逾期或快到期的作業 👍　（按「看全部未交」可以看其他的）</div>')
     +(noDue&&!showAll?'<div class="hint" style="margin-top:6px">💡 課文的「發佈」裡有設截止日期，這裡才排得出誰快遲交。</div>':'');}
 
 /* ---------- 課表／行事曆 ---------- */
@@ -9912,7 +9912,7 @@ function gradeQueue(withTest){
        重做一次（completed_at 變新）會再出現。只算 10/27 之後做的，以前的不會一次全冒出來。 */
     const _nw=hwNewDone(r);
     out.push({kind:'hw',id:r.id,sd:r,name:sgName(r),test:sgTest(r),les:sgLes(r.lesson_id),lid:r.lesson_id||'',
-      pend:r.status==='pending'||_nw,stLab:_nw?'🆕 做完了':'',ts:r.completed_at||r.updated_at||'',extra:''});});
+      pend:r.status==='pending',fresh:_nw,stLab:_nw?'做完了・電腦已改':'',/* AUTOHW_V2177 Quinn：「這些都是選擇題，不需要這樣顯示」「我可以去看他的選擇題」——電腦已改好的不算待批改，但還是列出來可以點進去看 */ts:r.completed_at||r.updated_at||'',extra:''});});
   const add=(arr,kind,lidKey,extraFn)=>{(arr||[]).forEach(sd=>{const done=sd.status==='reviewed';
     if(sd.status!=='submitted'&&!done)return;
     out.push({kind,id:sd.id,sd,name:sgName(sd),test:sgTest(sd),les:sgLes(sd[lidKey]),lid:sd[lidKey]||'',
@@ -9947,7 +9947,7 @@ function gradeQueue(withTest){
    現在課卡上直接顯示「已交 N／M・待批改 K」，按下去就進批改台而且只留那一課；
    批改台每一筆旁邊也可以直接預覽那一課。 */
 function sgVisible(){const only=(S.sgOnly==='all')?'all':'pend';const k=S.sgKind||'';const L=S.sgLesson||'';
-  const out=gradeQueue(!!S.sgTest).filter(x=>(only==='all'||x.pend)&&(!k||x.kind===k)&&(!L||x.lid===L));
+  const out=gradeQueue(!!S.sgTest).filter(x=>(only==='all'||x.pend||x.fresh)&&(!k||x.kind===k)&&(!L||x.lid===L));
   /* WAIT_V696 待批改的排前面，而且等最久的排最上面（本來是新的在上面，最久的沉到最下面看不到） */
   out.sort((a,b)=>((a.pend?0:1)-(b.pend?0:1))
     ||(a.pend?String(a.ts||'').localeCompare(String(b.ts||''))
@@ -11620,7 +11620,8 @@ H.sgPick=(key)=>{const list=sgVisible();const it=list.find(x=>(x.kind+'::'+x.id)
   S.sgSel=key;renderGrades();};
 /* GWIN_V1637 同一個名字的分頁重複用：一直點不會開出一堆分頁 */
 function gwinOpen(key){
-  try{const w=window.open('teacher.html?grade='+encodeURIComponent(key),'qna-grade');
+  /* GWINREM_V2177 Quinn：「點進去爲什麼都要出現登入畫面」——沒勾「記住我」的登入只在這個分頁有效，新分頁會要再登入；這種情況改成在同一頁左右分開批改 */
+  try{let _rem=false;try{_rem=localStorage.getItem('qna_rem')==='1';}catch(_){}if(!_rem)throw 0;const w=window.open('teacher.html?grade='+encodeURIComponent(key),'qna-grade');
     if(w){try{w.focus();}catch(e){}return;}}catch(e){}
   S.sgSel=key;S.sgSplit=true;renderGrades();}
 H.gwinOpen=(key)=>gwinOpen(key);
