@@ -8,10 +8,10 @@
    · 不碰漢字遊戲的程式：只用 CSS 把入口藏起來。 */
 (function () {
   var KEYS = [
-    { k: 'books', t: '繪本館', d: '歷史館、神話館', def: true },
-    { k: 'wenyan', t: '古文館', d: '文言文漫畫', def: false },
-    { k: 'games', t: '遊戲', d: '漢字遊戲', def: true },
-    { k: 'course', t: '課程', d: '線上課、作業、補充教材', def: true }
+    { k: 'books', t: '繪本館', i: '📖', d: '歷史館、神話館', def: true },
+    { k: 'wenyan', t: '古文館', i: '📜', d: '文言文漫畫', def: false },
+    { k: 'games', t: '遊戲', i: '🎮', d: '漢字遊戲', def: true },
+    { k: 'course', t: '課程', i: '📚', d: '上課、作業、補充教材', def: true }
   ];
   var SOLO = '__solo__';
   function groupsOf(s) { return Array.isArray(s && s.groups) ? s.groups.filter(Boolean) : []; }
@@ -43,7 +43,9 @@
       + '.ft-t .ft-cls{font-weight:700}.ft-t .ft-more{border:0;background:#EEF3FA;color:#1E4C86;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;margin-left:6px}'
       + '.ft-t tr.ft-stu td{background:#FAFBFD;font-size:13px}.ft-t tr.ft-stu td:first-child{padding-left:22px}'
       + '.ft-t select{font-size:12px;border:1px solid #DDE5F0;border-radius:8px;padding:3px 4px;background:#fff}.ft-t select.x{border-color:#1E4C86;color:#1E4C86;font-weight:700}'
-      + '.ft-note{font-size:12.5px;color:#7a879c;margin:8px 0 0;line-height:1.7}';
+      + '.ft-note{font-size:12.5px;color:#7a879c;margin:8px 0 0;line-height:1.7}'
+      + '.ft-pill{border:0;border-radius:999px;min-width:54px;padding:6px 12px;font:700 13px inherit;cursor:pointer;transition:.15s}.ft-pill.on{background:#1E4C86;color:#fff}.ft-pill.off{background:#E6EAF0;color:#8a96aa}'
+      + '.ft-t th .ic{display:block;font-size:20px;line-height:1.2}.ft-t select option{color:#222}';
     document.head.appendChild(css);
     var open = {};
     var siteObj = function () { try { return (typeof S !== 'undefined' && S.site) ? S.site : null; } catch (e) { return null; } };
@@ -59,24 +61,25 @@
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function draw(box) {
       var site = siteObj() || {}, cf = site.cls_feat || {}, cl = classes();
-      var head = '<tr><th>班級</th>' + KEYS.map(function (f) { return '<th>' + f.t + '<small>' + f.d + '</small></th>'; }).join('') + '</tr>';
+      var head = '<tr><th>班級</th>' + KEYS.map(function (f) { return '<th><span class="ic">' + f.i + '</span>' + f.t + '<small>' + f.d + '</small></th>'; }).join('') + '</tr>';
       var rows = cl.map(function (c) {
         var v = cf[c.id] || {}, studs = stuList().filter(function (s) { var g = groupsOf(s); return c.id === SOLO ? !g.length : g.indexOf(c.id) >= 0; });
         var r = '<tr><td><span class="ft-cls">' + esc(c.name) + '</span><button type="button" class="ft-more" data-ftmore="' + esc(c.id) + '">' + (open[c.id] ? '收起' : '學生 ' + studs.length + ' 人') + '</button></td>'
-          + KEYS.map(function (f) { var on = typeof v[f.k] === 'boolean' ? v[f.k] : f.def; return '<td><input type="checkbox" data-ftc="' + esc(c.id) + '" data-ftk="' + f.k + '"' + (on ? ' checked' : '') + '></td>'; }).join('') + '</tr>';
+          + KEYS.map(function (f) { var on = typeof v[f.k] === 'boolean' ? v[f.k] : f.def; return '<td><button type="button" class="ft-pill ' + (on ? 'on' : 'off') + '" data-ftc="' + esc(c.id) + '" data-ftk="' + f.k + '" data-on="' + (on ? 1 : 0) + '">' + (on ? '開' : '關') + '</button></td>'; }).join('') + '</tr>';
         if (open[c.id]) r += studs.map(function (s) {
           var p = s.feat || {};
           return '<tr class="ft-stu"><td>' + esc(s.name || s.email || '學生') + '</td>' + KEYS.map(function (f) {
             var cur = typeof p[f.k] === 'boolean' ? (p[f.k] ? 'on' : 'off') : '';
-            return '<td><select data-fts="' + esc(s.id) + '" data-ftk="' + f.k + '"' + (cur ? ' class="x"' : '') + '><option value=""' + (cur === '' ? ' selected' : '') + '>跟班級</option><option value="on"' + (cur === 'on' ? ' selected' : '') + '>開</option><option value="off"' + (cur === 'off' ? ' selected' : '') + '>關</option></select></td>';
+            var cv = typeof v[f.k] === 'boolean' ? v[f.k] : f.def;
+            return '<td><select data-fts="' + esc(s.id) + '" data-ftk="' + f.k + '"' + (cur ? ' class="x"' : '') + '><option value=""' + (cur === '' ? ' selected' : '') + '>跟班級（' + (cv ? '開' : '關') + '）</option><option value="on"' + (cur === 'on' ? ' selected' : '') + '>只有他開</option><option value="off"' + (cur === 'off' ? ' selected' : '') + '>只有他關</option></select></td>';
           }).join('') + '</tr>';
         }).join('');
         return r;
       }).join('');
       box.innerHTML = '<div style="font-weight:800;font-size:15px;padding:4px 0">👥 你的學生：每班開放的功能</div>'
-        + '<div class="hint" style="margin:2px 0 10px">打勾＝這班學生看得到、用得到；沒打勾＝學生畫面上直接看不到。個別學生要例外，按「學生 N 人」展開來調。</div>'
+        + '<div class="hint" style="margin:2px 0 10px">點「開／關」就能切換。<b>開</b>＝這班學生看得到；<b>關</b>＝學生畫面上直接不見。某個學生要跟全班不一樣，按「學生 N 人」。</div>'
         + (cl.length ? '<div style="overflow-x:auto"><table class="ft-t">' + head + rows + '</table></div>' : '<div class="hint">目前還沒有學生。</div>')
-        + '<p class="ft-note">學生有好幾個團班時，任何一班有開就算開。新開的班沒設定前：繪本館、遊戲、課程預設開，古文館預設關。改動即時儲存，學生重新整理就會生效。</p>';
+        + '<p class="ft-note">新開的班：古文館先關，其他先開。學生同時在兩個班，任何一班開就算開。</p>';
     }
     async function saveCls(cid, k, val, cb) {
       var site = siteObj(); if (!site || !site.id) { tst('資料還沒載入完，請稍候再試'); if (cb) cb.checked = !val; return; }
@@ -98,10 +101,12 @@
       var modal = root.querySelector('.modal'); if (modal && !slot) modal.style.maxWidth = '760px';
       box.addEventListener('change', function (e) {
         var t = e.target;
-        if (t.dataset.ftc) saveCls(t.dataset.ftc, t.dataset.ftk, t.checked, t);
-        else if (t.dataset.fts) saveStu(t.dataset.fts, t.dataset.ftk, t.value, t);
+        if (t.dataset.fts) saveStu(t.dataset.fts, t.dataset.ftk, t.value, t);
       });
-      box.addEventListener('click', function (e) { var b = e.target.closest('[data-ftmore]'); if (!b) return; var id = b.dataset.ftmore; open[id] = !open[id]; draw(box); });
+      box.addEventListener('click', async function (e) {
+        var pl = e.target.closest('.ft-pill');
+        if (pl) { var val = pl.dataset.on !== '1'; pl.disabled = true; await saveCls(pl.dataset.ftc, pl.dataset.ftk, val, null); draw(box); return; }
+        var b = e.target.closest('[data-ftmore]'); if (!b) return; var id = b.dataset.ftmore; open[id] = !open[id]; draw(box); });
     }
     var mo = new MutationObserver(mount);
     function start() { var r = document.getElementById('modal-root'); if (r) mo.observe(r, { childList: true, subtree: true }); else setTimeout(start, 500); }

@@ -12201,14 +12201,14 @@ H.saveSite=async(_,b)=>{
    「學生看得到什麼」改成一頁看懂：上面先列三種人各自能用什麼，下面照順序一個一個開關。
    每班的開關表（繪本館、古文館、遊戲、課程）由 feat.js 塞進 #ft-slot。 */
 const FEATURE_SPEC=[
-  {group:'🌐 官網（沒登入的訪客）',hint:'',items:[
-    {k:'member_reg',t:'讓陌生人自己免費註冊',d:'打開：官網出現「免費看線上課」，任何人都能註冊成自學會員。關掉：只有你建立帳號的學生能登入。'}
+  {group:'🌐 官網',hint:'',items:[
+    {k:'member_reg',t:'讓路人自己註冊',d:'打開＝官網出現「免費看線上課」，誰都能註冊。關掉＝只有你開帳號的學生能登入。'}
   ]},
   {group:'🎓 上課時',hint:'',items:[
-    {k:'live_on',t:'即時比賽（Live Quiz）',d:'打開：學生首頁出現「加入即時比賽」，你開始遊戲時學生輸入代碼一起玩。'}
+    {k:'live_on',t:'即時比賽',d:'打開＝上課時你開比賽，學生輸入代碼一起搶答。'}
   ]},
   {group:'⭐ 評價',hint:'',items:[
-    {k:'review_open',t:'讓學生寫評價',d:'打開：學生頁出現評價欄。學生送出後要你到「審核評價」核准，才會放上官網。'}
+    {k:'review_open',t:'讓學生寫評價',d:'打開＝學生可以寫評價，你核准後才會放上官網。'}
   ]}
 ];
 H.featureSettings=()=>{
@@ -12218,9 +12218,9 @@ H.featureSettings=()=>{
   const sec=(g)=>`<div class="fs-sec"><div class="fs-h">${g.group}</div>${g.items.map(sw).join('')}</div>`;
   const ok=(t)=>`<li class="y">✓ ${t}</li>`,no=(t)=>`<li class="n">✕ ${t}</li>`;
   const who=`<div class="fs-who">
-    <div><h4>🙋 沒登入的訪客</h4><ul>${ok('官網、報名表')}${ok('練習入口（免費試玩遊戲）')}${on('member_reg')?ok('自己註冊成自學會員'):no('自己註冊（已關）')}</ul></div>
-    <div class="me"><h4>👥 你的學生</h4><ul>${ok('你建立帳號才能登入')}${ok('能用什麼：看下面「每班開放的功能」')}${on('live_on')?ok('即時比賽'):no('即時比賽（已關）')}${on('review_open')?ok('寫評價'):no('寫評價（已關）')}</ul></div>
-    <div><h4>🧑‍💻 自學會員</h4><ul>${on('member_reg')?ok('可以自己註冊'):no('不能新註冊（已關）')}${ok('免費線上課')}${ok('繪本館要你開通')}</ul></div></div>`;
+    <div><h4>🙋 路人（沒登入）</h4><ul>${ok('官網、報名表')}${ok('免費試玩遊戲')}${on('member_reg')?ok('可以自己註冊'):no('不能自己註冊')}</ul></div>
+    <div class="me"><h4>👥 你的學生</h4><ul>${ok('你開帳號給他才能登入')}${ok('能用什麼：看下面的表')}${on('live_on')?ok('即時比賽'):no('即時比賽')}${on('review_open')?ok('寫評價'):no('寫評價')}</ul></div>
+    <div><h4>🧑‍💻 自學會員（自己註冊的人）</h4><ul>${ok('免費線上課')}${ok('繪本館：你開通才能看')}</ul></div></div>`;
   const css=`<style>.fs-who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}.fs-who>div{background:#F5F7FB;border-radius:12px;padding:12px}.fs-who>div.me{background:#EAF1FA;outline:2px solid #C9D9EE}.fs-who h4{margin:0 0 6px;font-size:14px}.fs-who ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.75}.fs-who li.y{color:#24456f}.fs-who li.n{color:#9aa5b5}
   .fs-sec{margin:0 0 14px;border:1px solid var(--line,#E3E8EF);border-radius:12px;padding:4px 14px}.fs-h{font-weight:800;font-size:15px;padding:10px 0 4px}
   .fs-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line,#EEF0F3);cursor:pointer}.fs-txt{flex:1}.fs-txt b{display:block;font-size:14.5px}.fs-txt small{display:block;color:var(--muted,#6b7280);font-size:12.5px;line-height:1.6;margin-top:2px}
@@ -12230,11 +12230,11 @@ H.featureSettings=()=>{
   @media(max-width:640px){.fs-who{grid-template-columns:1fr}}</style>`;
   openModal(`<div class="modal" style="max-width:780px"><div class="modal-head"><h3>🎛️ 學生看得到什麼</h3><button class="x" data-act="closeModal">×</button></div>
     <div class="modal-body">${css}
-      <div class="hint" style="margin-bottom:10px">先看上面三格，知道每一種人現在能用什麼；要改就到下面打開或關掉。改動<b>馬上儲存</b>，學生重新整理就生效。</div>
+      <div class="hint" style="margin-bottom:10px">上面三格是「現在誰能用什麼」。要改就到下面切換，<b>馬上儲存</b>。</div>
       ${who}
       <div id="ft-slot"></div>
       ${FEATURE_SPEC.map(sec).join('')}
-      <div class="fs-books"><span style="font-size:24px">📖</span><span class="t"><b>繪本館</b><small>目前「準備中」，只有你看得到。自學會員開通、學生錄音、閱讀與瀏覽統計都在繪本館的「老師管理」。</small></span><a class="btn btn-sm" href="books.html?t=read" target="qnaBooksAdmin">打開老師管理</a></div>
+      <div class="fs-books"><span style="font-size:24px">📖</span><span class="t"><b>繪本館</b><small>現在「準備中」，只有你看得到。開通會員、聽學生錄音、看瀏覽人數，都在這裡。</small></span><a class="btn btn-sm" href="books.html?t=read" target="qnaBooksAdmin">打開老師管理</a></div>
     </div>
     <div class="modal-foot"><span style="flex:1"></span><button class="btn btn-accent" data-act="closeModal">完成</button></div></div>`);
 };
