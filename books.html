@@ -33,6 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="feat.js?v=1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1384,6 +1385,8 @@ body.reading .rtop #back span{display:inline!important;font:600 15px "Noto Serif
 #reads .vs-t td:not(:first-child),#reads .vs-t th:not(:first-child){text-align:center}
 #reads .vs-note{font-size:13px;color:#8a96aa;margin:10px 0 0}
 @media(max-width:700px){#reads .vs-sum{grid-template-columns:repeat(2,1fr)}}
+/* FEAT_V1 班級只開古文館時，藏起歷史館、神話館和版本切換 */
+body.nf-books .shd,body.nf-books #tally,body.nf-books #books,body.nf-books #spines,body.nf-books #myth,body.nf-books #lvTog{display:none!important}
 /* REC_DOCK 錄音全部在下方工具列：麥克風按一下開始、再按一下停止；錄好以後旁邊出現 聽聽看／重錄／送給老師 三個圖示 */
 .dk-recx{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
 .dk-recx[hidden]{display:none!important}
@@ -2143,7 +2146,13 @@ function letIn(u,label,me){
     <button class="gbtn ghost" id="lo" type="button">換一個帳號登入</button>`;
     err('');$('#lo').onclick=()=>firebase.auth().signOut();try{awOut()}catch(e){};return;}
   window.__me=Object.assign({uid:u.uid,email:u.email||'',name:label},me||{});
-  /* WENYAN_TEACHER 文言文版先只給老師看，學生、會員看不到 */document.body.classList.toggle('wy',window.__me.role==='owner');if(window.__wyGate)window.__wyGate();
+  /* FEAT_V1 每班開放的功能：班級沒開繪本館也沒開古文館，就進不來；只開古文館，就只看得到古文館 */
+  const FT=(me&&me.feat)||null;
+  if(FT&&!FT.books&&!FT.wenyan){window.__me=null;$('#gate').classList.remove('hide');entryArt();
+    $('#g-body').innerHTML=`<div class="en-h">還沒開放</div><p>你好，${esc(label||'')}！<br>老師還沒有幫你的班級開放繪本館，<br>有問題請問老師。</p><p style="font-size:16px">聯絡老師：qnachinese@gmail.com</p><button class="gbtn ghost" id="lo" type="button">換一個帳號登入</button>`;
+    err('');$('#lo').onclick=()=>firebase.auth().signOut();try{awOut()}catch(e){};return;}
+  document.body.classList.toggle('nf-books',!!(FT&&!FT.books));
+  /* WENYAN_TEACHER 文言文版先只給老師看，學生、會員看不到 */document.body.classList.toggle('wy',window.__me.role==='owner'||!!(FT&&FT.wenyan));if(FT&&!FT.books&&FT.wenyan){lv='w';try{store.set('qna-lv','w')}catch(e){}}if(window.__wyGate)window.__wyGate();
   if(window.__me.role==='owner'&&window.__showCls)window.__showCls();
   err('');$('#gate').classList.add('hide');
   let w=$('#who');if(!w){w=document.createElement('div');w.id='who';w.className='who';document.body.appendChild(w);}
@@ -2240,7 +2249,7 @@ else firebase.auth().onAuthStateChanged(async u=>{
       return;}
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
-    if(me){letIn(u,(me.name||'學生'),{role:'student',sid:me.id});return;}
+    if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,feat:window.qnaFeat?qnaFeat(site,me):null});return;}
     const ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
     const mb=ms.find(x=>x.books===true);
     if(mb){letIn(u,mb.name||'會員',{role:'member',sid:'m_'+mb.id});return;}

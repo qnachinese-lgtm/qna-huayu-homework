@@ -222,3 +222,12 @@
   function go() { if (document.getElementById('books-plug-js')) return; var s = document.createElement('script'); s.id = 'books-plug-js'; s.src = 'books-plug.js?v=2125'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ══════ FEAT_LOADER 每班開放的功能（FEAT_V1）══════
+   老師後台（teacher.html）「⚙️ 功能設定」多一塊「每班開放的功能」；學生端（student.html）沒開放的功能直接藏起來。
+   程式在 feat.js。這一段請保留。 */
+(function () {
+  if (!/\/(teacher|student)(\.html)?$/.test(location.pathname)) return;
+  function go() { if (document.getElementById('feat-js')) return; var s = document.createElement('script'); s.id = 'feat-js'; s.src = 'feat.js?v=1'; document.body.appendChild(s); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
