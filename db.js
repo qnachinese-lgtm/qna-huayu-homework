@@ -228,6 +228,6 @@
    程式在 feat.js。這一段請保留。 */
 (function () {
   if (!/\/(teacher|student)(\.html)?$/.test(location.pathname)) return;
-  function go() { if (document.getElementById('feat-js')) return; var s = document.createElement('script'); s.id = 'feat-js'; s.src = 'feat.js?v=1'; document.body.appendChild(s); }
+  function go() { if (document.getElementById('feat-js')) return; var s = document.createElement('script'); s.id = 'feat-js'; s.src = 'feat.js?v=2'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
