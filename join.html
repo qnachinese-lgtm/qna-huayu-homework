@@ -1058,5 +1058,33 @@ try{var _jcAp=apply;apply=function(){var r=_jcAp.apply(this,arguments);try{jcDra
 function jcMailExtra(lead){if(!lead||!lead.cls)return '';var c=(SITE.join_classes||[]).filter(function(x){return x&&x.id===lead.cls;})[0];if(!c)return '';
   var p=jcPrice(c);return String(jcT().mail).replace('{c}',jcName(c)).replace('{a}',p.txt||'—');}
 </script>
+<script>
+/* JCLINK_V2207 每一班自己的報名連結：join.html?c=班級代號
+   招生課程頁（courses.html）的「我要報名」按鈕、老師後台開班設定裡的「這班的報名連結」都是這種連結。
+   打開就自動勾好「學中文」、選好那一班；也可以加 &lang=zh／vi／en 指定語言。
+   那班已額滿、關閉或找不到的話，就跟一般報名表一樣，讓學生自己選。 */
+(function(){try{
+  var q=new URLSearchParams(location.search);
+  var lg=q.get('lang');
+  if(lg&&/^(zh|vi|en)$/.test(lg)&&typeof apply==='function'){L=lg;apply();}
+  var c=q.get('c');if(!c)return;
+  (function wait(n){
+    if(!(SITE&&Array.isArray(SITE.join_classes))){if(n<60)setTimeout(function(){wait(n+1);},250);return;}
+    var hit=jcList().filter(function(x){return x.id===c&&!jcFull(x);})[0];
+    if(!hit)return;
+    var w=document.querySelector('.pick input[value="student"]');
+    if(w&&!w.checked){w.checked=true;w.dispatchEvent(new Event('change',{bubbles:true}));}
+    JC_PICK=c;jcDraw();
+    /* 表單最上面提醒一下報的是哪一班（班級選項在後面的步驟，學生一開始看不到） */
+    var card=document.getElementById('card');if(!card||document.getElementById('jc-link-note'))return;
+    var LB={zh:'📌 你報名的班級：',vi:'📌 Lớp bạn đăng ký: ',en:'📌 Your class: '};
+    var d=document.createElement('div');d.id='jc-link-note';
+    d.style.cssText='margin:0 0 14px;padding:11px 14px;border-radius:12px;background:#F2F6FC;border:1.5px solid #C7D8EF;color:#1E4C86;font-weight:700;font-size:15px';
+    var paint=function(){d.textContent=(LB[L]||LB.vi)+jcName(hit);};paint();
+    card.parentNode.insertBefore(d,card);
+    document.querySelectorAll('.langbar button').forEach(function(b){b.addEventListener('click',function(){setTimeout(paint,0);});});
+  })(0);
+}catch(e){}})();
+</script>
 </body>
 </html>

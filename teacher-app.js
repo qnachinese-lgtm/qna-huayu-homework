@@ -28461,10 +28461,30 @@ function jcRowHtml(c,i){const v=k=>esc(c[k]==null?'':String(c[k]));const n=jcTak
       ${fld('fee','學費（完整金額）','number','2400000')}
       <div class="field"><label>幣別</label><select data-jc="${i}" data-k="cur"><option value="VND"${(c.cur||'VND')==='VND'?' selected':''}>越南盾 VND</option><option value="TWD"${c.cur==='TWD'?' selected':''}>臺幣 NT$</option><option value="USD"${c.cur==='USD'?' selected':''}>美元 US$</option></select></div>
       ${fld('cap','名額（空白＝不限；滿了會自動停止報名）','number','8')}
-    </div></div>`;}
+      ${fld('note','課程簡介（選填，課程頁和報名表會顯示）','text','例如：適合華語 B2–C1、對文化有興趣的學習者',true)}
+    </div>${jcLinkHtml(c)}</div>`;}
+/* JCLINK_V2207 每一班自己的報名連結（join.html?c=班級代號），打開就自動選好這一班。
+   還沒儲存的新班級沒有連結，存了才會出現。按 QR Code 會換成 QR 視窗，所以有改東西要先儲存。 */
+function jcSaved(id){return ((S.site&&S.site.join_classes)||[]).some(x=>x&&x.id===id);}
+function jcLink(id){return (location.origin||'')+'/join.html?c='+encodeURIComponent(id);}
+function jcLinkHtml(c){
+  if(!c||!c.id||!jcSaved(c.id))return '<div class="hint" style="margin-top:8px">儲存後，這裡會出現這班專屬的報名連結和 QR Code。</div>';
+  const u=jcLink(c.id);
+  return `<div class="dash-row" style="margin-top:10px;background:#F4F7FB;border-radius:10px;padding:8px 10px;flex-wrap:wrap;gap:6px">
+    <span style="font-size:13.5px"><b>🔗 這班的報名連結</b></span>
+    <code style="font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px;word-break:break-all">${esc(u)}</code>
+    <button class="btn btn-sm btn-accent" data-act="joinCopy" data-id="${esc(u)}">📋 複製</button>
+    <button class="btn btn-sm" data-act="joinQR" data-id="${esc(u)}" title="會換成 QR Code 視窗；有改東西請先儲存">📱 QR Code</button></div>`;}
 function jcPaint(){const b=document.getElementById('jc-body');if(!b)return;
   b.innerHTML=(JC_ROWS.length?JC_ROWS.map(jcRowHtml).join(''):'<div class="muted" style="padding:6px 2px 12px">還沒有開班。按下面「＋ 新增一班」。</div>')
     +'<button class="btn btn-sm btn-accent" data-act="jcAdd">＋ 新增一班</button>'
+    +(function(){const u=(location.origin||'')+'/courses.html';/* COURSES_V2207 招生課程頁：列出所有開放報名的班 */
+      return '<div class="dash-row" style="margin-top:14px;background:#EAF0F8;border-radius:10px;padding:9px 12px;flex-wrap:wrap;gap:6px">'
+      +'<span style="font-size:13.5px"><b>📚 招生課程頁</b> <span class="muted">列出所有「開放報名」的班，學生點哪一班就報哪一班</span></span>'
+      +'<code style="font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px">'+esc(u)+'</code>'
+      +'<button class="btn btn-sm btn-accent" data-act="joinCopy" data-id="'+esc(u)+'">📋 複製</button>'
+      +'<button class="btn btn-sm" data-act="joinQR" data-id="'+esc(u)+'">📱 QR Code</button>'
+      +'<a class="btn btn-sm" href="courses.html" target="_blank" rel="noopener">👀 打開看看</a></div>';})()
     +'<div class="hint" style="margin-top:10px">學生在報名表選了班級，送出後會看到學費和收款帳號，可以上傳轉帳截圖；截圖會出現在首頁的「📤 轉帳截圖」。不想再收人，就把「開放報名」取消勾選。</div>';}
 function jcCollect(){document.querySelectorAll('#jc-body [data-jc]').forEach(e=>{const i=+e.dataset.jc,k=e.dataset.k;if(!JC_ROWS[i])return;
   if(k==='open')JC_ROWS[i].open=e.checked;
