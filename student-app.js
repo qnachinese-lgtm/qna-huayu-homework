@@ -1920,6 +1920,8 @@ function applyChrome(){
 
 /* ============ 登入頁 ============ */
 function renderGate(){
+  /* NOREG_V1 自學會員註冊關掉時（後台「學生看得到什麼」），登入頁不出現「免費註冊」 */
+  if(!S.regOn&&S.authTab==='reg'){S.wantReg=1;S.authTab='login';}
   const tab=S.authTab;
   const natOpts=NATKEYS.map((k,i)=>`<option value="${i===0?'':t(k)}">${t(k)}</option>`).join('');
   let form='';
@@ -1956,7 +1958,7 @@ function renderGate(){
      但長相跟旁邊兩顆一致，按下去直接過去。 */
   const tabs=(tab==='reset')?'':`<div class="auth-tabs auth-tabs-3">
     <button data-act="authTab" data-id="login" class="${tab!=='reg'?'on':''}">${LT({zh:'學生登入',cn:'学生登入',en:'Student',vi:'Học viên'})}</button>
-    <button data-act="authTab" data-id="reg" class="${tab==='reg'?'on':''}">${LT({zh:'免費註冊',cn:'免费注册',en:'Sign up free',vi:'Đăng ký'})}</button>
+    ${S.regOn?`<button data-act="authTab" data-id="reg" class="${tab==='reg'?'on':''}">${LT({zh:'免費註冊',cn:'免费注册',en:'Sign up free',vi:'Đăng ký'})}</button>`:''}
     <a href="teacher.html" class="at-teacher">${LT({zh:'老師登入',cn:'老师登入',en:'Teacher',vi:'Giáo viên'})}</a>
   </div>`;
   $('#gate').innerHTML=`<div class="login-card">
@@ -4143,6 +4145,9 @@ H.toggleDark=()=>{S.theme=S.theme==='dark'?'light':'dark';localStorage.setItem('
 H.setFs=(id)=>{S.fs=id;localStorage.setItem('hyc_fs',id);applyTheme();$('#menu').innerHTML=menuHTML();};
 H.setAnn=(id)=>{S.ann=id;localStorage.setItem('hyc_ann',id);$('#menu').innerHTML=menuHTML();if(S.me){if($('#screen').dataset.mode==='practice')renderPractice();else renderSection();}};
 H.authTab=(id)=>{S.authTab=id;S.gateFix=false;renderGate();};
+/* NOREG_V1 讀官網設定：自學會員註冊有沒有開（site.member_reg==='on'） */
+setTimeout(async()=>{try{const r=await DB.list('site');const d=(r&&r.length)?r[r.length-1]:{};S.regOn=d.member_reg==='on';
+  if(S.regOn&&S.wantReg){S.authTab='reg';S.wantReg=0;}if(S.regOn&&!S.me&&document.getElementById('g-err'))renderGate();}catch(e){}},0);
 /* OCREG_V1258 */
 H.memSec=(id)=>{S.section=id;S.ocOpen='';S.practiceSet=null;$('#screen').dataset.mode='';window.scrollTo(0,0);renderSection();};
 /* OCGO_V1290 會員開哪一課就記一筆，下次進來才知道「上次看到哪裡」。
@@ -4928,6 +4933,7 @@ H.doReg=async()=>{
   err.textContent='';
   const btn=document.querySelector('[data-act="doReg"]');
   if(btn){btn.disabled=true;btn.dataset.tx=btn.textContent;btn.textContent='…';}
+  if(!S.regOn){err.textContent=LT({zh:'目前不開放自行註冊，請聯絡老師。',cn:'目前不开放自行注册，请联系老师。',en:'Sign-up is closed. Please contact your teacher.',vi:'Hiện chưa mở đăng ký. Vui lòng liên hệ giáo viên.'});if(btn){btn.disabled=false;btn.textContent=btn.dataset.tx||btn.textContent;}return;}
   REGING=true;LOGIN_TRIED=true;
   try{
     const cred=await firebase.auth().createUserWithEmailAndPassword(email,pw);
