@@ -17,6 +17,8 @@
   function groupsOf(s) { return Array.isArray(s && s.groups) ? s.groups.filter(Boolean) : []; }
   /* 算出這個學生最後能用哪些功能：先看班級（有好幾班時，任何一班開就算開），再看個人例外 */
   function featOf(site, stu) {
+    /* 自學會員不屬於任何班，不套班級設定（一律用預設） */
+    if (stu && stu.member) { var d = {}; KEYS.forEach(function (f) { d[f.k] = f.def; }); return d; }
     var cf = (site && site.cls_feat) || {}, gs = groupsOf(stu), out = {};
     if (!gs.length) gs = [SOLO];
     KEYS.forEach(function (f) {
