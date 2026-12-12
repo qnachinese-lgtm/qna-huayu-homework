@@ -231,3 +231,11 @@
   function go() { if (document.getElementById('feat-js')) return; var s = document.createElement('script'); s.id = 'feat-js'; s.src = 'feat.js?v=4'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ══════ EASY_LOADER 後台好懂一點（EASY_V1）══════
+   老師後台上面那排圖示按鈕加上字。程式在 easy.js。這一段請保留。 */
+(function () {
+  if (!/\/teacher(\.html)?$/.test(location.pathname)) return;
+  function go() { if (document.getElementById('easy-js')) return; var s = document.createElement('script'); s.id = 'easy-js'; s.src = 'easy.js?v=1'; document.body.appendChild(s); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
