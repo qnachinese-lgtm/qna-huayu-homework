@@ -36,7 +36,7 @@
   /* ───────── 老師後台：在「⚙️ 功能設定」裡多一塊「每班開放的功能」 ───────── */
   if (/\/teacher(\.html)?$/.test(path)) {
     var css = document.createElement('style');
-    css.textContent = '.ft-wrap{margin-top:6px;border-top:2px solid var(--line,#EEF0F3);padding-top:16px}'
+    css.textContent = '.ft-wrap{margin-top:6px}'
       + '.ft-t{width:100%;border-collapse:collapse;font-size:14px}.ft-t th,.ft-t td{padding:9px 6px;border-bottom:1px solid var(--line,#EEF0F3);text-align:center}'
       + '.ft-t th:first-child,.ft-t td:first-child{text-align:left}.ft-t th small{display:block;font-weight:400;color:#8a96aa;font-size:11px}'
       + '.ft-t input{width:20px;height:20px;accent-color:#1E4C86;cursor:pointer}'
@@ -73,7 +73,7 @@
         }).join('');
         return r;
       }).join('');
-      box.innerHTML = '<div style="font-weight:800;font-size:15px">👥 每班開放的功能</div>'
+      box.innerHTML = '<div style="font-weight:800;font-size:15px;padding:4px 0">👥 你的學生：每班開放的功能</div>'
         + '<div class="hint" style="margin:2px 0 10px">打勾＝這班學生看得到、用得到；沒打勾＝學生畫面上直接看不到。個別學生要例外，按「學生 N 人」展開來調。</div>'
         + (cl.length ? '<div style="overflow-x:auto"><table class="ft-t">' + head + rows + '</table></div>' : '<div class="hint">目前還沒有學生。</div>')
         + '<p class="ft-note">學生有好幾個團班時，任何一班有開就算開。新開的班沒設定前：繪本館、遊戲、課程預設開，古文館預設關。改動即時儲存，學生重新整理就會生效。</p>';
@@ -93,9 +93,9 @@
     function mount() {
       var root = document.getElementById('modal-root'); if (!root) return;
       var mb = root.querySelector('.modal .modal-body'); var h = root.querySelector('.modal-head h3');
-      if (!mb || !h || h.textContent.indexOf('功能設定') < 0 || mb.querySelector('.ft-wrap')) return;
-      var box = document.createElement('div'); box.className = 'ft-wrap'; mb.appendChild(box); draw(box);
-      var modal = root.querySelector('.modal'); if (modal) modal.style.maxWidth = '760px';
+      if (!mb || !h || (h.textContent.indexOf('功能設定') < 0 && h.textContent.indexOf('學生看得到什麼') < 0) || mb.querySelector('.ft-wrap')) return;
+      var box = document.createElement('div'); box.className = 'ft-wrap'; var slot = mb.querySelector('#ft-slot'); if (slot) slot.appendChild(box); else mb.appendChild(box); draw(box);
+      var modal = root.querySelector('.modal'); if (modal && !slot) modal.style.maxWidth = '760px';
       box.addEventListener('change', function (e) {
         var t = e.target;
         if (t.dataset.ftc) saveCls(t.dataset.ftc, t.dataset.ftk, t.checked, t);

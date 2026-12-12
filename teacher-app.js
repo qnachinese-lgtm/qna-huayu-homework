@@ -12197,24 +12197,45 @@ H.saveSite=async(_,b)=>{
   try{if(S.site&&S.site.id){await DB.update('site',S.site.id,doc);S.site=Object.assign({},S.site,doc);}else{const d=await DB.insert('site',doc);S.site=d;}toast('✅ 官網內容已儲存');closeModal();render();}
   catch(e){if(b){b.disabled=false;b.textContent='💾 儲存';}toast('儲存失敗：'+((e&&e.message)||e));}
 };
+/* FEATSIMPLE_V1 Quinn：「後台這些功能設計得簡單易懂」
+   「學生看得到什麼」改成一頁看懂：上面先列三種人各自能用什麼，下面照順序一個一個開關。
+   每班的開關表（繪本館、古文館、遊戲、課程）由 feat.js 塞進 #ft-slot。 */
 const FEATURE_SPEC=[
-  {group:'🎓 上課中（即時互動）',hint:'學生上課時會用到',items:[
-    {k:'live_on',t:'🎮 即時比賽 Live Quiz',d:'學生首頁出現「加入即時比賽」；你開始遊戲時學生能輸入代碼一起玩'}
+  {group:'🌐 官網（沒登入的訪客）',hint:'',items:[
+    {k:'member_reg',t:'讓陌生人自己免費註冊',d:'打開：官網出現「免費看線上課」，任何人都能註冊成自學會員。關掉：只有你建立帳號的學生能登入。'}
   ]},
-  {group:'⭐ 課後 · 口碑',hint:'課後、平常在學習頁使用',items:[
-    {k:'review_open',t:'開放學生填寫評價',d:'打開後學生學習頁才會出現評價欄；送出後你到「審核評價」核准，才會顯示到官網'}
+  {group:'🎓 上課時',hint:'',items:[
+    {k:'live_on',t:'即時比賽（Live Quiz）',d:'打開：學生首頁出現「加入即時比賽」，你開始遊戲時學生輸入代碼一起玩。'}
+  ]},
+  {group:'⭐ 評價',hint:'',items:[
+    {k:'review_open',t:'讓學生寫評價',d:'打開：學生頁出現評價欄。學生送出後要你到「審核評價」核准，才會放上官網。'}
   ]}
 ];
 H.featureSettings=()=>{
   const on=k=>!!(S.site&&S.site[k]==='on');
-  const groups=FEATURE_SPEC.map(g=>{
-    const rows=g.items.map(f=>`<label style="display:flex;align-items:flex-start;gap:12px;padding:13px 4px;cursor:pointer;border-top:1px solid var(--line,#EEF0F3)">
-      <input type="checkbox" data-feat="${f.k}" ${on(f.k)?'checked':''} onchange="featSet('${f.k}',this.checked)" style="width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent,#1E4C86)">
-      <span style="flex:1"><b>${f.t}</b>${f.d?`<div class="hint" style="margin-top:2px">${f.d}</div>`:''}</span></label>`).join('');
-    return `<div style="margin-bottom:18px"><div style="font-weight:800;font-size:15px">${g.group}</div>${g.hint?`<div class="hint" style="margin:2px 0 2px">${g.hint}</div>`:''}${rows}</div>`;
-  }).join('');
-  openModal(`<div class="modal" style="max-width:580px"><div class="modal-head"><h3>⚙️ 功能設定</h3><button class="x" data-act="closeModal">×</button></div>
-    <div class="modal-body"><div class="hint" style="margin-bottom:14px">打勾＝<b>開放給學生</b>看／使用；取消打勾＝學生完全看不到。改動<b>即時儲存</b>，學生重新整理就會生效。</div>${groups}</div>
+  const sw=(f)=>`<label class="fs-row"><span class="fs-txt"><b>${f.t}</b><small>${f.d}</small></span>
+      <span class="fs-sw"><input type="checkbox" data-feat="${f.k}" ${on(f.k)?'checked':''} onchange="featSet('${f.k}',this.checked);setTimeout(()=>{try{H.featureSettings()}catch(e){}},400)"><i></i></span></label>`;
+  const sec=(g)=>`<div class="fs-sec"><div class="fs-h">${g.group}</div>${g.items.map(sw).join('')}</div>`;
+  const ok=(t)=>`<li class="y">✓ ${t}</li>`,no=(t)=>`<li class="n">✕ ${t}</li>`;
+  const who=`<div class="fs-who">
+    <div><h4>🙋 沒登入的訪客</h4><ul>${ok('官網、報名表')}${ok('練習入口（免費試玩遊戲）')}${on('member_reg')?ok('自己註冊成自學會員'):no('自己註冊（已關）')}</ul></div>
+    <div class="me"><h4>👥 你的學生</h4><ul>${ok('你建立帳號才能登入')}${ok('能用什麼：看下面「每班開放的功能」')}${on('live_on')?ok('即時比賽'):no('即時比賽（已關）')}${on('review_open')?ok('寫評價'):no('寫評價（已關）')}</ul></div>
+    <div><h4>🧑‍💻 自學會員</h4><ul>${on('member_reg')?ok('可以自己註冊'):no('不能新註冊（已關）')}${ok('免費線上課')}${ok('繪本館要你開通')}</ul></div></div>`;
+  const css=`<style>.fs-who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}.fs-who>div{background:#F5F7FB;border-radius:12px;padding:12px}.fs-who>div.me{background:#EAF1FA;outline:2px solid #C9D9EE}.fs-who h4{margin:0 0 6px;font-size:14px}.fs-who ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.75}.fs-who li.y{color:#24456f}.fs-who li.n{color:#9aa5b5}
+  .fs-sec{margin:0 0 14px;border:1px solid var(--line,#E3E8EF);border-radius:12px;padding:4px 14px}.fs-h{font-weight:800;font-size:15px;padding:10px 0 4px}
+  .fs-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line,#EEF0F3);cursor:pointer}.fs-txt{flex:1}.fs-txt b{display:block;font-size:14.5px}.fs-txt small{display:block;color:var(--muted,#6b7280);font-size:12.5px;line-height:1.6;margin-top:2px}
+  .fs-sw{position:relative;width:46px;height:26px;flex:none}.fs-sw input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}.fs-sw i{position:absolute;inset:0;border-radius:99px;background:#CBD3DF;transition:.2s}.fs-sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.fs-sw input:checked+i{background:#1E4C86}.fs-sw input:checked+i::after{left:23px}
+  .fs-books{display:flex;align-items:center;gap:12px;border:1px solid var(--line,#E3E8EF);border-radius:12px;padding:12px 14px;margin:0 0 14px}.fs-books .t{flex:1}.fs-books small{display:block;color:var(--muted,#6b7280);font-size:12.5px}
+  #ft-slot .ft-wrap{border:1px solid var(--line,#E3E8EF);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+  @media(max-width:640px){.fs-who{grid-template-columns:1fr}}</style>`;
+  openModal(`<div class="modal" style="max-width:780px"><div class="modal-head"><h3>🎛️ 學生看得到什麼</h3><button class="x" data-act="closeModal">×</button></div>
+    <div class="modal-body">${css}
+      <div class="hint" style="margin-bottom:10px">先看上面三格，知道每一種人現在能用什麼；要改就到下面打開或關掉。改動<b>馬上儲存</b>，學生重新整理就生效。</div>
+      ${who}
+      <div id="ft-slot"></div>
+      ${FEATURE_SPEC.map(sec).join('')}
+      <div class="fs-books"><span style="font-size:24px">📖</span><span class="t"><b>繪本館</b><small>目前「準備中」，只有你看得到。自學會員開通、學生錄音、閱讀與瀏覽統計都在繪本館的「老師管理」。</small></span><a class="btn btn-sm" href="books.html?t=read" target="qnaBooksAdmin">打開老師管理</a></div>
+    </div>
     <div class="modal-foot"><span style="flex:1"></span><button class="btn btn-accent" data-act="closeModal">完成</button></div></div>`);
 };
 /* UIFONT_V735 字體拆成兩組各自選。
@@ -12378,8 +12399,9 @@ H.settingsCenter=()=>{
   const rare=(act,id,ic,t,d)=>`<button data-act="${act}"${id?` data-id="${id}"`:''} style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:11px 2px;cursor:pointer;font:inherit"><span style="font-size:17px;flex:none">${ic}</span><span style="flex:1"><span style="font-weight:700;display:block;font-size:14px">${t}</span><span class="hint">${d}</span></span><span style="color:#C0CEE0;font-size:17px">›</span></button>`;
   openModal(`<div class="modal" style="max-width:520px"><div class="modal-head"><h3>⚙️ 設定</h3><button class="x" data-act="closeModal">×</button></div>
     <div class="modal-body">
-      <div class="hint" style="margin-bottom:12px">平常只會用到這三個。其他的都寫在「📖 使用說明」那一頁。</div>
+      <div class="hint" style="margin-bottom:12px">平常會用到的都在這裡。其他的都寫在「📖 使用說明」那一頁。</div>
       <div style="display:grid;gap:10px">
+        ${card('featureSettings','','🎛️','學生看得到什麼','每班能用哪些功能、要不要讓陌生人註冊、即時比賽、評價')/* FEATSIMPLE_V1 */}
         ${card('admins','','👥','員工帳號・指派學生','新增員工、決定誰負責哪些學生、收回')/* ADMASSIGN_V1704 從「很少用到的」搬上來 */}
         ${card('editSite','web','🌐','官網內容','你的招生網站上寫什麼')}
         ${card('payView','','💳','收款帳號','台灣／越南的 QR 和帳號')}
@@ -12390,7 +12412,6 @@ H.settingsCenter=()=>{
       <details style="margin-top:16px">
         <summary style="cursor:pointer;font-weight:700;color:var(--muted);font-size:13.5px;padding:6px 0">⋯ 很少用到的（設定好一次就不用再動）</summary>
         <div style="margin-top:6px">
-          ${rare('featureSettings','','🎛️','學生看得到什麼','要不要開放即時比賽、學生寫評價')}
           ${rare('editSite','notify','📧','有人報名時通知我','報名表填好後自動寄信到你的信箱')}
           ${rare('editSite','fab','📱','官網上的聯絡按鈕','官網右下角那排 LINE／Zalo／FB')}
           ${rare('ruRebuild','','🔐','重建學生讀取名單','把每一課「誰讀得到」重算一次。平常會自己維護，不用按')}
