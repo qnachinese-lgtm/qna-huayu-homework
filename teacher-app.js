@@ -6836,7 +6836,11 @@ function navSibGroup(tab){
   return null;}
 function navSibHtml(tab){
   const g=navSibGroup(tab);if(!g)return '';
-  const ts=g.tabs.filter(t=>t==='|'||(!t[2]||IS_OWNER));/* 只有主管理員看得到的那幾頁 */
+  let ts=g.tabs.filter(t=>t==='|'||(!t[2]||IS_OWNER));/* 只有主管理員看得到的那幾頁 */
+  /* EASY_V1 Quinn：「功能太多，改好懂一點」——這一排本來一次列出 14 頁，太多了。
+     改成只列「現在這一頁同一組」的幾頁（作業／上課／學生／教材），其他頁從左邊選單去。 */
+  {const grp=[];let cur=[];ts.forEach(t=>{if(t==='|'){if(cur.length)grp.push(cur);cur=[];}else cur.push(t);});if(cur.length)grp.push(cur);
+   const mine=grp.find(x=>x.some(t=>t[0]===tab));if(mine)ts=mine;}
   if(ts.length<2)return '';
   /* SEGONE_V1350 Quinn：「每個頁面的那排按鈕長得都不一樣，我要統一」。
      這一排本來是自己一套底線式樣式（.navsib），

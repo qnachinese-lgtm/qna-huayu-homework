@@ -236,6 +236,6 @@
    老師後台上面那排圖示按鈕加上字。程式在 easy.js。這一段請保留。 */
 (function () {
   if (!/\/teacher(\.html)?$/.test(location.pathname)) return;
-  function go() { if (document.getElementById('easy-js')) return; var s = document.createElement('script'); s.id = 'easy-js'; s.src = 'easy.js?v=1'; document.body.appendChild(s); }
+  function go() { if (document.getElementById('easy-js')) return; var s = document.createElement('script'); s.id = 'easy-js'; s.src = 'easy.js?v=3'; document.body.appendChild(s); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
