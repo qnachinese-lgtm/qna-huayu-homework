@@ -1549,10 +1549,9 @@ async function pullOpen0(i,el){
   ghost.style.cssText=`position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.height}px;margin:0;z-index:46;pointer-events:none;background:${spBg};color:${spFg}`;
   document.body.append(ghost);el.style.visibility='hidden';
   const up=-Math.min(el.offsetHeight*.55,150);
-  bg.animate([{opacity:0},{opacity:1}],{duration:520,easing:'ease-in-out',fill:'forwards'});
-  await ghost.animate([{transform:'translateY(0)'},{transform:`translateY(${up}px)`}],{duration:520,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
+  bg.animate([{opacity:0},{opacity:1}],{duration:340,easing:'ease-in-out',fill:'forwards'});
+  await ghost.animate([{transform:'translateY(0)'},{transform:`translateY(${up}px)`}],{duration:340,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
   const r=ghost.getBoundingClientRect();
-  await new Promise(z=>setTimeout(z,120));
   // 2. 底色蓋住以後，在後面打開書（先停在闔起來的封面），量好封面的位置
   idx=0;open(i);await new Promise(z=>requestAnimationFrame(()=>requestAnimationFrame(z)));
   const cb=document.querySelector('.track .cbook');if(!cb)throw new Error('nocover');
@@ -1567,11 +1566,11 @@ async function pullOpen0(i,el){
   const dx=r.left+r.width/2-(T.left+W/2),dy=r.top+r.height/2-(T.top+H/2);
   // 3. 從書背轉成封面，飛到畫面中間，停在闔起來的封面；讓讀者自己點開
   bg.getAnimations().forEach(a=>a.cancel());bg.style.opacity=1;
-  bg.animate([{opacity:1},{opacity:0}],{duration:700,delay:350,easing:'ease-out',fill:'forwards'});
+  bg.animate([{opacity:1},{opacity:0}],{duration:520,delay:80,easing:'ease-out',fill:'forwards'});
   await fly.animate([
     {transform:`translate(${dx}px,${dy}px) scale(${sc}) rotateY(90deg)`},
     {transform:`translate(${dx*.45}px,${dy*.45-30}px) scale(${(sc+1)/2}) rotateY(45deg)`,offset:.5},
-    {transform:'translate(0,0) scale(1) rotateY(0deg)'}],{duration:1100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
+    {transform:'translate(0,0) scale(1) rotateY(0deg)'}],{duration:760,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).finished;
   cb.style.visibility='';
   fly.remove();bg.remove();el.style.visibility='';el.getAnimations().forEach(a=>a.cancel());pulling=false;
 }
@@ -1671,11 +1670,12 @@ async function openCover(){
     const pg=cur(),L=pg.querySelector('.cvsp>.ep,.cvsp>img'),R=pg.querySelector('.cvsp .tp');
     if(L)L.style.visibility='hidden';
     const rr=(R||pg).getBoundingClientRect(),dx=rr.left-r0.left,dy=rr.top-r0.top,k=rr.height/r0.height;
-    pg.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
-    await fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:420,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
-    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(29,42,64,.0),rgba(29,42,64,.35));opacity:0;backface-visibility:hidden';cl.append(shd);
-    shd.animate([{opacity:0},{opacity:1}],{duration:850,easing:'ease-in',fill:'forwards'});
-    await front.animate([{transform:'perspective(1800px) rotateY(0deg) skewY(0deg)'},{transform:'perspective(1800px) rotateY(-70deg) skewY(-2deg)',offset:.4},{transform:'perspective(1800px) rotateY(-180deg) skewY(0deg)'}],{duration:850,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'}).finished;
+    pg.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+    if(L){L.style.visibility='';L.animate([{opacity:0},{opacity:1}],{duration:500,delay:200,easing:'ease-out',fill:'backwards'})}
+    const slide=fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:320,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'});await new Promise(z=>setTimeout(z,180));
+    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(29,42,64,.0),rgba(29,42,64,.12));opacity:0;backface-visibility:hidden';cl.append(shd);
+    shd.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in',fill:'forwards'});
+    await front.animate([{transform:'perspective(4200px) rotateY(0deg)'},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:620,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished;await slide.finished;
     if(L)L.style.visibility='';fly.remove();
   }catch(e){console.warn('openCover',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(1)}
   finally{flipping=null;mark()}
@@ -1685,7 +1685,7 @@ function go(i,smooth=true){
   if(flipping)return;
   if(((idx===0&&i===1)||(idx===1&&i===0))&&cur()){coverStep(i,smooth);return}
   if(!smooth||i===idx||calm.matches||!cur()){show(i);return}
-  const c=startFlip(i);c.run(0,1,640).then(()=>c.done());
+  const c=startFlip(i);c.run(0,1,500).then(()=>c.done());
 }
 /* 翻書：寬螢幕像攤開的書從中間翻；手機整頁從左邊翻 */
 function startFlip(to){
@@ -1710,16 +1710,16 @@ function startFlip(to){
     front.append(half(old,dir>0?'r':'l',hw));back.append(half(nw,dir>0?'l':'r',hw));
     leaf.style.cssText=`width:${hw}px;height:100%;left:${dir>0?hw:0}px;transform-origin:${dir>0?'left':'right'} center`;
     const toF=dir>0?'right':'left',toB=dir>0?'left':'right';
-    fs=sh(`linear-gradient(to ${toF},rgba(42,53,80,.32),rgba(42,53,80,0) 45%)`);bs=sh(`linear-gradient(to ${toB},rgba(42,53,80,.32),rgba(42,53,80,0) 45%)`);
+    fs=sh(`linear-gradient(to ${toF},rgba(42,53,80,.10),rgba(42,53,80,0) 35%)`);bs=sh(`linear-gradient(to ${toB},rgba(42,53,80,.10),rgba(42,53,80,0) 35%)`);
     front.append(fs);back.append(bs);
-    cast=sh(`linear-gradient(to right,rgba(42,53,80,0) 20%,rgba(42,53,80,.22) 50%,rgba(42,53,80,0) 80%)`);
+    cast=sh(`linear-gradient(to right,rgba(42,53,80,0) 40%,rgba(42,53,80,.07) 50%,rgba(42,53,80,0) 60%)`);
     ov.append(st,cast,leaf);
   }else{
     front.append(half(dir>0?old:nw,'l',W));const b=document.createElement('div');b.className='blank';back.append(b);
     leaf.style.cssText=`width:${W}px;height:100%;left:0;transform-origin:left center`;
-    fs=sh('linear-gradient(to right,rgba(42,53,80,.35),rgba(42,53,80,0) 40%)');bs=sh('linear-gradient(to left,rgba(42,53,80,.25),rgba(42,53,80,0) 50%)');
+    fs=sh('linear-gradient(to right,rgba(42,53,80,.12),rgba(42,53,80,0) 35%)');bs=sh('linear-gradient(to left,rgba(42,53,80,.08),rgba(42,53,80,0) 40%)');
     front.append(fs);back.append(bs);
-    cast=sh('linear-gradient(to right,rgba(42,53,80,.25),rgba(42,53,80,0) 35%)');cast.style.cssText+=';left:2px;right:2px;top:2px;bottom:12px;border-radius:22px';
+    cast=sh('linear-gradient(to right,rgba(42,53,80,.08),rgba(42,53,80,0) 30%)');cast.style.cssText+=';left:2px;right:2px;top:2px;bottom:12px;border-radius:22px';
     ov.append(cast,leaf);
   }
   tr.append(ov);
