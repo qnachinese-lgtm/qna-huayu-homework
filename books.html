@@ -1375,6 +1375,15 @@ body.reading .rtop .fzg .rb.fz{padding-top:6px!important}}
 body.reading .rtop #back{width:auto!important;padding:0 16px 0 10px!important;border-radius:999px!important;gap:4px;display:inline-flex!important;align-items:center}
 body.reading .rtop #back span{display:inline!important;font:600 15px "Noto Serif TC",serif!important;letter-spacing:.06em;white-space:nowrap}
 @media(max-width:820px){body.reading .rtop #back{padding:0 10px 0 6px!important;height:34px!important}body.reading .rtop #back span{font-size:13px}}
+/* VIEW_STATS 瀏覽統計 */
+#reads .vstat{margin-bottom:18px}
+#reads .vs-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 16px}
+#reads .vs-sum div{background:#EEF3FA;border-radius:14px;padding:14px 16px;text-align:center}
+#reads .vs-sum b{display:block;font:700 30px "Noto Serif TC",serif;color:#1E4C86}
+#reads .vs-sum span{font-size:14px;color:#5d6b85}
+#reads .vs-t td:not(:first-child),#reads .vs-t th:not(:first-child){text-align:center}
+#reads .vs-note{font-size:13px;color:#8a96aa;margin:10px 0 0}
+@media(max-width:700px){#reads .vs-sum{grid-template-columns:repeat(2,1fr)}}
 /* REC_DOCK 錄音全部在下方工具列：麥克風按一下開始、再按一下停止；錄好以後旁邊出現 聽聽看／重錄／送給老師 三個圖示 */
 .dk-recx{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
 .dk-recx[hidden]{display:none!important}
@@ -1465,8 +1474,8 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 <p class="rsub">你班上的學生登入就能看，不用開通。這裡列的是自己在網站「免費註冊」的會員，按「開通」以後才看得到繪本。</p>
 <input id="mq" placeholder="搜尋姓名或 Email" style="width:100%;font-size:16px;padding:8px 12px;border:2px solid #d9e3ef;border-radius:12px;margin-bottom:8px">
 <div style="overflow-x:auto"><table><thead><tr><th>會員</th><th>Email</th><th>繪本</th></tr></thead><tbody id="mrows"><tr><td colspan="3">載入中…</td></tr></tbody></table></div></div></section>
-<section id="reads" hidden><div class="card"><h2 class="rh2">學生閱讀紀錄<span class="rtag">只有老師看得到</span></h2>
-<p style="margin:0 0 10px;color:#5d6b85;font-size:16px">「簡」「進」＝讀完簡易版／進階版（翻到「認識生詞」就算讀完）；★＝生詞小遊戲拿到的星星。</p>
+<section id="reads" hidden><div class="card vstat"><h2 class="rh2">瀏覽統計<span class="rtag">只有老師看得到</span></h2><div class="vs-sum" id="vsSum"></div><div style="overflow-x:auto"><table class="rt vs-t"><thead><tr><th>書</th><th>打開次數</th><th>打開的人</th><th>讀完的人</th></tr></thead><tbody id="vsBody"><tr><td colspan="4">載入中…</td></tr></tbody></table></div><p class="vs-note">只算學生和會員帳號，不含老師自己。從今天（2026/12/12）開始記錄。</p></div><div class="card"><h2 class="rh2">學生閱讀紀錄<span class="rtag">只有老師看得到</span></h2>
+<p style="margin:0 0 10px;color:#5d6b85;font-size:16px">「簡」「進」＝讀完簡易版／進階版（翻到最後的版權頁就算讀完）；★＝生詞小遊戲拿到的星星。</p>
 <div style="overflow-x:auto"><table class="rt"><thead id="rhead"></thead><tbody id="rbody"><tr><td>載入中…</td></tr></tbody></table></div></div></section>
 <style>
 #reads{max-width:1000px;margin:20px auto 0;padding:0 16px;width:100%}
@@ -1836,7 +1845,7 @@ function startFlip(to){
 let ac=null;
 function rustle(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.32,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6)),2)*(1-t)}
   const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;const g=ac.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
-function open(bi){if(serOf(BOOKS[bi])==='wenyan'){if(!document.body.classList.contains('wy'))return;lv='w';setTog('#lvTog button','v',lv)}if(lv==='w'&&(!BOOKS[bi].w||!document.body.classList.contains('wy'))){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen){const w=()=>pulling?setTimeout(w,60):setTimeout(showCoach,150);setTimeout(w,pulling?300:250)}}
+function open(bi){try{const id=BOOKS[bi]&&BOOKS[bi].id;if(id){PR.open[id]=(PR.open[id]||0)+1;savePR()}}catch(e){}if(serOf(BOOKS[bi])==='wenyan'){if(!document.body.classList.contains('wy'))return;lv='w';setTog('#lvTog button','v',lv)}if(lv==='w'&&(!BOOKS[bi].w||!document.body.classList.contains('wy'))){lv='s';store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}book=BOOKS[bi];document.body.classList.add('reading');$('#shelf').classList.add('off');$('#reader').classList.add('on');build();window.scrollTo(0,0);let seen=null;try{seen=localStorage.getItem('qna-books-coach')}catch(e){}if(!seen){const w=()=>pulling?setTimeout(w,60):setTimeout(showCoach,150);setTimeout(w,pulling?300:250)}}
 function shelf(){stop();if(window.__me&&window.__me.role==='owner'&&window.__recs){setTimeout(()=>window.__recs(),50)}if(typeof recStop==='function'){recStop(true);recClear()}if(document.body.classList.contains('cls'))setCls(false);book=null;renderShelf();document.body.classList.remove('reading');$('#shelf').classList.remove('off');$('#reader').classList.remove('on');history.replaceState(null,'',location.pathname+location.search)}
 
 /* 朗讀：有真人錄音就播錄音，沒有才用裝置語音 */
@@ -1870,22 +1879,24 @@ function playPage(){
 /* ===== BOOKS_V2：讀完蓋章、生詞小遊戲、我來念、上課模式 ===== */
 const ME=()=>window.__me||{};
 /* --- 讀完蓋章：存在自己的帳號（results，lesson_id:'__books__'），沒網路也先記在這台裝置 --- */
-const PR={read:{},game:{}};
+const PR={read:{},game:{},open:{},visits:0};
 /* PR_PER_USER 讀書進度要跟著帳號走：每個帳號在這台裝置各存一份，換帳號不會看到別人讀過的書 */
 const prKey=()=>'qna-books-pr:'+(ME().uid||'guest');
-function prLocal(){for(const k in PR.read)delete PR.read[k];for(const k in PR.game)delete PR.game[k];try{const o=JSON.parse(store.get(prKey(),'{}'));Object.assign(PR.read,o.read||{});Object.assign(PR.game,o.game||{})}catch(e){}}
+function prLocal(){for(const k in PR.read)delete PR.read[k];for(const k in PR.game)delete PR.game[k];try{const o=JSON.parse(store.get(prKey(),'{}'));Object.assign(PR.read,o.read||{});Object.assign(PR.game,o.game||{});for(const k in PR.open)delete PR.open[k];Object.assign(PR.open,o.open||{});PR.visits=o.visits||0}catch(e){}}
 prLocal();
 let prT=0;
 function savePR(){
   store.set(prKey(),JSON.stringify(PR));clearTimeout(prT);
   prT=setTimeout(()=>{const m=ME();if(!m.uid||!m.sid||!window.DB)return;
-    DB.upsertResult('__books__',m.sid,{uid:m.uid,kind:'book',name:m.name||'',read:PR.read,game:PR.game}).catch(()=>{})},800);
+    DB.upsertResult('__books__',m.sid,{uid:m.uid,kind:'book',name:m.name||'',read:PR.read,game:PR.game,open:PR.open,visits:PR.visits,last_visit:new Date().toISOString()}).catch(()=>{})},800);
 }
 async function loadPR(){
   prLocal();const m=ME();if(!m.uid||!window.DB){if(!book)renderShelf();return}
   try{const all=(await DB.listWhere('results','uid',m.uid))||[];MYREC=all.filter(x=>x.kind==='bookrec');const r=all.find(x=>x.lesson_id==='__books__');
-    if(r){for(const k in r.read||{})PR.read[k]=1;for(const k in r.game||{})PR.game[k]=Math.max(PR.game[k]||0,r.game[k]||0);store.set(prKey(),JSON.stringify(PR))}
+    if(r){for(const k in r.read||{})PR.read[k]=1;for(const k in r.game||{})PR.game[k]=Math.max(PR.game[k]||0,r.game[k]||0);for(const k in r.open||{})PR.open[k]=Math.max(PR.open[k]||0,r.open[k]||0);PR.visits=Math.max(PR.visits||0,r.visits||0);store.set(prKey(),JSON.stringify(PR))}
   }catch(e){}
+  /* VIEW_STATS 每次進繪本館算一次（同一個分頁只算一次） */
+  try{const vk='qna-books-visit:'+m.uid;if(!sessionStorage.getItem(vk)){sessionStorage.setItem(vk,'1');PR.visits=(PR.visits||0)+1;savePR()}}catch(e){}
   if(!book)renderShelf();else recUI();
 }
 window.__loadPR=loadPR;
@@ -2161,6 +2172,10 @@ async function reads(){
     const [a,r]=await Promise.all([fs.collection('results').where('kind','==','book').get(),fs.collection('results').where('kind','==','bookrec').get()]);
     const rc={};r.docs.forEach(d=>{const x=d.data();rc[x.uid]=(rc[x.uid]||0)+1});
     const rows=a.docs.map(d=>d.data()).sort((x,y)=>String(y.updated_at||'').localeCompare(String(x.updated_at||'')));
+    {const ppl=rows.length,vis=rows.reduce((t,x)=>t+(x.visits||0),0),op=rows.reduce((t,x)=>t+Object.values(x.open||{}).reduce((u,v)=>u+v,0),0),fin=rows.filter(x=>Object.keys(x.read||{}).length).length;
+     $('#vsSum').innerHTML=[['來過的人',ppl],['進館次數',vis],['打開書的次數',op],['讀完至少一本的人',fin]].map(([t,n])=>`<div><b>${n.toLocaleString()}</b><span>${t}</span></div>`).join('');
+     const st=BK.map(b=>{const o=rows.reduce((t,x)=>t+((x.open||{})[b.id]||0),0),p=rows.filter(x=>(x.open||{})[b.id]).length,f=rows.filter(x=>x.read&&(x.read[b.id+'-s']||x.read[b.id+'-a']||x.read[b.id+'-w'])).length;return{b,o,p,f}}).sort((x,y)=>y.o-x.o||y.f-x.f);
+     $('#vsBody').innerHTML=st.map(({b,o,p,f})=>`<tr><td>${esc(b.title.map(x=>x[0]).join(''))}</td><td>${o}</td><td>${p}</td><td>${f}</td></tr>`).join('')}
     $('#rbody').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.name||'學生')}</td>${BK.map(b=>{
       const s=x.read&&x.read[b.id+'-s'],v=x.read&&x.read[b.id+'-a'],g=Math.max((x.game||{})[b.id+'-s']||0,(x.game||{})[b.id+'-a']||0);
       return `<td>${s?'<span class="d">簡</span>':''}${v?'<span class="d">進</span>':''}${g?`<div class="st">${'★'.repeat(g)}</div>`:''}${!s&&!v&&!g?'<span class="no">－</span>':''}</td>`}).join('')}<td>${rc[x.uid]||0}</td><td>${when(x.updated_at)}</td></tr>`).join('')
