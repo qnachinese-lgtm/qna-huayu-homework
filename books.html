@@ -1967,29 +1967,35 @@ function backStep(i,smooth){
 async function closeBack(i){
   flipping={};
   try{
-    const pg=cur(),R=pg.querySelector('.cpsp>.ep-r'),Lp=pg.querySelector('.cpsp>.cpp');
-    const r0=R.getBoundingClientRect(),l0=Lp.getBoundingClientRect();
-    const tmp=mkArt(i);tmp.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';document.body.append(tmp);
-    const bb=tmp.querySelector('.bboard');
-    // 量好封底最後的位置
-    stop();idx=i;$('#track').replaceChildren(mkArt(i));const fin=cur().querySelector('.bboard');const rf=fin.getBoundingClientRect();fin.style.visibility='hidden';
-    $('#track').replaceChildren(pg);
+    const tr=$('#track'),pg=cur(),R=pg.querySelector('.cpsp>.ep-r'),Lp=pg.querySelector('.cpsp>.cpp');
+    const r0=R.getBoundingClientRect();
+    // 先在旁邊偷偷排好封底，量出最後的位置（不換掉目前的頁，不會閃）
+    const nw=mkArt(i);nw.style.cssText=`position:absolute;visibility:hidden;left:${pg.offsetLeft}px;top:${pg.offsetTop}px;width:${pg.offsetWidth}px`;tr.append(nw);
+    const rf=nw.querySelector('.bboard').getBoundingClientRect();
+    const bk=nw.querySelector('.bboard').cloneNode(true);nw.remove();
+    const W=r0.width,H=r0.height,k=rf.height/H;
     const fly=document.createElement('div');fly.className='fly';
-    fly.style.cssText=`width:${r0.width}px;height:${r0.height}px;left:${r0.left}px;top:${r0.top}px`;
-    const leaf=document.createElement('div');leaf.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%';
+    fly.style.cssText=`width:${W}px;height:${H}px;left:${r0.left}px;top:${r0.top}px;transform-origin:0 0;will-change:transform`;
+    const leaf=document.createElement('div');leaf.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform';
     const fr=R.cloneNode(true);fr.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;border-radius:0 10px 10px 0';
-    const bk=bb.cloneNode(true);bk.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:rotateY(180deg);backface-visibility:hidden;transition:none';
-    leaf.append(fr,bk);fly.append(leaf);document.body.append(fly);tmp.remove();
+    bk.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:rotateY(180deg);backface-visibility:hidden;transition:none;visibility:visible';
+    leaf.append(fr,bk);fly.append(leaf);document.body.append(fly);
     R.style.visibility='hidden';
-    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(29,42,64,0),rgba(29,42,64,.16));opacity:0;backface-visibility:hidden';fr.append(shd);
-    shd.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in',fill:'forwards'});
-    await leaf.animate([{transform:'perspective(4200px) rotateY(0deg)'},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:620,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished;
-    // 闔上後書在左頁的位置，滑到中間；版權頁淡出
-    Lp.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});
-    const dx=rf.left-l0.left,dy=rf.top-l0.top,k=rf.height/r0.height;
-    fly.style.transformOrigin='0 0';
-    await fly.animate([{transform:'translateX(0)'},{transform:`translate(${-r0.width+dx}px,${dy}px) scale(${k})`}].map((f,j)=>j?f:{transform:`translateX(${-r0.width}px)`}),{duration:360,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
-    $('#track').replaceChildren(mkArt(i));fly.remove();
+    const T=820,ez='cubic-bezier(.45,.05,.3,1)';
+    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(29,42,64,0),rgba(29,42,64,.18));opacity:0;backface-visibility:hidden';fr.append(shd);
+    shd.animate([{opacity:0},{opacity:1}],{duration:T*.5,easing:'ease-in',fill:'forwards'});
+    // 翻頁和滑到中間同時進行，一個動作完成
+    const dx=rf.left+W*k-r0.left,dy=rf.top-r0.top;
+    const ez2='cubic-bezier(.45,0,.55,1)';
+    const a1=leaf.animate([{transform:'perspective(4200px) rotateY(0deg)'},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:T,easing:ez2,fill:'forwards'});
+    // 不靠背面隱藏（有些瀏覽器會失效）：轉到一半（90 度）時才換成封底
+    bk.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.501},{opacity:1}],{duration:T,easing:ez2,fill:'forwards'});
+    fr.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,offset:.501},{opacity:0}],{duration:T,easing:ez2,fill:'forwards'});
+    const a2=fly.animate([{transform:'translate(0,0) scale(1)',offset:0},{transform:'translate(0,0) scale(1)',offset:.35},{transform:`translate(${dx}px,${dy}px) scale(${k})`,offset:1}],{duration:T,easing:ez,fill:'forwards'});
+    const pgEl=pg;pgEl.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0}],{duration:T,easing:'ease-in',fill:'forwards'});
+    await Promise.all([a1.finished,a2.finished]);
+    stop();idx=i;tr.replaceChildren(mkArt(i));
+    fly.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).finished.then(()=>fly.remove());
   }catch(e){console.warn('closeBack',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(i)}
   finally{flipping=null;mark()}
 }
