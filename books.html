@@ -34,6 +34,31 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="feat.js?v=4"></script>
+<style>/* BELL_V2 通知面板：書封小圖、指向鈴鐺的小箭頭 */
+#bellP{overflow:visible!important;border-radius:18px!important;padding:6px 6px 8px!important;width:min(380px,calc(100vw - 16px))!important}
+#bellP::before{content:"";position:absolute;top:-8px;right:calc(var(--ax,20px) - 8px);width:16px;height:16px;background:#fff;border-left:1px solid #dfe6f0;border-top:1px solid #dfe6f0;transform:rotate(45deg)}
+#bellP .bp-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px!important;border-bottom:1px solid #eef2f7;margin-bottom:4px}
+#bellP .bp-all{border:0;background:none;color:#3d6aa6;font:500 13px "Noto Serif TC",serif;cursor:pointer;padding:4px 6px;border-radius:8px;letter-spacing:.04em}#bellP .bp-all:hover{background:#EEF3FA}
+#bellP .bp-list{max-height:60vh;overflow:auto}
+#bellP .bp-cv{position:relative;flex:none;width:52px;height:52px;border-radius:10px;background-size:cover;background-position:center;box-shadow:0 2px 6px rgba(20,40,80,.15)}
+#bellP .bp-cv em{position:absolute;right:-6px;top:-6px;font:700 11px "Noto Serif TC",serif;font-style:normal;color:#fff;background:#1E4C86;border:2px solid #fff;border-radius:999px;padding:1px 6px;letter-spacing:0}
+#bellP .bp-cv em.c{background:#6b8fc2}
+#bellP .bp-tx{min-width:0}#bellP .bp-it b{font-size:15.5px!important;line-height:1.4;letter-spacing:.04em}
+#bellP .bp-it{padding:10px 12px!important}
+#bellP .bp-none{text-align:center;padding:22px 10px!important}
+/* BACK_COVER 封底 */
+.bboard{background:#1E4C86!important}
+.bboard .bb-img{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(18px) saturate(.9);transform:scale(1.15);opacity:.55}
+.bboard::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,52,98,.72),rgba(22,52,98,.9));z-index:0}
+.bboard .bb-in{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);color:#fff;font-family:"Noto Serif TC",serif}
+.bb-mini{width:34%;aspect-ratio:1;border-radius:8px;background-size:cover;background-position:center;box-shadow:0 10px 26px rgba(0,0,0,.3);border:4px solid rgba(255,255,255,.92)}
+.bb-t{font-family:var(--kai,"Kaiti TC","TW-Kai","BiauKai","DFKai-SB",serif);font-size:clamp(22px,3vw,34px);letter-spacing:.16em}
+.bb-logo{position:absolute;bottom:7%;display:flex;align-items:center;gap:10px}
+.bb-logo .tseal{width:34px!important;height:34px!important;font-size:19px!important;background:#fff!important;color:#1E4C86!important;border-radius:22%!important}
+.bb-br b{display:block;font-size:15px;letter-spacing:.14em;text-align:left}.bb-br i{display:block;font-style:normal;font-size:10px;letter-spacing:.24em;opacity:.8;text-align:left}
+.bboard::before{left:auto!important;right:0;transform:scaleX(-1)}
+.bkc .bboard:hover{transform:translateY(-3px) rotate(.4deg)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1701,8 +1726,11 @@ function bellDraw(){const btn=$('#bellBtn');if(!btn)return;const it=bellItems();
   btn.classList.toggle('has',!!unseen);
   let p=$('#bellP');if(p&&!p.hidden)bellPanel()}
 function bellPanel(){let p=$('#bellP');if(!p){p=document.createElement('div');p.id='bellP';p.hidden=true;document.body.appendChild(p)}
-  const it=bellItems();p.innerHTML=`<div class="bp-h">通知</div>${it.length?it.map(x=>`<button class="bp-it" data-bk="${esc(x.k)}" data-bi="${x.i}"><span class="bp-ic">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join(''):'<div class="bp-none">目前沒有新通知 🎉</div>'}`;
-  const r=$('#bellBtn').getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right-8)+'px';return it}
+  const it=bellItems();const hasN=it.some(x=>x.k.startsWith('n:'));p.innerHTML=`<div class="bp-h"><span>通知</span>${hasN?'<button class="bp-all" type="button">新書全部標為已看</button>':''}</div>${it.length?it.map(x=>`<button class="bp-it" data-bk="${esc(x.k)}" data-bi="${x.i}"><span class="bp-cv" style="background-image:url('${esc(BOOKS[x.i].cover)}')"><em class="${x.k.startsWith('n:')?'n':'c'}">${x.k.startsWith('n:')?'新':'續'}</em></span><span class="bp-tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join(''):'<div class="bp-none">目前沒有新通知</div>'}`;
+  const r=$('#bellBtn').getBoundingClientRect();p.style.top=(r.bottom+10)+'px';p.style.right=Math.max(8,innerWidth-r.right-8)+'px';{const rt=Math.max(8,innerWidth-r.right-8);p.style.setProperty('--ax',Math.max(16,innerWidth-rt-(r.left+r.width/2))+'px')};return it}
+/* BELL_V2 往下捲動或視窗改變大小就收起來，不會浮在畫面中間 */
+addEventListener('scroll',()=>{const p=$('#bellP');if(p&&!p.hidden)p.hidden=true},{passive:true});addEventListener('resize',()=>{const p=$('#bellP');if(p&&!p.hidden)p.hidden=true});
+document.addEventListener('click',e=>{if(!e.target.closest('#bellP .bp-all'))return;e.stopPropagation();let st={};try{st=JSON.parse(localStorage.getItem(bellKey())||'{}')}catch(x){}st.seen=BOOKS.map(b=>b.id);try{localStorage.setItem(bellKey(),JSON.stringify(st))}catch(x){}bellPanel();bellDraw()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#bellBtn');const p=$('#bellP');
   if(b){if(p&&!p.hidden){p.hidden=true;return}const it=bellPanel();$('#bellP').hidden=false;
     let st={};try{st=JSON.parse(localStorage.getItem(bellKey())||'{}')}catch(x){}st.ack=it.map(x=>x.k);try{localStorage.setItem(bellKey(),JSON.stringify(st))}catch(x){}bellDraw();return}
@@ -1806,6 +1834,7 @@ function build(){
   pages.push({html:`<div class="sp cvsp"><div class="ep" aria-hidden="true"></div><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${LVN[lv]}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
   L.pages.forEach((p,i)=>pages.push({html:`<div class="sp"><img src="${esc(p.img)}" alt=""><div class="txt ${md}"><span class="rh">${esc(plain(book.title))}</span><div>${line(p.t)}</div><span class="pn">${i+1}</span></div></div>`,say:plain(p.t),arr:p.t,sel:'.txt .c',audio:L.audio&&L.audio[i+1]}));
   pages.push({cp:true,say:'',html:`<div class="sp cpsp"><div class="cpp"><div class="cplogo"><span class="tseal">美</span><div class="cpbr"><b>美娟華語工作室</b><i>QNA CHINESE</i></div></div><div class="cpt">${esc(plain(book.title))}</div><table class="cptb"><tr><th>系列</th><td>${SERN[serOf(book)]}（第 ${volOf(book)} 冊）</td></tr><tr><th>版本</th><td>${LVN[lv]}${L.tocfl?`　TOCFL ${esc(L.tocfl)}`:''}</td></tr><tr><th>編著</th><td>黃美娟</td></tr><tr><th>出版</th><td>美娟華語工作室 QNA CHINESE</td></tr><tr><th>初版</th><td>2026 年 12 月</td></tr><tr><th>聯絡信箱</th><td class="ml">qnachinese@gmail.com</td></tr></table><p class="cpn">版權所有．翻印必究<br>本書文字、插圖與版面設計之著作權屬美娟華語工作室所有。<br>本書僅供教學使用，未經書面同意，請勿複製、轉載或作商業用途。<br>如需授權或團體採用，歡迎來信洽詢。</p></div><div class="ep ep-r" aria-hidden="true"></div></div>`});
+  pages.push({back:true,say:'',html:`<div class="closed bkc"><button class="cbook bboard" aria-label="封底，回到封面" data-tofront="1"><span class="bb-img" style="background-image:url('${esc(book.cover)}')"></span><span class="bb-in"><span class="bb-mini" style="background-image:url('${esc(book.cover)}')"></span><span class="bb-t">${esc(plain(book.title))}</span><span class="bb-logo"><span class="tseal">美</span><span class="bb-br"><b>美娟華語工作室</b><i>QNA CHINESE</i></span></span></span></button></div>`});
   [book.cover,...L.pages.map(p=>p.img)].forEach(u=>{const im=new Image();im.src=u});
   $('#dots').innerHTML=pages.map((_,i)=>`<button data-d="${i}" aria-label="到第 ${i+1} 頁"></button>`).join('');
   $('#rtitle').innerHTML=`${esc(plain(book.title))}<small>${LVN[lv]}</small>${L.tocfl?`<small class="tf">TOCFL ${esc(L.tocfl)}</small>`:''}`;
@@ -1892,7 +1921,7 @@ function fitIn(pg){if(!pg)return;
 addEventListener('resize',()=>setTimeout(fitPage,60));
 function mark(){setTimeout(fitPage,0);setTimeout(placeZones,20);
   $('#dots').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===idx));
-  $('#prev').disabled=idx===0;$('#next').disabled=idx===pages.length-1;{const n=book[lv].pages.length,k=idx-1;$('#pgno').textContent=idx===0?'封面':k===0?'書名頁':k<=n?`第 ${k} 頁`:pages[idx].cp?'版權頁':pages[idx].game?'玩一玩':k===n+1?'認識生詞':'想一想';msay(idx<=1?'一起讀吧！':k===n?'快讀完了！':k===n+1?'好棒！讀完了！':pages[idx].game?'來玩遊戲！':'')}
+  $('#prev').disabled=idx===0;$('#next').disabled=idx===pages.length-1;{const n=book[lv].pages.length,k=idx-1;$('#pgno').textContent=idx===0?'封面':k===0?'書名頁':k<=n?`第 ${k} 頁`:pages[idx].cp?'版權頁':pages[idx].back?'封底':pages[idx].game?'玩一玩':k===n+1?'認識生詞':'想一想';msay(idx<=1?'一起讀吧！':k===n?'快讀完了！':k===n+1?'好棒！讀完了！':pages[idx].game?'來玩遊戲！':'')}
   const h=`${book.id}-${lv}-${idx}`;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
   try{const n=book[lv].pages.length;const L=lastGet();if(idx>=2&&idx<=n)L[book.id]={lv,idx,k:idx-1,t:Date.now()};else if(idx>n+1)delete L[book.id];lastSet(L)}catch(e){}
   onPage();
@@ -1930,10 +1959,46 @@ async function openCover(){
   }catch(e){console.warn('openCover',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(1)}
   finally{flipping=null;mark()}
 }
+/* BACK_COVER 讀完最後一頁：右邊的蝴蝶頁像書殼一樣往左闔上，露出封底 */
+function backStep(i,smooth){
+  if(!smooth||calm.matches||innerWidth<=820||!cur().querySelector('.cpsp>.ep-r')){stop();show(i);const c=cur();if(c&&smooth&&!calm.matches)c.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});return}
+  closeBack(i);
+}
+async function closeBack(i){
+  flipping={};
+  try{
+    const pg=cur(),R=pg.querySelector('.cpsp>.ep-r'),Lp=pg.querySelector('.cpsp>.cpp');
+    const r0=R.getBoundingClientRect(),l0=Lp.getBoundingClientRect();
+    const tmp=mkArt(i);tmp.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden';document.body.append(tmp);
+    const bb=tmp.querySelector('.bboard');
+    // 量好封底最後的位置
+    stop();idx=i;$('#track').replaceChildren(mkArt(i));const fin=cur().querySelector('.bboard');const rf=fin.getBoundingClientRect();fin.style.visibility='hidden';
+    $('#track').replaceChildren(pg);
+    const fly=document.createElement('div');fly.className='fly';
+    fly.style.cssText=`width:${r0.width}px;height:${r0.height}px;left:${r0.left}px;top:${r0.top}px`;
+    const leaf=document.createElement('div');leaf.style.cssText='position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%';
+    const fr=R.cloneNode(true);fr.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;border-radius:0 10px 10px 0';
+    const bk=bb.cloneNode(true);bk.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:rotateY(180deg);backface-visibility:hidden;transition:none';
+    leaf.append(fr,bk);fly.append(leaf);document.body.append(fly);tmp.remove();
+    R.style.visibility='hidden';
+    const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(29,42,64,0),rgba(29,42,64,.16));opacity:0;backface-visibility:hidden';fr.append(shd);
+    shd.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-in',fill:'forwards'});
+    await leaf.animate([{transform:'perspective(4200px) rotateY(0deg)'},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:620,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished;
+    // 闔上後書在左頁的位置，滑到中間；版權頁淡出
+    Lp.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});
+    const dx=rf.left-l0.left,dy=rf.top-l0.top,k=rf.height/r0.height;
+    fly.style.transformOrigin='0 0';
+    await fly.animate([{transform:'translateX(0)'},{transform:`translate(${-r0.width+dx}px,${dy}px) scale(${k})`}].map((f,j)=>j?f:{transform:`translateX(${-r0.width}px)`}),{duration:360,easing:'cubic-bezier(.3,.1,.3,1)',fill:'forwards'}).finished;
+    $('#track').replaceChildren(mkArt(i));fly.remove();
+  }catch(e){console.warn('closeBack',e);document.querySelectorAll('.fly').forEach(x=>x.remove());show(i)}
+  finally{flipping=null;mark()}
+}
 function go(i,smooth=true){
   i=Math.max(0,Math.min(pages.length-1,i));
   if(flipping)return;
   if(((idx===0&&i===1)||(idx===1&&i===0))&&cur()){coverStep(i,smooth);return}
+  if(pages[i]&&pages[i].back&&i===idx+1&&cur()){backStep(i,smooth);return}
+  if(pages[idx]&&pages[idx].back&&cur()){stop();show(i);const c=cur();if(c&&smooth&&!calm.matches)c.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});return}
   if(!smooth||i===idx||calm.matches||!cur()){show(i);return}
   const c=startFlip(i);c.run(0,1,500).then(()=>c.done());
 }
@@ -2206,7 +2271,7 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 /* 左頁是圖片：不讓瀏覽器把圖片拖走，往右拖也能翻回上一頁 */
 $('#track').addEventListener('dragstart',e=>e.preventDefault());
 $('#track').addEventListener('click',e=>{const cc=e.target.closest('.ccont');if(cc){e.stopPropagation();stop();show(+cc.dataset.to);return}});
-$('#track').addEventListener('click',e=>{if(e.target.closest('.cbook')&&!(typeof dragged!=='undefined'&&dragged)){stop();go(1)}});
+$('#track').addEventListener('click',e=>{if(e.target.closest('.cbook')&&!(typeof dragged!=='undefined'&&dragged)){stop();go(e.target.closest('.bboard')?0:1)}});
 document.addEventListener('keydown',e=>{if(!book)return;if(e.key==='ArrowRight'){stop();go(idx+1)}if(e.key==='ArrowLeft'){stop();go(idx-1)}});
 function setTog(sel,attr,val){document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)))}
 $('#lvTog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(book&&serOf(book)==='wenyan'&&b.dataset.v!=='w'){msay('這本漫畫只有文言文原文');return}if(b.dataset.v==='w'&&book&&!book.w){msay('這本書還沒有文言文版');return}lv=b.dataset.v;store.set('qna-lv',lv);setTog('#lvTog button','v',lv);stop();if(book)build();else renderShelf()};
