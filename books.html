@@ -1984,18 +1984,17 @@ async function closeBack(i){
     bk.style.cssText+=';position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform:rotateY(180deg);backface-visibility:hidden;transition:none;visibility:visible';
     fr.style.willChange=bk.style.willChange='opacity';leaf.append(fr,bk);fly.append(leaf);document.body.append(fly);
     R.style.visibility='hidden';
-    const T=1000,ez='cubic-bezier(.45,.05,.3,1)';
+    const T=1150,p=.62;
     const shd=document.createElement('i');shd.style.cssText='position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(29,42,64,0),rgba(29,42,64,.18));opacity:0;backface-visibility:hidden';fr.append(shd);
-    shd.animate([{opacity:0},{opacity:1}],{duration:T*.5,easing:'ease-in',fill:'forwards'});
-    // 翻頁和滑到中間同時進行，一個動作完成
+    shd.animate([{opacity:0},{opacity:1,offset:p/2},{opacity:1}],{duration:T,fill:'forwards'});
+    // 第一段：右頁像書殼一樣往左闔上，正好蓋住左邊的版權頁；第二段：闔好的書滑到中間（一個連續動作，不停頓）
     const dx=rf.left+W*k-r0.left,dy=rf.top-r0.top;
-    const ez2='cubic-bezier(.45,0,.55,1)';
-    const a1=leaf.animate([{transform:'perspective(4200px) rotateY(0deg)'},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:T,easing:ez2,fill:'forwards'});
-    // 不靠背面隱藏（有些瀏覽器會失效）：轉到一半（90 度）時才換成封底
-    bk.animate([{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.501},{opacity:1}],{duration:T,easing:ez2,fill:'forwards'});
-    fr.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0,offset:.501},{opacity:0}],{duration:T,easing:ez2,fill:'forwards'});
-    const a2=fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:T,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
-    Lp.style.willChange='opacity';Lp.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0}],{duration:T,easing:'ease-in',fill:'forwards'});
+    const a1=leaf.animate([{transform:'perspective(4200px) rotateY(0deg)',easing:'cubic-bezier(.4,0,.3,1)'},{transform:'perspective(4200px) rotateY(-180deg)',offset:p},{transform:'perspective(4200px) rotateY(-180deg)'}],{duration:T,fill:'forwards'});
+    bk.animate([{opacity:0},{opacity:0,offset:p*.5},{opacity:1,offset:p*.5+.001},{opacity:1}],{duration:T,easing:'linear',fill:'forwards'});
+    fr.animate([{opacity:1},{opacity:1,offset:p*.5},{opacity:0,offset:p*.5+.001},{opacity:0}],{duration:T,easing:'linear',fill:'forwards'});
+    const a2=fly.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,0) scale(1)',offset:p,easing:'cubic-bezier(.35,0,.25,1)'},{transform:`translate(${dx}px,${dy}px) scale(${k})`}],{duration:T,fill:'forwards'});
+    // 版權頁被蓋住以後才藏起來（整張左頁一起藏，滑走時後面是空的桌面）
+    pg.animate([{opacity:1},{opacity:1,offset:p},{opacity:0,offset:p+.001},{opacity:0}],{duration:T,easing:'linear',fill:'forwards'});
     await Promise.all([a1.finished,a2.finished]);
     stop();idx=i;tr.replaceChildren(mkArt(i));
     // 等真正的封底畫好再拿掉動畫用的那一張，避免閃一下
