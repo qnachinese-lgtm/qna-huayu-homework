@@ -190,6 +190,7 @@ body.reading .hero h1,body.reading .hero p{display:none}
   <div class="myth" id="myth" hidden><div class="mhd"><h2>神話館</h2><span class="soon-tag" id="mythTag">即將上架</span></div><div class="spines myths" id="mythSpines" hidden></div>
     <div class="mshelf"><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="ghost"><i>敬請期待</i></span><span class="mnote">女媧、后羿、嫦娥……<br>新的故事正在畫圖中</span></div></div>
   <div class="myth wyshelf" id="wyS"><div class="mhd"><h2>古文館</h2><span class="soon-tag">老師專用</span></div><div class="spines myths" id="wySpines"></div></div>
+  <div class="myth wyshelf" id="sjS"><div class="mhd"><h2>史記館</h2><span class="soon-tag">老師專用</span></div><div class="spines myths" id="sjSpines"></div></div>
   <div class="pick" id="pick" hidden><div class="pk-bg"></div><div class="pk-in"><div class="pk-book" id="pkBook"><img id="pkImg" alt=""><span class="pk-ed"></span></div>
     <div class="pk-info"><button class="pk-x" id="pkX" aria-label="放回書架">✕</button><small id="pkSer"></small><h3 id="pkT"></h3><p id="pkLv"></p><div class="pk-st" id="pkSt"></div>
     <button class="go1 pk-cont" id="pkCont" hidden></button><button class="go1" id="pkGo">打開這本書 <span aria-hidden="true">→</span></button><button class="pk-back" id="pkBack">放回書架</button></div></div></div>
@@ -1670,8 +1671,8 @@ const SPC=[['#23457a','#fff'],['#8a3d4a','#fff'],['#3f6aa6','#fff'],['#6b5a8a','
 function helperPick(){const isR=b=>PR.read[b.id+'-s']||PR.read[b.id+'-a'];const n=BOOKS.filter(isR).length;const k=BOOKS.findIndex(b=>!isR(b));return {n,k};}
 function helperHTML(){const {n,k}=helperPick();const t=k<0?`<b>全部讀完了！</b>你好厲害，再挑一本喜歡的重讀吧！`:n===0?`你好！從第一本開始吧，<br>試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`:`你已經讀完 <b>${n}</b> 本了！<br>下一本試試<b>《${esc(plain(BOOKS[k].title))}》</b>？`;
   return `<button class="sp-help" type="button" data-k="${k<0?0:k}" aria-label="打開推薦的書"><span class="sh-say">${t}</span><svg class="masc" viewBox="0 0 120 140" aria-hidden="true"><use href="#mascot"/></svg></button>`}
-const SERN={history:'歷史人物小故事',myth:'神話小故事',wenyan:'文言文漫畫'};const serOf=b=>b.series||'history';
-const volOf=b=>BOOKS.filter(x=>serOf(x)===serOf(b)).indexOf(b)+1;
+const SERN={history:'歷史人物小故事',myth:'神話小故事',wenyan:'文言文漫畫',shiji:'史記原文插圖書'};const serOf=b=>b.series||'history';/* SHIJI_V1 史記館：series 仍是 wenyan（沿用老師專用的權限），用 shelf 分到史記館 */const secOf=b=>b.shelf||serOf(b);
+const volOf=b=>BOOKS.filter(x=>secOf(x)===secOf(b)).indexOf(b)+1;
 function renderSpines(){
   const box=$('#spines');box.hidden=false;$('#books').hidden=true;
   const spine=(b,i)=>{const v=volOf(b),lvc=(String((b[lv]||{}).tocfl||'').match(/[ABC]\d/)||[''])[0],[bg,fg]=LVC[lvc]||['#4a6a96','#fff'];
@@ -1680,15 +1681,15 @@ function renderSpines(){
   box.innerHTML=BOOKS.map((b,i)=>serOf(b)==='history'?spine(b,i):'').join('');
   const ms=BOOKS.map((b,i)=>serOf(b)==='myth'?spine(b,i):'').join(''),mn=BOOKS.filter(b=>serOf(b)==='myth').length,mb=$('#mythSpines');
   if(mb){mb.hidden=!mn;mb.innerHTML=ms+(mn&&mn<12?Array.from({length:12-mn},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');
-    const mo=document.querySelector('#myth .mshelf');if(mo)mo.hidden=!!mn;const mt=$('#mythTag');if(mt)mt.textContent=mn?`上架中　${mn} / 12`:'即將上架';}const wy=$('#wySpines');if(wy){const wn=BOOKS.filter(b=>serOf(b)==='wenyan').length;wy.innerHTML=BOOKS.map((b,i)=>serOf(b)==='wenyan'?spine(b,i):'').join('')+(wn<12?Array.from({length:12-wn},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');}const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
+    const mo=document.querySelector('#myth .mshelf');if(mo)mo.hidden=!!mn;const mt=$('#mythTag');if(mt)mt.textContent=mn?`上架中　${mn} / 12`:'即將上架';}const wy=$('#wySpines');if(wy){const wn=BOOKS.filter(b=>secOf(b)==='wenyan').length;wy.innerHTML=BOOKS.map((b,i)=>secOf(b)==='wenyan'?spine(b,i):'').join('')+(wn<12?Array.from({length:12-wn},()=>'<span class="ghost sp-ghost"><i>敬請期待</i></span>').join(''):'');}const sj=$('#sjSpines');if(sj){sj.innerHTML=BOOKS.map((b,i)=>secOf(b)==='shiji'?spine(b,i):'').join('');}const hs=$('#hstrip');if(hs){hs.hidden=false;hs.innerHTML=helperHTML();}const my=$('#myth');if(my)my.hidden=false;
 }
 
 /* SHELF_TAGS：每個書架標題旁放「N 本」＋「尚未開放」，三個書架一樣 */
 function shTags(){if(typeof BOOKS==='undefined'||!BOOKS.length)return;
   const lock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  [['.shd h2','history'],['#myth .mhd','myth'],['#wyS .mhd','wenyan']].forEach(([sel,ser])=>{const h=document.querySelector(sel);if(!h)return;
+  [['.shd h2','history'],['#myth .mhd','myth'],['#wyS .mhd','wenyan'],['#sjS .mhd','shiji']].forEach(([sel,ser])=>{const h=document.querySelector(sel);if(!h)return;
     let t=h.querySelector('.shtags');if(!t){t=document.createElement('span');t.className='shtags';h.appendChild(t)}
-    const n=BOOKS.filter(b=>serOf(b)===ser).length;t.innerHTML=`<span class="sh-n">${n} 本</span><span class="sh-lock">${lock}尚未開放</span>`;});}
+    const n=BOOKS.filter(b=>secOf(b)===ser).length;t.innerHTML=`<span class="sh-n">${n} 本</span><span class="sh-lock">${lock}尚未開放</span>`;});}
 {const _rs=renderShelf;renderShelf=function(){const r=_rs.apply(this,arguments);try{shTags()}catch(e){}return r}}
 /* GV_V1 Quinn 選了範本D：書架改成「看得到封面」——最上面「繼續讀」，下面各館的封面格子。
    書背只有頭像和書名，學生看不到圖、很難想像內容。原本的書背書架還在頁面裡，只是先藏起來。 */
@@ -1699,11 +1700,11 @@ function gvLast(){let best=null;try{const o=lastGet();for(const id in o){const L
 function gvOpen(i,L){if(pulling)return;if(L){lv=L.lv||lv;idx=L.idx||0}else{idx=0;if(serOf(BOOKS[i])!=='wenyan'&&lv==='w'){lv='s'}}try{store.set('qna-lv',lv);setTog('#lvTog button','v',lv)}catch(e){}open(i)}
 function renderGV(){const g=$('#gv');if(!g)return;document.body.classList.add('gv-on');
   const wy=document.body.classList.contains('wy'),nb=document.body.classList.contains('nf-books');
-  const SER=[['history','🏛 歷史館','古代小朋友的故事'],['myth','🐉 神話館','中國神話'],['wenyan','📜 古文館','文言文漫畫']].filter(x=>x[0]==='wenyan'?wy:!nb);
+  const SER=[['history','🏛 歷史館','古代小朋友的故事'],['myth','🐉 神話館','中國神話'],['wenyan','📜 古文館','文言文漫畫'],['shiji','📖 史記館','《史記》原文插圖書']].filter(x=>(x[0]==='wenyan'||x[0]==='shiji')?wy:!nb);
   if(GVF.ser!=='all'&&!SER.some(x=>x[0]===GVF.ser))GVF.ser='all';
   /* GVNEW_V1 Quinn：「這裡比較適合放最新上架或推薦書籍」——大區塊改成「最新上架」（每館最新的一本，自動輪播），
      「繼續讀」縮成一條細的，只有真的讀過幾頁才出現 */
-  const feats=SER.map(([k,t])=>{let i=-1;BOOKS.forEach((b,j)=>{if(serOf(b)===k)i=j});return i>=0?{i,t}:null}).filter(Boolean);
+  const feats=SER.map(([k,t])=>{let i=-1;BOOKS.forEach((b,j)=>{if(secOf(b)===k)i=j});return i>=0?{i,t}:null}).filter(Boolean);
   let hero='';
   if(feats.length){hero=`<div class="gv-hero gv-feat" data-n="${feats.length}">${feats.map((f,n)=>{const b=BOOKS[f.i],l=gvLv(b);
       return `<div class="gv-sl${n===(GVF.sl||0)%feats.length?' on':''}"><button class="gv-hc" data-gvb="${f.i}" aria-label="打開 ${esc(plain(b.title))}"><img src="${esc(b.cover)}" alt=""></button><div class="gv-hi"><small>🆕 最新上架 · ${f.t.split(' ')[1]}</small><h2>${esc(plain(b.title))}</h2>${b.moral?`<p>${esc(plain(b.moral))}</p>`:''}<p class="gv-hl">${serOf(b)==='wenyan'?'文言文漫畫':(l?l+' · ':'')+'簡易版、進階版'}</p><button class="gv-go" data-gvb="${f.i}">打開這本書 →</button></div></div>`}).join('')}
@@ -1715,9 +1716,9 @@ function renderGV(){const g=$('#gv');if(!g)return;document.body.classList.add('g
   const chips=`<div class="gv-chips"><span class="gv-cg">${[['all','全部']].concat(SER.map(x=>[x[0],x[1].split(' ')[1]])).map(([k,t])=>`<button class="gv-chip${GVF.ser===k?' on':''}" data-gvs="${k}">${t}</button>`).join('')}</span>
     <span class="gv-cg">${['A1','A2','B1'].map(k=>`<button class="gv-chip${GVF.lv===k?' on':''}" data-gvl="${k}">${k}</button>`).join('')}</span></div>`;
   const card=(b,i)=>{const l=gvLv(b),rd=gvRead(b);let lp='';try{const L=lastGet()[b.id];if(L&&L.idx>=3&&!rd)lp=`<span class="gv-at">讀到第 ${L.idx-1} 頁</span>`}catch(e){}
-    return `<button class="gv-bk" data-gvb="${i}" aria-label="${esc(plain(b.title))}"><span class="gv-cv"><img src="${esc(b.cover)}" alt="" loading="lazy">${rd?'<span class="gv-ok" aria-label="讀過" title="讀過"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}</span><span class="gv-m"><b>${esc(plain(b.title))}</b><span class="gv-tags">${serOf(b)==='wenyan'?'<span class="gv-lv W">古文</span>':(l?`<span class="gv-lv ${l}">${l}</span>`:'')}${lp}</span></span></button>`};
-  const secs=SER.filter(x=>GVF.ser==='all'||GVF.ser===x[0]).map(([k,t,d])=>{const L=BOOKS.map((b,i)=>[b,i]).filter(([b])=>serOf(b)===k&&(!GVF.lv||k==='wenyan'||gvLv(b)===GVF.lv));
-    if(!L.length)return GVF.lv&&k!=='wenyan'?`<div class="gv-sh"><h2>${t}</h2><span>${d}</span></div><p class="gv-none">這一館沒有 ${GVF.lv} 的書</p>`:'';
+    return `<button class="gv-bk" data-gvb="${i}" aria-label="${esc(plain(b.title))}"><span class="gv-cv"><img src="${esc(b.cover)}" alt="" loading="lazy">${rd?'<span class="gv-ok" aria-label="讀過" title="讀過"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}</span><span class="gv-m"><b>${esc(plain(b.title))}</b><span class="gv-tags">${serOf(b)==='wenyan'?(b.shelf==='shiji'?'<span class="gv-lv W">史記</span>':'<span class="gv-lv W">古文</span>'):(l?`<span class="gv-lv ${l}">${l}</span>`:'')}${lp}</span></span></button>`};
+  const secs=SER.filter(x=>GVF.ser==='all'||GVF.ser===x[0]).map(([k,t,d])=>{const L=BOOKS.map((b,i)=>[b,i]).filter(([b])=>secOf(b)===k&&(!GVF.lv||k==='wenyan'||k==='shiji'||gvLv(b)===GVF.lv));
+    if(!L.length)return GVF.lv&&k!=='wenyan'&&k!=='shiji'?`<div class="gv-sh"><h2>${t}</h2><span>${d}</span></div><p class="gv-none">這一館沒有 ${GVF.lv} 的書</p>`:'';
     return `<div class="gv-sh"><h2>${t}</h2><span>${d} · ${L.length} 本</span></div><div class="gv-grid">${L.map(([b,i])=>card(b,i)).join('')}</div>`}).join('');
   const n=BOOKS.filter(gvRead).length;
   g.innerHTML=hero+chips+(n?`<p class="gv-tally">你已經讀完 <b>${n}</b> 本書了！繼續加油！</p>`:'')+secs;
@@ -1764,7 +1765,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('#gv');if(!g)retu
   const l=e.target.closest('[data-gvl]');if(l){GVF.lv=GVF.lv===l.dataset.gvl?'':l.dataset.gvl;renderGV();return}});
 function pickBook(i,el){
   const b=BOOKS[i],pk=$('#pick');pk.dataset.b=i;
-  $('#pkImg').src=b.cover;$('#pkT').textContent=plain(b.title);$('#pkSer').textContent=`${SERN[serOf(b)]}　第 ${volOf(b)} 冊`;
+  $('#pkImg').src=b.cover;$('#pkT').textContent=plain(b.title);$('#pkSer').textContent=`${SERN[secOf(b)]}　第 ${volOf(b)} 冊`;
   const s=b.s&&b.s.tocfl,a=b.a&&b.a.tocfl;$('#pkLv').innerHTML=serOf(b)==='wenyan'?`文言文原文<br>${esc((b.w&&b.w.src)||'')}`:`簡易版　${esc(s||'')}<br>進階版　${esc(a||'')}`;
   const rs=PR.read[b.id+'-s'],ra=PR.read[b.id+'-a'];$('#pkSt').textContent=rs||ra?`✓ 讀完了：${[rs&&'簡易版',ra&&'進階版'].filter(Boolean).join('、')}`:'';
   {const L=lastGet()[b.id],c=$('#pkCont');const ok=L&&b[L.lv]&&L.idx<=b[L.lv].pages.length+1&&(L.lv!=='w'||document.body.classList.contains('wy'));c.hidden=!ok;if(ok){c.dataset.lv=L.lv;c.dataset.idx=L.idx;c.innerHTML=`從第 ${L.k} 頁繼續讀 <span aria-hidden="true">→</span>`}}
@@ -1779,7 +1780,7 @@ function unpick(){const pk=$('#pick');pk.classList.remove('on');document.querySe
 if(SPINE){
   document.body.classList.add('spine');
   $('#hstrip').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);}});
-  $('#mythSpines')&&$('#mythSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});$('#wySpines')&&$('#wySpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
+  $('#mythSpines')&&$('#mythSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});$('#wySpines')&&$('#wySpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});$('#sjSpines')&&$('#sjSpines').addEventListener('click',e=>{const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#spines').addEventListener('click',e=>{const h=e.target.closest('.sp-help');if(h){const k=+h.dataset.k,sb=document.querySelector(`.spb[data-b="${k}"]`);if(sb)pullOpen(k,sb);return;}const b=e.target.closest('.spb');if(b)pullOpen(+b.dataset.b,b)});
   $('#pick').addEventListener('click',e=>{if(e.target.classList.contains('pk-bg'))unpick()});
   $('#pkX').onclick=unpick;$('#pkBack').onclick=unpick;
@@ -1846,10 +1847,10 @@ function renderShelf(){
 function build(){
   const L=book[lv];pages=[];
   pages.push({html:`<div class="closed"><button class="cbook" aria-label="打開書"><img src="${esc(book.cover)}" alt=""><span class="cband${(serOf(book)==='wenyan'||book.tb==='b')?' bot':''}"><span class="ctt ${md}">${line(book.title)}</span></span></button>${(()=>{try{const L=lastGet()[book.id];if(L&&L.lv===lv&&L.idx>=2)return `<button class="ccont" data-to="${L.idx}" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>從第 ${L.k} 頁繼續讀</button>`}catch(e){}return ''})()}</div>`,closed:true,say:plain(book.title),audio:L.audio&&L.audio[0]});
-  pages.push({html:`<div class="sp cvsp"><div class="ep" aria-hidden="true"></div><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${LVN[lv]}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[serOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
+  pages.push({html:`<div class="sp cvsp"><div class="ep" aria-hidden="true"></div><div class="tp"><span class="tseal">美</span><div class="tt ${md}">${line(book.title)}</div><div class="tmeta">${LVN[lv]}${L.tocfl?`　·　TOCFL ${esc(L.tocfl)}`:''}</div><div class="tby">${SERN[secOf(book)]}　第 ${volOf(book)} 冊</div><div class="tco">美娟華語工作室　QNA CHINESE</div></div></div>`,say:plain(book.title),arr:book.title,sel:'.tp .c',audio:L.audio&&L.audio[0]});
   L.pages.forEach((p,i)=>pages.push({html:`<div class="sp"><img src="${esc(p.img)}" alt=""><div class="txt ${md}"><span class="rh">${esc(plain(book.title))}</span><div>${line(p.t)}</div><span class="pn">${i+1}</span></div></div>`,say:plain(p.t),arr:p.t,sel:'.txt .c',audio:L.audio&&L.audio[i+1]}));
   if(lv==='w'&&L.srcs&&L.srcs.length)pages.push({src:true,say:'',html:`<div class="sp srsp"><div class="srp srl"><div class="srh">出處</div>${L.srcs.map(x=>`<div class="sri"><b>${esc(x.b)}</b><span>${x.p[0]===x.p[1]?`第 ${x.p[0]} 頁`:`第 ${x.p[0]}–${x.p[1]} 頁`}</span></div>`).join('')}</div><div class="srp srr"><div class="srh">原文</div>${L.srcs.map(x=>`<p>${esc(x.t)}</p>`).join('')}</div></div>`});
-  pages.push({cp:true,say:'',html:`<div class="sp cpsp"><div class="cpp"><div class="cplogo"><span class="tseal">美</span><div class="cpbr"><b>美娟華語工作室</b><i>QNA CHINESE</i></div></div><div class="cpt">${esc(plain(book.title))}</div><table class="cptb"><tr><th>系列</th><td>${SERN[serOf(book)]}（第 ${volOf(book)} 冊）</td></tr><tr><th>版本</th><td>${LVN[lv]}${L.tocfl?`　TOCFL ${esc(L.tocfl)}`:''}</td></tr><tr><th>編著</th><td>黃美娟</td></tr><tr><th>出版</th><td>美娟華語工作室 QNA CHINESE</td></tr><tr><th>初版</th><td>2026 年 12 月</td></tr><tr><th>聯絡信箱</th><td class="ml">qnachinese@gmail.com</td></tr></table><p class="cpn">版權所有．翻印必究<br>本書文字、插圖與版面設計之著作權屬美娟華語工作室所有。<br>本書僅供教學使用，未經書面同意，請勿複製、轉載或作商業用途。<br>如需授權或團體採用，歡迎來信洽詢。</p></div><div class="ep ep-r" aria-hidden="true"></div></div>`});
+  pages.push({cp:true,say:'',html:`<div class="sp cpsp"><div class="cpp"><div class="cplogo"><span class="tseal">美</span><div class="cpbr"><b>美娟華語工作室</b><i>QNA CHINESE</i></div></div><div class="cpt">${esc(plain(book.title))}</div><table class="cptb"><tr><th>系列</th><td>${SERN[secOf(book)]}（第 ${volOf(book)} 冊）</td></tr><tr><th>版本</th><td>${LVN[lv]}${L.tocfl?`　TOCFL ${esc(L.tocfl)}`:''}</td></tr><tr><th>編著</th><td>黃美娟</td></tr><tr><th>出版</th><td>美娟華語工作室 QNA CHINESE</td></tr><tr><th>初版</th><td>2026 年 12 月</td></tr><tr><th>聯絡信箱</th><td class="ml">qnachinese@gmail.com</td></tr></table><p class="cpn">版權所有．翻印必究<br>本書文字、插圖與版面設計之著作權屬美娟華語工作室所有。<br>本書僅供教學使用，未經書面同意，請勿複製、轉載或作商業用途。<br>如需授權或團體採用，歡迎來信洽詢。</p></div><div class="ep ep-r" aria-hidden="true"></div></div>`});
   pages.push({back:true,say:'',html:`<div class="closed bkc"><button class="cbook bboard" aria-label="封底，回到封面" data-tofront="1"><span class="bb-img" style="background-image:url('${esc(book.cover)}')"></span><span class="bb-in"><span class="bb-mini" style="background-image:url('${esc(book.cover)}')"></span><span class="bb-t">${esc(plain(book.title))}</span><span class="bb-logo"><span class="tseal">美</span><span class="bb-br"><b>美娟華語工作室</b><i>QNA CHINESE</i></span></span></span></button></div>`});
   [book.cover,...L.pages.map(p=>p.img)].forEach(u=>{const im=new Image();im.src=u});
   $('#dots').innerHTML=pages.map((_,i)=>`<button data-d="${i}" aria-label="到第 ${i+1} 頁"></button>`).join('');
@@ -2522,6 +2523,6 @@ body:not(.reading) #barSlot .bar .grp button{background:none!important;color:#6b
 body:not(.reading) #barSlot .bar .grp button[aria-pressed=true]{background:#edf3fb!important;color:var(--navy)!important;font-weight:600}
 }
 </style>
-<style>/* WENYAN_COMIC 文言文漫畫書架：只有老師看得到 */body:not(.wy) #wyS,body:not(.wy) .wyonly{display:none!important}#wyS{margin-top:22px}</style>
+<style>/* WENYAN_COMIC 文言文漫畫書架：只有老師看得到 */body:not(.wy) #wyS,body:not(.wy) #sjS,body:not(.wy) .wyonly{display:none!important}#wyS,#sjS{margin-top:22px}</style>
 </body>
 </html>
