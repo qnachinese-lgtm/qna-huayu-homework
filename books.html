@@ -2333,11 +2333,27 @@ window.__loadBooks=()=>fetch('picbook/books.json',{cache:'no-cache'}).then(r=>r.
 (function(){
 const $$=q=>document.querySelector(q);
 const strip=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'u').toLowerCase();
+function pkJump(i){pkClose();try{stop()}catch(_){};if(i===idx)return;if(Math.abs(i-idx)===1)go(i);else{show(i);const c=cur();if(c&&!(typeof calm!=='undefined'&&calm.matches))c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}}
 function pkOpen(){if(typeof book==='undefined'||!book||!book[lv])return;const n=book[lv].pages.length,box=$$('#pgPkIn');
   const items=[[0,'封面',book.cover]];for(let k=1;k<=n;k++)items.push([k+1,String(k),(book[lv].pages[k-1]||{}).img]);const bi=pages.findIndex(p=>p&&p.back);if(bi>0)items.push([bi,'封底',book.cover]);
-  box.innerHTML='<div class="pgpk-tr" id="pgPkTr">'+items.map(([i,t,im])=>`<button type="button" data-pgj="${i}" class="${(i===idx?'on ':'')+(/封/.test(t)?'pkcv':'')}" aria-label="${/封/.test(t)?t:'第 '+t+' 頁'}">${t==='封底'?`<span class="pgx pkbk"><img src="${String(im).replace(/"/g,'&quot;')}" alt="" loading="lazy" draggable="false"></span>`:im?`<img src="${String(im).replace(/"/g,'&quot;')}" alt="" loading="lazy" draggable="false">`:'<span class="pgx"></span>'}<b>${t}</b></button>`).join('')+'</div>';
-  $$('#pgPk').hidden=false;const tr=$$('#pgPkTr');tr.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){tr.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-  const on=box.querySelector('.on')||box.querySelector('button');if(on)tr.scrollLeft=on.offsetLeft-(tr.clientWidth-on.offsetWidth)/2}
+  const N=items.length,q=u=>String(u||'').replace(/"/g,'&quot;');
+  let sel=items.findIndex(t=>t[0]===idx);if(sel<0)sel=idx<2?0:(idx>=bi?N-1:N-2);
+  box.innerHTML=`<div class="pks"><div class="pks-tk" id="pksT" role="slider" tabindex="0" aria-label="選頁" aria-valuemin="0" aria-valuemax="${N-1}">
+    <div class="pks-rail"></div><div class="pks-fill"></div>${items.map((t,k)=>`<i style="left:${k/(N-1)*100}%"></i>`).join('')}
+    <div class="pks-k"></div>
+    <div class="pks-pv"><div class="pks-im"></div><b></b></div></div></div>`;
+  const T=$$('#pksT'),fill=T.querySelector('.pks-fill'),kn=T.querySelector('.pks-k'),pv=T.querySelector('.pks-pv'),im=pv.querySelector('.pks-im'),lb=pv.querySelector('b'),ticks=[...T.querySelectorAll('i')];
+  const draw=k=>{sel=k;const x=k/(N-1)*100;kn.style.left=x+'%';fill.style.width=x+'%';pv.style.left=x+'%';ticks.forEach((t,j)=>t.classList.toggle('on',j<=k));
+    const [i,lab,src]=items[k];im.classList.toggle('bk',lab==='封底');im.innerHTML=`<img src="${q(src)}" alt="" draggable="false">`;lb.textContent=/封/.test(lab)?lab:`${lab} / ${n}`;T.setAttribute('aria-valuenow',k);T.setAttribute('aria-valuetext',/封/.test(lab)?lab:'第 '+lab+' 頁');
+    const w=T.clientWidth,pw=pv.offsetWidth,px=k/(N-1)*w,L=Math.min(Math.max(px-pw/2,-14),w-pw+14);pv.style.transform=`translateX(${L-px}px)`;pv.style.setProperty('--ax',(px-L)+'px')};
+  const at=e=>{const r=T.getBoundingClientRect();return Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(N-1))};
+  let down=false;
+  T.addEventListener('pointerdown',e=>{down=true;T.setPointerCapture(e.pointerId);T.classList.add('drag');draw(at(e));e.preventDefault()});
+  T.addEventListener('pointermove',e=>{if(down){const k=at(e);if(k!==sel)draw(k)}});
+  const up=e=>{if(!down)return;down=false;T.classList.remove('drag');pkJump(items[sel][0])};
+  T.addEventListener('pointerup',up);T.addEventListener('pointercancel',()=>{down=false;T.classList.remove('drag')});
+  T.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){draw(Math.min(N-1,Math.max(0,sel+(e.key==='ArrowRight'?1:-1))));e.preventDefault();e.stopPropagation()}else if(e.key==='Enter'){pkJump(items[sel][0]);e.preventDefault()}});
+  $$('#pgPk').hidden=false;requestAnimationFrame(()=>{draw(sel);T.focus({preventScroll:true})})}
 function pkClose(){$$('#pgPk').hidden=true}
 document.addEventListener('click',e=>{
   if(e.target.closest('#pgBtn')){e.stopPropagation();$$('#pgPk').hidden?pkOpen():pkClose();return}
@@ -2576,25 +2592,28 @@ body:not(.reading) #barSlot .bar .grp button[aria-pressed=true]{background:#edf3
 <style>/* PGJUMP_V1 Quinn：可以新增頁碼，翻到第幾頁 */
 .dk-pg{min-width:76px;height:46px;border-radius:99px;border:1.5px solid #d5deea;background:#fff;color:#1E4C86;font:700 17px "Noto Serif TC",serif;letter-spacing:.04em;padding:0 14px;cursor:pointer;flex:none;white-space:nowrap}
 .dk-pg:hover{background:#f1f5fb}
-.pgpk{position:fixed;inset:0;z-index:80;background:rgba(15,30,60,.18);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+.pgpk{position:fixed;inset:0;z-index:80;background:rgba(15,30,60,.12);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
 .pgpk[hidden]{display:none}
-.pgpk-in{position:relative;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(15,30,60,.22);padding:14px 0;max-width:min(1400px,calc(100vw - 32px));width:fit-content;animation:pkUp .22s ease-out}
-@keyframes pkUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.pgpk-tr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px 18px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
-.pgpk-tr::-webkit-scrollbar{display:none}
-.pgpk-tr::after{content:"";flex:none;width:14px}.pgpk-tr::before{content:"";flex:none;width:8px}
-.pgpk-tr button{flex:none;width:112px;padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:center;position:relative;border-radius:14px;transition:transform .15s}
-.pgpk-tr button img,.pgpk-tr button .pgx{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#EAF1FA}
-.pgpk-tr button:hover{transform:translateY(-3px)}
-.pgpk-tr button b{position:absolute;left:7px;bottom:7px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:rgba(255,255,255,.94);color:#1E4C86;font:700 14px/26px "Noto Serif TC",serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.pgpk-tr button.on{transform:translateY(-3px)}
-.pgpk-tr button.on img{outline:3px solid #1E4C86;outline-offset:3px}
-.pgpk-tr button.on b{background:#1E4C86;color:#fff}
-.pgpk-tr button.pkcv b{font-size:12.5px}
-.pgpk-tr .pgx.pkbk{background:linear-gradient(160deg,#2a5a98,#1E4C86);display:grid!important;place-items:center}
-.pgpk-tr .pgx.pkbk img{width:54%!important;height:auto!important;object-fit:cover;aspect-ratio:1;border-radius:6px!important;box-shadow:0 2px 6px rgba(0,0,0,.3);outline:0!important}
-.pgpk-tr button.on .pgx.pkbk{outline:3px solid #1E4C86;outline-offset:3px}
-@media(max-width:820px){.dk-pg{min-width:64px;height:42px;font-size:15px;padding:0 10px}.pgpk{padding:12px 10px calc(84px + env(safe-area-inset-bottom))}.pgpk-in{width:100%;padding:12px 0}.pgpk-tr{gap:10px;padding:6px 14px}.pgpk-tr button{width:88px}.pgpk-tr button b{min-width:24px;height:24px;line-height:24px;font-size:13px}}
+.pgpk-in{background:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(15,30,60,.2);padding:0 34px;width:min(720px,100%);height:64px;display:flex;align-items:center;animation:pkUp .2s ease-out}
+@keyframes pkUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pks{flex:1;display:flex;align-items:center}
+.pks-tk{position:relative;flex:1;height:44px;cursor:pointer;touch-action:none;outline:none}
+.pks-rail,.pks-fill{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:99px}
+.pks-rail{right:0;background:#dfe6f0}
+.pks-fill{background:#1E4C86;width:0}
+.pks-tk i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#c3cfdf;box-shadow:0 0 0 2px #fff}
+.pks-tk i.on{background:#1E4C86}
+.pks-k{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:3px solid #1E4C86;box-shadow:0 2px 8px rgba(15,30,60,.3);transition:transform .12s}
+.pks-tk.drag .pks-k{transform:scale(1.2)}
+.pks-tk:focus-visible .pks-k{box-shadow:0 0 0 5px rgba(30,76,134,.25)}
+.pks-pv{position:absolute;bottom:58px;left:0;width:168px;pointer-events:none;background:#fff;border-radius:16px;padding:7px 7px 6px;box-shadow:0 10px 28px rgba(15,30,60,.28);text-align:center}
+.pks-pv::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg);border-radius:0 0 3px 0}
+.pks-im{width:100%;aspect-ratio:1;border-radius:11px;overflow:hidden;background:#EAF1FA}
+.pks-im img{width:100%;height:100%;object-fit:cover;display:block}
+.pks-im.bk{background:linear-gradient(160deg,#2a5a98,#1E4C86);display:grid;place-items:center}
+.pks-im.bk img{width:56%;height:auto;aspect-ratio:1;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pks-pv b{display:block;margin-top:5px;font:700 16px "Noto Serif TC",serif;color:#1E4C86;letter-spacing:.04em}
+@media(max-width:820px){.dk-pg{min-width:64px;height:42px;font-size:15px;padding:0 10px}.pgpk{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}.pgpk-in{padding:0 24px;height:58px}.pks-pv{width:136px;bottom:52px}}
 /* GVSEARCH_V1 Quinn：首頁找書 */
 .gv-q{display:flex;align-items:center;gap:8px;border:1.5px solid #d5deea;background:#fff;border-radius:99px;padding:0 14px;height:42px;min-width:min(260px,100%);flex:1 1 220px;max-width:340px}
 .gv-q svg{width:20px;height:20px;flex:none;fill:none;stroke:#1E4C86;stroke-width:2.4;stroke-linecap:round}
