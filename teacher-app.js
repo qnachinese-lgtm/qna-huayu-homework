@@ -3034,7 +3034,7 @@ function booksDashHtml(){
 function hwDaysTo(d){if(!d)return null;try{const a=new Date(localToday()+'T00:00:00'),b=new Date(d+'T00:00:00');return Math.round((b-a)/86400000);}catch(e){return null;}}
 function hwPending(){
   const out=[];
-  const live=(s)=>s&&!s.deleted_at&&!s.is_test&&enrollOf(s)!=='paused';
+  const live=(s)=>s&&!s.deleted_at&&!s.is_test&&enrollOf(s)!=='paused'&&enrollOf(s)!=='ended';/* HWENDED_V2254 Quinn：「這學生已經結束，沒在學了，作業不要算她的」——還沒交的作業本來只排除休學，已結束也一起排除 */
   (S.lessons||[]).forEach(l=>{
     if(!l||l.kind)return;
     const qn=(S.questions||[]).filter(q=>q&&q.lesson_id===l.id&&q.bank!=='hw'&&q.type!=='note').length;
@@ -9916,7 +9916,7 @@ function gradeQueue(withTest){
        重做一次（completed_at 變新）會再出現。只算 10/27 之後做的，以前的不會一次全冒出來。 */
     const _nw=hwNewDone(r);
     out.push({kind:'hw',id:r.id,sd:r,name:sgName(r),test:sgTest(r),les:sgLes(r.lesson_id),lid:r.lesson_id||'',
-      pend:r.status==='pending',fresh:_nw,stLab:_nw?'做完了・電腦已改':'',/* AUTOHW_V2177 Quinn：「這些都是選擇題，不需要這樣顯示」「我可以去看他的選擇題」——電腦已改好的不算待批改，但還是列出來可以點進去看 */ts:r.completed_at||r.updated_at||'',extra:''});});
+      pend:r.status==='pending',fresh:_nw,stLab:_nw?'電腦已改':''/* TAGFIT_V2254 Quinn：「電腦已改已經超出框子了」——字縮短，放得進 92px 那一格 */,/* AUTOHW_V2177 Quinn：「這些都是選擇題，不需要這樣顯示」「我可以去看他的選擇題」——電腦已改好的不算待批改，但還是列出來可以點進去看 */ts:r.completed_at||r.updated_at||'',extra:''});});
   const add=(arr,kind,lidKey,extraFn)=>{(arr||[]).forEach(sd=>{const done=sd.status==='reviewed';
     if(sd.status!=='submitted'&&!done)return;
     out.push({kind,id:sd.id,sd,name:sgName(sd),test:sgTest(sd),les:sgLes(sd[lidKey]),lid:sd[lidKey]||'',
@@ -28563,3 +28563,5 @@ H.ppList=()=>{_ppList0();
 
 /* GQFOLD_V2178 點學生名字那一列打開／收起，記住開過的 */
 document.addEventListener('click',function(e){const h=e.target&&e.target.closest&&e.target.closest('.gq-stu>header');if(!h)return;const s=h.parentNode;s.classList.toggle('gq-open');try{S.gqOpen=S.gqOpen||{};S.gqOpen[s.getAttribute('data-gqk')]=s.classList.contains('gq-open');}catch(_){}});
+
+/* TAGFIT_V2254 標籤的字不管多長都不跑出框 */(function(){try{const c=document.createElement('style');c.textContent='.gq-row .gq-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;max-width:100%}';document.head.appendChild(c);}catch(e){}})();
