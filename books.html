@@ -1563,10 +1563,12 @@ body.reading .dock .dk-rec{width:46px!important;height:46px!important;background
       <span class="pgno" id="pgno">1 / 1</span>
       <button class="play" id="play" title="念給我聽" aria-label="念給我聽"><i><svg viewBox="0 0 20 20" id="pIco"><path d="M6 3l11 7-11 7z"/></svg></i><span id="pTxt">念給我聽</span></button>
       <button class="dk-rec" id="recBtn" hidden title="我來念（錄音）" aria-label="我來念"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><span class="dk-recx" id="recx" hidden></span>
+      <button class="dk-pg" id="pgBtn" type="button" aria-label="選頁" aria-haspopup="dialog"><span id="pgBtnT">1</span></button>
       <button class="dk-nav" id="next" aria-label="下一頁"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
   <p class="vnote" id="voiceNote"></p>
+  <div class="pgpk" id="pgPk" hidden><div class="pgpk-in" id="pgPkIn" role="dialog" aria-label="選頁"></div></div>
 </section>
 
 <style>
@@ -1943,7 +1945,7 @@ function fitIn(pg){if(!pg)return;
 addEventListener('resize',()=>setTimeout(fitPage,60));
 function mark(){setTimeout(fitPage,0);setTimeout(placeZones,20);
   $('#dots').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===idx));
-  $('#prev').disabled=idx===0;$('#next').disabled=idx===pages.length-1;{const n=book[lv].pages.length,k=idx-1;$('#pgno').textContent=idx===0?'封面':k===0?'書名頁':k<=n?`第 ${k} 頁`:pages[idx].src?'出處':pages[idx].cp?'版權頁':pages[idx].back?'封底':pages[idx].game?'玩一玩':k===n+1?'認識生詞':'想一想';msay(idx<=1?'一起讀吧！':k===n?'快讀完了！':k===n+1?'好棒！讀完了！':pages[idx].game?'來玩遊戲！':'')}
+  $('#prev').disabled=idx===0;$('#next').disabled=idx===pages.length-1;{const n=book[lv].pages.length,k=idx-1;try{const tb=$('#pgBtnT');if(tb)tb.textContent=(k>=1&&k<=n)?`${k} / ${n}`:(idx===0?'封面':k===0?'書名頁':pages[idx].src?'出處':pages[idx].cp?'版權頁':pages[idx].back?'封底':'')}catch(_){};$('#pgno').textContent=idx===0?'封面':k===0?'書名頁':k<=n?`第 ${k} 頁`:pages[idx].src?'出處':pages[idx].cp?'版權頁':pages[idx].back?'封底':pages[idx].game?'玩一玩':k===n+1?'認識生詞':'想一想';msay(idx<=1?'一起讀吧！':k===n?'快讀完了！':k===n+1?'好棒！讀完了！':pages[idx].game?'來玩遊戲！':'')}
   const h=`${book.id}-${lv}-${idx}`;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
   try{const n=book[lv].pages.length;const L=lastGet();if(idx>=2&&idx<=n)L[book.id]={lv,idx,k:idx-1,t:Date.now()};else if(idx>n+1)delete L[book.id];lastSet(L)}catch(e){}
   onPage();
@@ -2325,6 +2327,45 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 window.__loadBooks=()=>fetch('picbook/books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const P=x=>x&&!/^https?:/.test(x)?'picbook/'+x:x;d.forEach(b=>{b.cover=P(b.cover);['s','a','w'].filter(k=>b[k]).forEach(k=>{b[k].pages.forEach(p=>p.img=P(p.img));if(b[k].audio)b[k].audio=b[k].audio.map(P);});});BOOKS=d;renderShelf();route();loadPR()});
+/* PGJUMP_V1 + GVSEARCH_V1 */
+(function(){
+const $$=q=>document.querySelector(q);
+const strip=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'u').toLowerCase();
+function pkOpen(){if(typeof book==='undefined'||!book||!book[lv])return;const n=book[lv].pages.length,box=$$('#pgPkIn');
+  const items=[[0,'封面',book.cover]];for(let k=1;k<=n;k++)items.push([k+1,String(k),(book[lv].pages[k-1]||{}).img]);
+  box.innerHTML=items.map(([i,t,im])=>`<button type="button" data-pgj="${i}" class="${i===idx?'on':''}" aria-label="${i===0?'封面':'第 '+t+' 頁'}">${im?`<img src="${String(im).replace(/"/g,'&quot;')}" alt="" loading="lazy">`:'<span class="pgx">'+t+'</span>'}<span>${t}</span></button>`).join('');
+  $$('#pgPk').hidden=false;const on=box.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function pkClose(){$$('#pgPk').hidden=true}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#pgBtn')){e.stopPropagation();$$('#pgPk').hidden?pkOpen():pkClose();return}
+  const j=e.target.closest('[data-pgj]');if(j){const i=+j.dataset.pgj;pkClose();try{stop()}catch(_){};if(Math.abs(i-idx)===1)go(i);else if(i!==idx){show(i);const c=cur();if(c&&!(typeof calm!=='undefined'&&calm.matches))c.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}return}
+  if(e.target.closest('#pgPk')&&!e.target.closest('#pgPkIn'))pkClose();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$$('#pgPk').hidden)pkClose()});
+/* 首頁搜尋 */
+let Q='';
+function apply(){const g=$$('#gv');if(!g)return;const q=strip(Q).replace(/\s+/g,'');g.classList.toggle('searching',!!q);
+  let hit=0;g.querySelectorAll('.gv-grid').forEach(grid=>{let v=0;grid.querySelectorAll('.gv-bk').forEach(c=>{const ok=!q||(c.dataset.q||'').includes(q);c.hidden=!ok;if(ok)v++});hit+=v;
+    const sh=grid.previousElementSibling;grid.hidden=!v;if(sh&&sh.classList.contains('gv-sh'))sh.hidden=!v});
+  g.querySelectorAll('.gv-none').forEach(p=>{p.hidden=!!q;const sh=p.previousElementSibling;if(sh&&sh.classList.contains('gv-sh'))sh.hidden=!!q});
+  let m=g.querySelector('.gv-miss');if(q&&!hit){if(!m){m=document.createElement('p');m.className='gv-miss';g.appendChild(m)}m.textContent='找不到這本書';}else if(m)m.remove();
+  const x=g.querySelector('.gv-q button');if(x)x.hidden=!Q}
+function decorate(){const g=$$('#gv');if(!g||typeof BOOKS==='undefined'||!BOOKS.length)return;
+  g.querySelectorAll('.gv-bk[data-gvb]').forEach(c=>{const b=BOOKS[+c.dataset.gvb];if(!b||c.dataset.q)return;
+    const t=(b.title||[]).map(x=>x[0]).join(''),py=(b.title||[]).map(x=>strip(x[1]||'')).join(''),zy=(b.title||[]).map(x=>(x[2]||'').replace(/[ˊˇˋ˙]/g,'')).join('');
+    c.dataset.q=strip(t)+'|'+py+'|'+zy});
+  const ch=g.querySelector('.gv-chips');if(ch&&!ch.querySelector('.gv-q')){const w=document.createElement('label');w.className='gv-q';
+    w.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" aria-label="找書" placeholder="書名・拼音・注音"><button type="button" aria-label="清除" hidden>×</button>';
+    ch.insertBefore(w,ch.children[1]||null);const inp=w.querySelector('input');inp.value=Q;
+    inp.addEventListener('input',()=>{Q=inp.value;apply()});
+    w.querySelector('button').addEventListener('click',e=>{e.preventDefault();Q='';inp.value='';apply();inp.focus()})}
+  apply()}
+const g0=()=>$$('#gv');
+const mo=new MutationObserver(()=>{const g=g0();if(g&&!g.querySelector('.gv-q'))decorate()});
+function arm(){const g=g0();if(g){mo.observe(g,{childList:true});decorate()}else setTimeout(arm,300)}
+arm();
+})();
+
 }
 </script>
 
@@ -2529,5 +2570,29 @@ body:not(.reading) #barSlot .bar .grp button[aria-pressed=true]{background:#edf3
 }
 </style>
 <style>/* WENYAN_COMIC 文言文漫畫書架：只有老師看得到 */body:not(.wy) #wyS,body:not(.wy) #sjS,body:not(.wy) .wyonly{display:none!important}#wyS,#sjS{margin-top:22px}</style>
+<style>/* PGJUMP_V1 Quinn：可以新增頁碼，翻到第幾頁 */
+.dk-pg{min-width:76px;height:46px;border-radius:99px;border:1.5px solid #d5deea;background:#fff;color:#1E4C86;font:700 17px "Noto Serif TC",serif;letter-spacing:.04em;padding:0 14px;cursor:pointer;flex:none;white-space:nowrap}
+.dk-pg:hover{background:#f1f5fb}
+.pgpk{position:fixed;inset:0;z-index:80;background:rgba(15,30,60,.35);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.pgpk[hidden]{display:none}
+.pgpk-in{background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:16px;max-width:760px;width:100%;max-height:62vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.pgpk-in button{border:2px solid transparent;background:#f6f8fc;border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:700 16px "Noto Serif TC",serif;color:#1d2b44}
+.pgpk-in button img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.pgpk-in button .pgx{width:100%;aspect-ratio:1;border-radius:8px;background:#1E4C86;color:#fff;display:grid;place-items:center;font-size:15px}
+.pgpk-in button.on{border-color:#1E4C86;background:#EAF1FA}
+@media(max-width:820px){.dk-pg{min-width:64px;height:42px;font-size:15px;padding:0 10px}.pgpk-in{grid-template-columns:repeat(3,1fr);gap:9px;padding:12px}}
+/* GVSEARCH_V1 Quinn：首頁找書 */
+.gv-q{display:flex;align-items:center;gap:8px;border:1.5px solid #d5deea;background:#fff;border-radius:99px;padding:0 14px;height:42px;min-width:min(260px,100%);flex:1 1 220px;max-width:340px}
+.gv-q svg{width:20px;height:20px;flex:none;fill:none;stroke:#1E4C86;stroke-width:2.4;stroke-linecap:round}
+.gv-q input{border:0;outline:0;background:none;font:500 17px "Noto Serif TC",serif;color:#1d2b44;width:100%;min-width:0}
+.gv-q:focus-within{border-color:#1E4C86;box-shadow:0 0 0 3px rgba(30,76,134,.12)}
+.gv-q button{border:0;background:none;color:#8a93a6;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.gv-q button[hidden]{display:none}
+#gv.searching .gv-feat,#gv.searching .gv-tally{display:none}
+#gv .gv-bk[hidden],#gv .gv-grid[hidden],#gv .gv-sh[hidden],#gv .gv-none[hidden]{display:none!important}
+.gv-q input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.gv-miss{color:var(--mut);font-size:17px;margin:24px 0;text-align:center}
+@media(max-width:700px){.gv-q{max-width:none;flex-basis:100%;order:-1}}
+</style>
 </body>
 </html>
