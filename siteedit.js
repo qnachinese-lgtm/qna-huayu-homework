@@ -19,7 +19,8 @@
   const e = s => (typeof esc === 'function') ? esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const val = (k, lg) => { try { return siteFieldVal(k, lg); } catch(_) { return ''; } };
 
-  function fieldHtml(f){
+  function fieldHtml(f0){
+    const f = Object.assign({}, f0, {t: String(f0.t || '').replace('想標紅的字用 <b>字</b> 包起來', '想變藍色強調的字，用 &lt;b&gt;字&lt;/b&gt; 包起來')});
     if (f.toggle){ const on = String(val(f.k)) === 'on';
       return `<div class="se-f"><label class="se-ck"><input type="checkbox" id="site-${f.k}" ${on?'checked':''}> ${f.t}</label></div>`; }
     if (f.img){ const cur = val(f.k);
@@ -93,7 +94,7 @@
     b.type = 'button'; b.className = (ref && ref.className) || 'tab'; b.setAttribute('data-k', 'siteed');
     b.setAttribute('data-act', 'tab'); b.setAttribute('data-id', 'site'); b.title = '官網編輯'; b.textContent = '🌐 官網編輯';
     if (ref && ref.parentNode) ref.parentNode.insertBefore(b, ref.nextSibling);
-    else { b.style.display = 'none'; document.body.appendChild(b); }
+    else { b.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden'; b.tabIndex = -1; document.body.appendChild(b); } /* SITEED2_V2261 不能用 display:none，搜尋清單會把它當成看不到而不列 */
   }
   addEntry(); setTimeout(addEntry, 1500);
 
