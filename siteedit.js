@@ -77,7 +77,7 @@
     const it = t.closest('#panel-site [data-se]');
     if (it){ const id = it.getAttribute('data-se'); if (id === S.seCat) return;
       if (S.seDirty){ S.seNext = id; const d = document.getElementById('se-dirty'); if (d){ d.classList.remove('hide'); d.scrollIntoView({block:'nearest'}); } return; }
-      S.seCat = id; render(); try { document.querySelector('#panel-site .se-main').scrollIntoView({block:'start', behavior:'smooth'}); } catch(_){}
+      S.seCat = id; render(); try { const mm = document.querySelector('#panel-site .se-main'); const tb = document.querySelector('.topbar'); const off = ((tb && tb.getBoundingClientRect().height) || 64) + 16; const y = mm.getBoundingClientRect().top + window.scrollY - off; if (mm.getBoundingClientRect().top < off || mm.getBoundingClientRect().top > window.innerHeight * 0.5) window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); } catch(_){} /* SCROLLTOP_V2272 Quinn：「按到那邊的框子，不是應該要出現在最上面嗎？」——換一塊時，右邊從標題開始看得到，不會被上面那條藍色擋住 */
       return; }
     if (t.closest('#panel-site [data-se-save]')){ ev.preventDefault(); save(t.closest('[data-se-save]')); return; }
     if (t.closest('#panel-site [data-se-drop]')){ S.seDirty = false; S.seTeachers = null; S.seTDirty = false; S.seT = 0; S.seCat = S.seNext || S.seCat; S.seNext = null; render(); return; }
