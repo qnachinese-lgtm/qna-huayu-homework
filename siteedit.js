@@ -161,10 +161,10 @@
       const tabs = src.length > 1 ? `<div class="sl-tabs" role="tablist">${src.map(x => `<button type="button" role="tab" class="sl-tab${x.lg===st.lg?' on':''}" data-lg="${x.lg}" aria-selected="${x.lg===st.lg}">${LGN[x.lg]}<span>${st.rows[x.lg].length}</span></button>`).join('')}</div>` : '';
       const items = rows.map((r, i) => {
         const on = i === st.open;
-        const head = `<button type="button" class="sl-h" data-i="${i}" aria-expanded="${on}"><span class="sl-n">${i + 1}</span><span class="sl-t">${E(r[0]) || '<i>（還沒填）</i>'}</span><span class="sl-c">${on ? '▾' : '▸'}</span></button>`;
+        const head = `<div class="sl-r"><button type="button" class="sl-h" data-i="${i}" aria-expanded="${on}"><span class="sl-n">${i + 1}</span><span class="sl-t">${E(r[0]) || '<i>（還沒填）</i>'}</span><span class="sl-c">${on ? '▾' : '▸'}</span></button><button type="button" class="sl-ib" data-edit="${i}">${on ? '收起' : '✏️ 編輯'}</button><button type="button" class="sl-ib del${st.del===i?' sure':''}" data-del="${i}">${st.del===i?'確定刪除？':'🗑 刪除'}</button></div>`;/* SLROW_V2263 Quinn：「刪除是刪除每一句，編輯也是」「下拉方式」——每一句旁邊直接有編輯、刪除；點問題往下拉出答案 */
         if (!on) return `<div class="sl-it">${head}</div>`;
         const fields = spec.c.map((c, j) => `<label class="sl-fl"><span>${c}</span>${spec.long.indexOf(j) >= 0 ? `<textarea data-j="${j}" rows="3">${E(r[j])}</textarea>` : `<input data-j="${j}" value="${E(r[j])}">`}</label>`).join('');
-        return `<div class="sl-it on">${head}<div class="sl-b" data-i="${i}">${fields}<div class="sl-acts"><button type="button" class="btn btn-sm sl-del${st.del===i?' sure':''}" data-del="${i}">${st.del===i?'確定刪除這一筆？':'🗑 刪除'}</button><span style="flex:1"></span><button type="button" class="btn btn-sm btn-accent" data-ok>完成</button></div></div></div>`;
+        return `<div class="sl-it on">${head}<div class="sl-b" data-i="${i}">${fields}<div class="sl-acts"><span style="flex:1"></span><button type="button" class="btn btn-sm btn-accent" data-ok>完成</button></div></div></div>`;
       }).join('');
       box.innerHTML = tabs + `<div class="sl-list">${items || '<div class="sl-empty">還沒有任何一筆。</div>'}</div><button type="button" class="btn sl-add" data-add>${spec.add}</button><div class="sl-note">改完記得按最下面的「💾 儲存」。</div>`;
       if (focus){ const el = box.querySelector('.sl-it.on input,.sl-it.on textarea'); if (el) el.focus(); }
@@ -173,6 +173,7 @@
       const t = ev.target.closest('button'); if (!t || !box.contains(t)) return;
       if (t.hasAttribute('data-lg')){ st.lg = t.getAttribute('data-lg'); st.open = -1; st.del = -1; draw(); return; }
       if (t.classList.contains('sl-h')){ const i = +t.getAttribute('data-i'); st.open = st.open === i ? -1 : i; st.del = -1; draw(); return; }
+      if (t.hasAttribute('data-edit')){ const i = +t.getAttribute('data-edit'); st.open = st.open === i ? -1 : i; st.del = -1; draw(st.open === i); return; }
       if (t.hasAttribute('data-ok')){ st.open = -1; st.del = -1; draw(); return; }
       if (t.hasAttribute('data-add')){ st.rows[st.lg].push(new Array(n).fill('')); st.open = st.rows[st.lg].length - 1; st.del = -1; draw(true); return; }
       if (t.hasAttribute('data-del')){ const i = +t.getAttribute('data-del');
@@ -198,7 +199,8 @@
     + '.sl-it.on{background:#F8FAFD}.sl-it.on .sl-h{font-weight:700}.sl-it.on .sl-t{white-space:normal}.sl-b{padding:2px 14px 14px 50px}.sl-fl{display:block;margin-bottom:10px}.sl-fl span{display:block;font-size:12.5px;color:#5B6B80;margin-bottom:4px}'
     + '.sl-acts{display:flex;gap:8px;align-items:center}.sl-del{color:#A33227}.sl-del.sure{background:#A33227;color:#fff;border-color:#A33227}'
     + '.sl-add{margin-top:10px}.sl-empty{padding:16px;color:#8A97AA;font-size:14px}.sl-note{font-size:12.5px;color:#8A97AA;margin-top:8px}'
-    + '@media(max-width:860px){.sl-b{padding-left:14px}}';
+    + '.sl-r{display:flex;align-items:center;gap:4px;padding-right:10px}.sl-r .sl-h{flex:1;width:auto}.sl-ib{all:unset;cursor:pointer;flex:none;padding:7px 11px;border-radius:8px;font-size:13.5px;color:#1E4C86;white-space:nowrap}.sl-ib:hover{background:#EEF3FA}.sl-ib:focus-visible{outline:2px solid #1E4C86}.sl-ib.del{color:#A33227}.sl-ib.del:hover{background:#FBECEA}.sl-ib.del.sure{background:#A33227;color:#fff}'
+    + '@media(max-width:860px){.sl-b{padding-left:14px}.sl-ib{padding:7px 7px}}';
   document.head.appendChild(c);
 })();
 /* SETEACH_V2262 Quinn：「如果我現在要新增師資呢？然後照片要上傳，要怎麼去做」
