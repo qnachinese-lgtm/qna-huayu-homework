@@ -44,7 +44,7 @@
     const link = '/' + (S.seLg || 'zh') + (cur.a || '');
     p.innerHTML = `<div class="se lg1 lg-${S.seLg || 'zh'}">
       <div class="se-head"><div><h2>🌐 官網編輯</h2><div class="se-sub">點左邊要改的那一塊，右邊改好按「💾 儲存」。右上角先選語言，下面就只顯示那一種語言的內容；留空的格子，官網會用預設的字。</div></div>
-        <div class="se-tools"><label class="se-lgsel"><span>語言</span><select id="se-lang" aria-label="選語言">${['zh','vi','en'].map(l => `<option value="${l}"${l === (S.seLg || 'zh') ? ' selected' : ''}>${({zh:'中文', vi:'Tiếng Việt', en:'English'})[l]}</option>`).join('')}</select></label><a class="btn" href="index.html" target="_blank" rel="noopener">看官網 ↗</a></div></div>
+        <div class="se-tools"><label class="se-lgsel"><span>語言</span><select id="se-lang" aria-label="選語言">${['zh','vi','en'].map(l => `<option value="${l}"${l === (S.seLg || 'zh') ? ' selected' : ''}>${({zh:'中文', vi:'Tiếng Việt', en:'English'})[l]}</option>`).join('')}</select></label><a class="btn btn-accent" href="/zh-tw?edit=1" title="打開官網，直接在網頁上點字修改">✏️ 在官網上直接改</a><a class="btn" href="index.html" target="_blank" rel="noopener">看官網 ↗</a></div></div>
       <div class="se-grid">
         <nav class="se-nav" aria-label="官網區塊">${list}</nav>
         <div class="se-main card">
@@ -534,3 +534,5 @@
     + '.tp-no{color:#5B6B80;font-size:15px;line-height:1.7}.tp-ft{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid #EEF2F7}';
   document.head.appendChild(c);
 })();
+
+/* LIVEGO_V2278 從官網「✏️ 改這一塊」回來時，直接打開那一塊 */(function(){try{const m=location.search.match(/[?&]se=([a-z]+)/);if(m&&typeof S!=='undefined')S.seCat=m[1];}catch(_){}})();
