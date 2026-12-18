@@ -362,7 +362,7 @@
 /* RICHED_V2274 Quinn：「點進去，然後可以放大，然後調整大小、標題、顏色之類的」——首頁主標題旁邊一顆「✎ 放大編輯」，
    打開是一個大框，看起來就像官網上的標題；選字以後可以：藍色強調、換顏色、放大縮小、換行、清除。按「完成」寫回欄位。 */
 (function(){
-  const RICH = ['hero_title'];
+  const RICH = ['hero_title','hero_sub','feat1_d','feat2_d','feat3_d','about_d'];/* RICH2_V2276 Quinn：「類似跟 word 一樣，顏色、字的大小、標題」——副標、三個特色、老師介紹也能放大編輯；多了粗體、斜體、底線、標題 */
   const COLORS = [['#1E4C86','深藍'],['#C23B3B','紅'],['#16202E','黑'],['#7A8BA3','灰']];
   const SZ = {'1':'.7em','2':'.8em','3':'1em','4':'1.1em','5':'1.25em','6':'1.45em','7':'1.7em'};
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -377,6 +377,8 @@
       if (t === 'BR'){ out += '<br>'; return; }
       if (t === 'DIV' || t === 'P'){ out += (out && !/<br>$/.test(out) ? '<br>' : '') + inner; return; }
       if (t === 'B' || t === 'STRONG'){ out += inner ? '<b>' + inner + '</b>' : ''; return; }
+      if (t === 'I' || t === 'EM'){ out += inner ? '<i>' + inner + '</i>' : ''; return; }
+      if (t === 'U'){ out += inner ? '<u>' + inner + '</u>' : ''; return; }
       let col = '', fs = '';
       if (t === 'FONT'){ const c = n.getAttribute('color') || ''; if (okColor(c)) col = c; const s = n.getAttribute('size'); if (SZ[s]) fs = SZ[s]; }
       if (n.style){ if (n.style.color && okColor(n.style.color)) col = n.style.color; if (n.style.fontSize && okSize(n.style.fontSize)) fs = n.style.fontSize; if (n.style.fontWeight === 'bold' || +n.style.fontWeight >= 600){ out += inner ? '<b>' + inner + '</b>' : ''; return; } }
@@ -389,14 +391,14 @@
     const lg = S.seLg || 'zh', inp = document.getElementById('site-' + k + '-' + lg); if (!inp) return;
     const ov = document.createElement('div'); ov.className = 'rx-ov';
     ov.innerHTML = '<div class="rx-box" role="dialog" aria-label="放大編輯"><div class="rx-hd"><b>✎ 放大編輯・' + ({zh:'中文',vi:'Tiếng Việt',en:'English'})[lg] + '</b><button type="button" class="rx-x" data-rx="x" aria-label="關閉">×</button></div>'
-      + '<div class="rx-tb"><span class="rx-tip">先選字，再按：</span><button type="button" data-rx="b" title="藍色強調（官網上的藍字）"><b style="color:#1E4C86">強調</b></button>'
+      + '<div class="rx-tb"><span class="rx-tip">先選字，再按：</span>' + (k === 'hero_title' ? '<button type="button" data-rx="b" title="藍色強調（官網上的藍字）"><b style="color:#1E4C86">強調</b></button>' : '<button type="button" data-rx="b" title="粗體"><b>B</b></button>') + '<button type="button" data-rx="i" title="斜體"><i>I</i></button><button type="button" data-rx="u" title="底線"><u>U</u></button><button type="button" data-rx="h" title="標題（大一點的粗字）"><b>標題</b></button>'
       + COLORS.map(c => '<button type="button" data-rx="c" data-v="' + c[0] + '" title="' + c[1] + '"><i style="background:' + c[0] + '"></i></button>').join('')
       + '<button type="button" data-rx="s" data-v="6" title="放大">A＋</button><button type="button" data-rx="s" data-v="2" title="縮小">A－</button>'
       + '<button type="button" data-rx="br" title="在游標的地方換行">↵ 換行</button><button type="button" data-rx="clr" title="選起來的字恢復普通樣子">清除樣式</button></div>'
       + '<div class="rx-ed" contenteditable="true" spellcheck="false"></div>'
       + '<div class="rx-ft"><span class="rx-tip">上面看到的，大致就是官網上的樣子。</span><span style="flex:1"></span><button type="button" class="btn" data-rx="x">取消</button><button type="button" class="btn btn-accent" data-rx="ok">完成</button></div></div>';
     document.body.appendChild(ov);
-    const ed = ov.querySelector('.rx-ed'); ed.innerHTML = inp.value || ''; ed.focus();
+    const ed = ov.querySelector('.rx-ed'); if (k !== 'hero_title') ed.classList.add('rx-sm'); ed.innerHTML = /</.test(inp.value || '') ? inp.value : E(inp.value || '').replace(/\n/g, '<br>'); ed.focus();
     try { document.execCommand('styleWithCSS', false, false); } catch(_){}
     ov.addEventListener('mousedown', ev => { if (ev.target.closest('.rx-tb button')) ev.preventDefault(); });
     ov.addEventListener('click', ev => {
@@ -406,6 +408,9 @@
       if (a === 'ok'){ inp.value = clean(ed).replace(/(<br>)+$/, ''); inp.dispatchEvent(new Event('input', {bubbles: true})); ov.remove(); try { toast('改好了，記得按 💾 儲存'); } catch(_){} return; }
       ed.focus();
       if (a === 'b') document.execCommand('bold');
+      else if (a === 'i') document.execCommand('italic');
+      else if (a === 'u') document.execCommand('underline');
+      else if (a === 'h'){ document.execCommand('bold'); document.execCommand('fontSize', false, '5'); }
       else if (a === 'c') document.execCommand('foreColor', false, v);
       else if (a === 's') document.execCommand('fontSize', false, v);
       else if (a === 'br') document.execCommand('insertLineBreak');
@@ -426,6 +431,7 @@
     + '.rx-tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:#F6F9FD;border-bottom:1px solid #EEF2F7}.rx-tb button{all:unset;cursor:pointer;min-width:38px;height:38px;padding:0 10px;box-sizing:border-box;border-radius:9px;background:#fff;border:1px solid #DCE5F0;display:grid;place-items:center;font-size:14.5px;color:#16202E}.rx-tb button:hover{border-color:#1E4C86}.rx-tb i{display:block;width:18px;height:18px;border-radius:50%}'
     + '.rx-tip{font-size:13px;color:#7A8BA3}'
     + '.rx-ed{min-height:220px;overflow:auto;padding:34px 40px;outline:0;font:900 clamp(30px,4.4vw,54px)/1.22 "Noto Serif TC","Songti TC",serif;color:#16202E;letter-spacing:1px;background:linear-gradient(180deg,#F5F8FC,#fff)}.rx-ed b{color:#1E4C86}'
+    + '.rx-ed.rx-sm{font:400 19px/1.8 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:0;color:#33415C;min-height:260px}.rx-ed.rx-sm b{color:inherit}'
     + '.rx-ft{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid #EEF2F7}';
   document.head.appendChild(c);
 })();
@@ -434,6 +440,9 @@
 (function(){
   if (!/^qnachinese-admin\./i.test(location.hostname)) return;
   document.documentElement.classList.add('se-admin');
+  /* ADMINTOP_V2276 Quinn：「爲什麼左邊有這個東西？」——新網址的版面記錄是空的，預設成左邊選單；這裡固定用上面選單，跟原本後台一樣 */
+  try { localStorage.setItem('qna_layout', 'top'); } catch(_){}
+  try { document.body.classList.add('layout-top'); } catch(_){}
   try { document.title = '官網編輯・美娟華語工作室'; } catch(_){}
   let done = false;
   setInterval(() => { try { const app = document.getElementById('app');
