@@ -55,12 +55,15 @@
         </div>
       </div></div>`;
     S.seDirty = false; S.seNext = null;
+    try { window.seEnhance && window.seEnhance(); } catch(_){}
+    try { window.seTeacher && window.seTeacher(); } catch(_){}
   }
   window.renderSiteEd = render;
 
   async function save(btn){
     const b = btn || document.querySelector('.se-foot [data-se-save]');
     const keep = S.seNext;
+    if (window.seTeacherSave && !(await window.seTeacherSave())) return;
     await H.saveSite(null, b);           /* 原本的儲存：存完會 toast、重畫 */
     if (b && b.isConnected && !b.disabled && document.getElementById('se-body')) return; /* 存失敗：按鈕還在、字也還在，不重畫，免得打的字不見 */
     S.seDirty = false;
@@ -76,7 +79,7 @@
       S.seCat = id; render(); try { document.querySelector('#panel-site .se-main').scrollIntoView({block:'start', behavior:'smooth'}); } catch(_){}
       return; }
     if (t.closest('#panel-site [data-se-save]')){ ev.preventDefault(); save(t.closest('[data-se-save]')); return; }
-    if (t.closest('#panel-site [data-se-drop]')){ S.seDirty = false; S.seCat = S.seNext || S.seCat; S.seNext = null; render(); return; }
+    if (t.closest('#panel-site [data-se-drop]')){ S.seDirty = false; S.seTeachers = null; S.seTDirty = false; S.seT = 0; S.seCat = S.seNext || S.seCat; S.seNext = null; render(); return; }
   });
   document.addEventListener('input', ev => { if (ev.target && ev.target.closest && ev.target.closest('#se-body')) S.seDirty = true; });
   document.addEventListener('change', ev => { if (ev.target && ev.target.closest && ev.target.closest('#se-body')) S.seDirty = true; });
@@ -116,4 +119,184 @@
     + '.se-foot{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 22px;background:#fff;border-top:1px solid #EEF2F7}'
     + '@media(max-width:860px){.se-grid{grid-template-columns:minmax(0,1fr)}.se-nav{position:static;display:flex;overflow-x:auto;gap:6px}.se-it{flex:none;min-height:44px;padding:8px 12px}.se-tx small{display:none}.se-sep{display:none}.se-lr{grid-template-columns:minmax(0,1fr);gap:2px}.se-lr.ta span{padding-top:0}.se-body,.se-mh,.se-foot{padding-left:14px;padding-right:14px}.se-foot{bottom:64px}}';
   document.head.appendChild(css);
+})();
+
+/* SELIST_V2262 Quinn：常見問題那種「一行一筆」的大框框太亂——要有編輯、刪除，平常只列標題，點了才出現全文。
+   底下還是原本那個文字框（藏起來），每改一下就寫回去，所以儲存方式、資料格式都跟以前一樣。 */
+(function(){
+  const LISTS = {
+    faq_body:      {c:['問題','答案'], long:[1], add:'＋ 新增一題', lb:'常見問題（點一題就能改）'},
+    services_body: {c:['圖示＋標題','說明'], long:[1], add:'＋ 新增一項服務', lb:'服務項目（點一項就能改）'},
+    classes_body:  {c:['班名','程度／目標','時段','目前／開班人數（例 3/6）','狀態（選填）'], long:[], add:'＋ 新增一班', lb:'招生中的班級（點一班就能改）'},
+    cases_ag_body: {c:['代稱（例：阮同學）','錄取學校','科系／學位','年份','一句話（可不填）'], long:[4], add:'＋ 新增一位', lb:'錄取案例（點一位就能改）'},
+    cases_itv_body:{c:['代稱（例：阮同學）','學校／單位','結果','年份','一句話（可不填）'], long:[4], add:'＋ 新增一位', lb:'面試案例（點一位就能改）'},
+    reviews_body:  {c:['評價內容','姓名'], long:[0], sep:'——', add:'＋ 新增一則', lb:'評價（點一則就能改）'},
+    price_body:    {c:['內容'], long:[0], add:'＋ 新增一項', lb:'學費方案（點一項就能改）'}
+  };
+  const LGN = {zh:'中文', vi:'Tiếng Việt', en:'English', '':''};
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function build(k, spec){
+    const tas = ['zh','vi','en'].map(lg => document.getElementById('site-' + k + '-' + lg)).filter(Boolean);
+    const one = document.getElementById('site-' + k);
+    const src = tas.length ? tas.map(t => ({t, lg: t.id.split('-').pop()})) : ((one && one.tagName === 'TEXTAREA') ? [{t: one, lg: ''}] : []);
+    if (!src.length) return;
+    const f = src[0].t.closest('.se-f'); if (!f || f.getAttribute('data-sl')) return; f.setAttribute('data-sl', '1');
+    src.forEach(x => { const r = x.t.closest('.se-lr') || x.t; r.style.display = 'none'; });
+    const lab = f.querySelector('.se-l'); if (lab) lab.textContent = spec.lb;
+    const n = spec.c.length, sepIn = spec.sep ? /\s*——\s*/ : /\s*[｜|]\s*/, sepOut = spec.sep ? ' —— ' : ' ｜ ';
+    const parse = t => String(t.value || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
+      let p = s.split(sepIn); if (p.length > n) p = p.slice(0, n - 1).concat([p.slice(n - 1).join(sepOut.trim() + ' ')]);
+      while (p.length < n) p.push(''); return p; });
+    const st = {lg: src[0].lg, open: -1, del: -1, rows: {}};
+    src.forEach(x => { st.rows[x.lg] = parse(x.t); });
+    const ta = () => src.find(x => x.lg === st.lg).t;
+    const write = () => { const t = ta();
+      t.value = st.rows[st.lg].map(r => { const a = r.map(v => String(v || '').replace(/\s*\n\s*/g, ' ').trim()); while (a.length > 1 && !a[a.length - 1]) a.pop(); return a.join(sepOut); })
+        .filter(s => s.replace(/[｜|—\s]/g, '')).join('\n');
+      t.dispatchEvent(new Event('input', {bubbles: true})); };
+    const box = document.createElement('div'); box.className = 'sl'; f.appendChild(box);
+    function draw(focus){
+      const rows = st.rows[st.lg];
+      const tabs = src.length > 1 ? `<div class="sl-tabs" role="tablist">${src.map(x => `<button type="button" role="tab" class="sl-tab${x.lg===st.lg?' on':''}" data-lg="${x.lg}" aria-selected="${x.lg===st.lg}">${LGN[x.lg]}<span>${st.rows[x.lg].length}</span></button>`).join('')}</div>` : '';
+      const items = rows.map((r, i) => {
+        const on = i === st.open;
+        const head = `<button type="button" class="sl-h" data-i="${i}" aria-expanded="${on}"><span class="sl-n">${i + 1}</span><span class="sl-t">${E(r[0]) || '<i>（還沒填）</i>'}</span><span class="sl-c">${on ? '▾' : '▸'}</span></button>`;
+        if (!on) return `<div class="sl-it">${head}</div>`;
+        const fields = spec.c.map((c, j) => `<label class="sl-fl"><span>${c}</span>${spec.long.indexOf(j) >= 0 ? `<textarea data-j="${j}" rows="3">${E(r[j])}</textarea>` : `<input data-j="${j}" value="${E(r[j])}">`}</label>`).join('');
+        return `<div class="sl-it on">${head}<div class="sl-b" data-i="${i}">${fields}<div class="sl-acts"><button type="button" class="btn btn-sm sl-del${st.del===i?' sure':''}" data-del="${i}">${st.del===i?'確定刪除這一筆？':'🗑 刪除'}</button><span style="flex:1"></span><button type="button" class="btn btn-sm btn-accent" data-ok>完成</button></div></div></div>`;
+      }).join('');
+      box.innerHTML = tabs + `<div class="sl-list">${items || '<div class="sl-empty">還沒有任何一筆。</div>'}</div><button type="button" class="btn sl-add" data-add>${spec.add}</button><div class="sl-note">改完記得按最下面的「💾 儲存」。</div>`;
+      if (focus){ const el = box.querySelector('.sl-it.on input,.sl-it.on textarea'); if (el) el.focus(); }
+    }
+    box.addEventListener('click', ev => {
+      const t = ev.target.closest('button'); if (!t || !box.contains(t)) return;
+      if (t.hasAttribute('data-lg')){ st.lg = t.getAttribute('data-lg'); st.open = -1; st.del = -1; draw(); return; }
+      if (t.classList.contains('sl-h')){ const i = +t.getAttribute('data-i'); st.open = st.open === i ? -1 : i; st.del = -1; draw(); return; }
+      if (t.hasAttribute('data-ok')){ st.open = -1; st.del = -1; draw(); return; }
+      if (t.hasAttribute('data-add')){ st.rows[st.lg].push(new Array(n).fill('')); st.open = st.rows[st.lg].length - 1; st.del = -1; draw(true); return; }
+      if (t.hasAttribute('data-del')){ const i = +t.getAttribute('data-del');
+        if (st.del !== i){ st.del = i; draw(); return; }
+        st.rows[st.lg].splice(i, 1); st.open = -1; st.del = -1; write(); draw(); return; }
+    });
+    box.addEventListener('input', ev => {
+      const el = ev.target, b = el.closest('.sl-b'); if (!b || !el.hasAttribute('data-j')) return;
+      const i = +b.getAttribute('data-i'), j = +el.getAttribute('data-j');
+      st.rows[st.lg][i][j] = el.value; write();
+      if (j === 0){ const h = box.querySelector('.sl-h[data-i="' + i + '"] .sl-t'); if (h) h.textContent = el.value || '（還沒填）'; }
+    });
+    draw();
+  }
+
+  window.seEnhance = function(){ Object.keys(LISTS).forEach(k => { try { build(k, LISTS[k]); } catch(_){} }); };
+
+  const c = document.createElement('style');
+  c.textContent = '.sl-tabs{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}.sl-tab{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:#EEF2F8;color:#33415C;font-size:14px;display:flex;gap:6px;align-items:center;min-height:32px}.sl-tab span{font-size:12px;background:#fff;border-radius:999px;padding:0 7px;color:#5B6B80}.sl-tab.on{background:#1E4C86;color:#fff}.sl-tab.on span{color:#1E4C86}'
+    + '.sl-list{border:1px solid #DCE5F0;border-radius:12px;overflow:hidden;background:#fff}.sl-it+.sl-it{border-top:1px solid #EEF2F7}'
+    + '.sl-h{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;min-height:48px}.sl-h:hover{background:#F6F9FD}.sl-h:focus-visible{outline:2px solid #1E4C86;outline-offset:-2px}'
+    + '.sl-n{flex:none;width:24px;height:24px;border-radius:50%;background:#EEF2F8;color:#1E4C86;font-size:12.5px;font-weight:700;display:grid;place-items:center}.sl-t{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-t i{color:#9AA6BC;font-style:normal}.sl-c{color:#8A97AA}'
+    + '.sl-it.on{background:#F8FAFD}.sl-it.on .sl-h{font-weight:700}.sl-it.on .sl-t{white-space:normal}.sl-b{padding:2px 14px 14px 50px}.sl-fl{display:block;margin-bottom:10px}.sl-fl span{display:block;font-size:12.5px;color:#5B6B80;margin-bottom:4px}'
+    + '.sl-acts{display:flex;gap:8px;align-items:center}.sl-del{color:#A33227}.sl-del.sure{background:#A33227;color:#fff;border-color:#A33227}'
+    + '.sl-add{margin-top:10px}.sl-empty{padding:16px;color:#8A97AA;font-size:14px}.sl-note{font-size:12.5px;color:#8A97AA;margin-top:8px}'
+    + '@media(max-width:860px){.sl-b{padding-left:14px}}';
+  document.head.appendChild(c);
+})();
+/* SETEACH_V2262 Quinn：「如果我現在要新增師資呢？然後照片要上傳，要怎麼去做」
+   「老師介紹」上面多一排老師名單：第一位是原本的主要老師（欄位照舊），
+   ＋ 新增一位老師 → 名字、頭銜、介紹、資歷各三種語言、照片直接上傳（自動縮小）。
+   其他老師存在 site.teachers_json（一段文字），官網會排在主要老師下面。 */
+(function(){
+  const LG = ['zh','vi','en'], LGN = {zh:'中文', vi:'Tiếng Việt', en:'English'};
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const F = [{k:'name', t:'名字'}, {k:'role', t:'頭銜（例：華語老師）'}, {k:'intro', t:'介紹（可多行）', area:1, rows:3}, {k:'cv', t:'資歷（每段用「# 標題」開頭，項目每行用「-」開頭）', area:1, rows:6}];
+  const tname = t => (t && t.name && (t.name.zh || t.name.vi || t.name.en)) || '';
+  function load(){ try { const a = JSON.parse((S.site && S.site.teachers_json) || '[]'); return Array.isArray(a) ? a : []; } catch(_) { return []; } }
+  function shrink(file, cb){
+    const rd = new FileReader();
+    rd.onload = () => { const im = new Image();
+      im.onload = () => { const m = 560, s = Math.min(1, m / Math.max(im.width, im.height)); const c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.82)); };
+      im.onerror = () => { try { toast('這個檔案讀不出來，換一張 JPG 或 PNG 試試'); } catch(_){} };
+      im.src = rd.result; };
+    rd.readAsDataURL(file);
+  }
+  const dirty = () => { S.seTDirty = true; S.seDirty = true; };
+
+  window.seTeacher = function(){
+    if (S.seCat !== 'teacher') return;
+    const body = document.getElementById('se-body'); if (!body || body.querySelector('.tc-bar')) return;
+    if (!S.seTeachers){ S.seTeachers = load(); S.seTDirty = false; }
+    if (S.seT == null || S.seT > S.seTeachers.length) S.seT = 0;
+    const groups = [].slice.call(body.querySelectorAll('.se-g'));
+
+    /* 主要老師的照片：多一顆「上傳照片」 */
+    const ph = document.getElementById('site-about_photo');
+    if (ph && !ph.getAttribute('data-up')){ ph.setAttribute('data-up', '1');
+      const w = document.createElement('div'); w.className = 'tc-up';
+      w.innerHTML = '<img class="tc-pv" alt=""><label class="btn btn-sm tc-fb">📷 上傳照片<input type="file" accept="image/*"></label><button type="button" class="btn btn-sm" data-clr>清除照片</button><span class="tc-tip">選一張照片，會自動縮小；也可以照舊貼圖片網址。</span>';
+      ph.parentNode.insertBefore(w, ph);
+      const pv = w.querySelector('img');
+      const sync = () => { const v = ph.value || ''; pv.src = v; pv.style.display = v ? '' : 'none'; ph.style.display = /^data:/.test(v) ? 'none' : ''; };
+      sync();
+      w.querySelector('input').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) shrink(f, u => { ph.value = u; sync(); S.seDirty = true; drawBar(); }); });
+      w.querySelector('[data-clr]').addEventListener('click', () => { ph.value = ''; sync(); S.seDirty = true; drawBar(); });
+      ph.addEventListener('input', sync);
+    }
+
+    const bar = document.createElement('div'); bar.className = 'tc-bar';
+    const fm = document.createElement('div'); fm.className = 'tc-form';
+    body.insertBefore(fm, body.firstChild); body.insertBefore(bar, body.firstChild);
+
+    function drawBar(){
+      const mn = (document.getElementById('site-about_t-zh') || {}).value || '主要老師', mp = (ph && ph.value) || '';
+      const all = [{n: mn, p: mp}].concat(S.seTeachers.map(t => ({n: tname(t) || '新老師', p: t.photo || ''})));
+      bar.innerHTML = '<div class="tc-h">老師名單 <small>點一位就能改；＋ 可以新增</small></div><div class="tc-list">' + all.map((t, i) =>
+        `<button type="button" class="tc-c${i === S.seT ? ' on' : ''}" data-tc="${i}"><span class="tc-av">${t.p ? `<img src="${E(t.p)}" alt="">` : E((t.n || '師').charAt(0))}</span><span class="tc-tx"><b>${E(t.n)}</b><small>${i ? '第 ' + (i + 1) + ' 位' : '主要老師'}</small></span></button>`).join('')
+        + '<button type="button" class="tc-c tc-add" data-tc-add><span class="tc-av">＋</span><span class="tc-tx"><b>新增一位老師</b><small>名字、照片、介紹</small></span></button></div>';
+    }
+    function drawForm(){
+      if (S.seT === 0){ groups.forEach(g => g.style.display = ''); fm.innerHTML = ''; fm.style.display = 'none'; return; }
+      groups.forEach(g => g.style.display = 'none'); fm.style.display = '';
+      const t = S.seTeachers[S.seT - 1];
+      fm.innerHTML = `<div class="se-g"><div class="se-gh">第 ${S.seT + 1} 位老師</div>`
+        + `<div class="se-f"><label class="se-l">照片</label><div class="tc-up"><img class="tc-pv" alt="" src="${E(t.photo || '')}"${t.photo ? '' : ' style="display:none"'}><label class="btn btn-sm tc-fb">📷 ${t.photo ? '換一張照片' : '上傳照片'}<input type="file" accept="image/*" data-tc-file></label>${t.photo ? '<button type="button" class="btn btn-sm" data-tc-pclr>清除照片</button>' : ''}<span class="tc-tip">選一張照片，會自動縮小成適合網站的大小。</span></div></div>`
+        + F.map(f => `<div class="se-f"><label class="se-l">${f.t}</label>` + LG.map(lg => `<div class="se-lr${f.area ? ' ta' : ''}"><span>${LGN[lg]}</span>${f.area ? `<textarea data-k="${f.k}" data-lg="${lg}" rows="${f.rows}">${E((t[f.k] || {})[lg])}</textarea>` : `<input data-k="${f.k}" data-lg="${lg}" value="${E((t[f.k] || {})[lg])}">`}</div>`).join('') + '</div>').join('')
+        + `<div class="sl-acts"><button type="button" class="btn btn-sm sl-del${S.seTDel ? ' sure' : ''}" data-tc-del>${S.seTDel ? '確定刪除這位老師？' : '🗑 刪除這位老師'}</button><span style="flex:1"></span><span class="tc-tip">改完按最下面的「💾 儲存」</span></div></div>`;
+    }
+    bar.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-tc-add')){ S.seTeachers.push({name:{}, role:{}, intro:{}, cv:{}, photo:''}); S.seT = S.seTeachers.length; S.seTDel = false; dirty(); drawBar(); drawForm(); const i = fm.querySelector('input[data-k="name"]'); if (i) i.focus(); return; }
+      if (b.hasAttribute('data-tc')){ S.seT = +b.getAttribute('data-tc'); S.seTDel = false; drawBar(); drawForm(); }
+    });
+    fm.addEventListener('input', ev => { const el = ev.target; const k = el.getAttribute('data-k'), lg = el.getAttribute('data-lg'); if (!k) return;
+      const t = S.seTeachers[S.seT - 1]; t[k] = Object.assign({}, t[k] || {}); t[k][lg] = el.value; dirty();
+      if (k === 'name'){ const c = bar.querySelector('.tc-c.on .tc-tx b'); if (c) c.textContent = tname(t) || '新老師'; } });
+    fm.addEventListener('change', ev => { const el = ev.target; if (!el.hasAttribute('data-tc-file')) return; const f = el.files && el.files[0]; if (!f) return;
+      shrink(f, u => { S.seTeachers[S.seT - 1].photo = u; dirty(); drawBar(); drawForm(); }); });
+    fm.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-tc-pclr')){ S.seTeachers[S.seT - 1].photo = ''; dirty(); drawBar(); drawForm(); return; }
+      if (b.hasAttribute('data-tc-del')){ if (!S.seTDel){ S.seTDel = true; drawForm(); return; }
+        S.seTeachers.splice(S.seT - 1, 1); S.seT = 0; S.seTDel = false; dirty(); drawBar(); drawForm(); } });
+    drawBar(); drawForm();
+  };
+
+  /* 儲存：先存其他老師，再用原本的方式存其餘欄位 */
+  window.seTeacherSave = async function(){
+    if (!S.seTeachers || !S.seTDirty) return true;
+    const arr = S.seTeachers.filter(t => t && (tname(t) || t.photo));
+    const txt = JSON.stringify(arr);
+    if (txt.length > 800000){ try { toast('照片太多太大了，存不進去。請刪掉一兩位或換小一點的照片'); } catch(_){} return false; }
+    if (!S.site || !S.site.id){ try { toast('請先在別的區塊存一次，再新增老師'); } catch(_){} return false; }
+    try { await DB.update('site', S.site.id, {teachers_json: txt}); S.site = Object.assign({}, S.site, {teachers_json: txt}); S.seTeachers = null; S.seTDirty = false; return true; }
+    catch(err){ try { toast('老師資料存不進去：' + ((err && err.message) || err)); } catch(_){} return false; }
+  };
+
+  const c = document.createElement('style');
+  c.textContent = '.tc-bar{padding:14px 0 6px;border-bottom:1px solid #EEF2F7}.tc-h{font-weight:800;font-size:15.5px;color:#16365F;margin-bottom:10px}.tc-h small{font-weight:400;color:#8A97AA;font-size:12.5px;margin-left:6px}'
+    + '.tc-list{display:flex;gap:10px;flex-wrap:wrap}.tc-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border:1.5px solid #DCE5F0;border-radius:14px;background:#fff;min-height:56px;max-width:100%}.tc-c:hover{border-color:#9DB6D6}.tc-c.on{border-color:#1E4C86;box-shadow:0 0 0 3px rgba(30,76,134,.14)}.tc-c:focus-visible{outline:2px solid #1E4C86}'
+    + '.tc-av{flex:none;width:40px;height:40px;border-radius:10px;background:#1E4C86;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden}.tc-av img{width:100%;height:100%;object-fit:cover}.tc-add{border-style:dashed}.tc-add .tc-av{background:#EEF2F8;color:#1E4C86;font-size:20px}'
+    + '.tc-tx{min-width:0}.tc-tx b{display:block;font-size:14.5px}.tc-tx small{display:block;font-size:12px;color:#8A97AA}'
+    + '.tc-up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.tc-pv{width:88px;height:88px;border-radius:14px;object-fit:cover;border:1px solid #DCE5F0}.tc-fb{position:relative;overflow:hidden;cursor:pointer}.tc-fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.tc-tip{font-size:12.5px;color:#8A97AA}';
+  document.head.appendChild(c);
 })();
