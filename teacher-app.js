@@ -1004,12 +1004,12 @@ function render(){
   $$('.panel').forEach(p=>p.classList.add('hide'));
   /* ROLE_V943 → TABFIX_V1192 權限檔下來要在「顯示那一頁」之前做，
      不然會先把擋下來的那一頁露出來（空白的），真正畫好的却是被藏起來的總覽。 */
-  if(!IS_OWNER&&['ops','pay','agency','interview','writing','school','bizcal','oc','acct','tteach','pstud'].concat(myRole()==='teacher'?['reply']:[]).indexOf(S.tab)>=0)S.tab='dashboard';
+  if(!IS_OWNER&&['ops','pay','agency','interview','writing','school','bizcal','oc','acct','tteach','pstud','site'].concat(myRole()==='teacher'?['reply']:[]).indexOf(S.tab)>=0)S.tab='dashboard';
   try{permGuard();}catch(e){}/* ROLES_V1706 */
   /* TABFIX_V1192 舊的分頁名稱被拿掉的話，這一行會整個爆掉，畫面會全白。找不到就回總覽。 */
   if(!$('#panel-'+S.tab))S.tab='dashboard';
   $('#panel-'+S.tab).classList.remove('hide');
-  try{({dashboard:renderDashboard,students:renderStudents,student:renderStudentProfile,class:renderClassProfile,calendar:renderCalendar,lessons:renderLessons,grades:renderGrades,files:renderFiles,interview:renderInterview,agency:renderAgency,writing:renderWriting,school:renderSchools,bizcal:renderBizCal,oc:renderOC,acct:renderAcct,ops:renderOps,pay:renderPay,tcourse:renderTCourse,quiz:renderQuiz,reply:renderReply,give:renderGive,guide:renderGuide,hanzi:renderHanzi,lib:renderLib/* LIB_V1412 */,msgs:renderMsgs/* TEAMNOTE_V1700 */,tteach:renderTTeach/* TDPAGE_V1738 */,pstud:renderPStud/* PSTUD_V1781 */}[S.tab])();}/* GIVE_V1312 */
+  try{({dashboard:renderDashboard,students:renderStudents,student:renderStudentProfile,class:renderClassProfile,calendar:renderCalendar,lessons:renderLessons,grades:renderGrades,files:renderFiles,interview:renderInterview,agency:renderAgency,writing:renderWriting,school:renderSchools,bizcal:renderBizCal,oc:renderOC,acct:renderAcct,ops:renderOps,pay:renderPay,tcourse:renderTCourse,quiz:renderQuiz,reply:renderReply,give:renderGive,guide:renderGuide,hanzi:renderHanzi,lib:renderLib/* LIB_V1412 */,msgs:renderMsgs/* TEAMNOTE_V1700 */,tteach:renderTTeach/* TDPAGE_V1738 */,pstud:renderPStud/* PSTUD_V1781 */,site:function(){(window.renderSiteEd||function(){})();}/* SITEED_V2260 官網編輯分頁 */}[S.tab])();}/* GIVE_V1312 */
   catch(err){const p=$('#panel-'+S.tab);if(p)p.innerHTML='<div class="card"><b>這個分頁顯示時發生問題</b><div class="hint" style="margin-top:6px">你的資料都還在、沒有遺失。請先按 Ctrl+Shift+R 重新整理；若仍這樣，把這行訊息回報給我：'+esc(((err&&err.message)||err)+'')+'</div></div>';}
   /* NAVMERGE_V1317 一定要在畫完之後才插分頁列——畫面是整個 innerHTML 換掉的，
      先插會被蓋掉。 */
