@@ -4889,9 +4889,10 @@ H.doLogin=async()=>{
   if(!email||!pw){show(T('errFill','請完整填寫'));return;}
   const btn=document.querySelector('#gate [data-act="doLogin"]');
   const label=btn?btn.textContent:'';
-  show('登入中…');
+  show('');/* LOGMSG_V2269 Quinn：「爲什麼這裡變成這樣了？」——「登入中…」不再用一個像輸入框的方框顯示，只寫在登入按鈕上，等畫面換過去 */
   if(btn){btn.disabled=true;btn.textContent='登入中…';}
   LOGIN_TRIED=true;
+  let _ok=false;
   try{
     if(typeof firebase==='undefined'||!firebase.auth)
       throw {code:'app/no-firebase'};
@@ -4899,7 +4900,7 @@ H.doLogin=async()=>{
       firebase.auth().signInWithEmailAndPassword(email,pw),
       new Promise((_,rej)=>setTimeout(()=>rej({code:'app/timeout'}),20000))
     ]);
-    /* 成功之後交給 onAuthStateChanged；訊息留著「登入中…」等它換掉 */
+    _ok=true;setTimeout(()=>{if(btn&&btn.disabled){btn.disabled=false;if(label)btn.textContent=label;}},15000);/* 成功之後交給 onAuthStateChanged；按鈕留著「登入中…」等畫面換掉 */
   }catch(e){
     const c=String((e&&e.code)||'');
     if(c==='app/timeout')
@@ -4915,7 +4916,7 @@ H.doLogin=async()=>{
     else
       show(T('errLogin','帳號或密碼不正確')+'（'+(c||((e&&e.message)||'不明原因'))+'）');
   }finally{
-    if(btn){btn.disabled=false;if(label)btn.textContent=label;}
+    if(btn&&!_ok){btn.disabled=false;if(label)btn.textContent=label;}
   }
 };
 /* OCREG_V1258 免費註冊：開一個登入帳號，再建一份會員資料（members）。
