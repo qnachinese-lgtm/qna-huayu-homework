@@ -28573,3 +28573,9 @@ H.sgUndo=async(_,b)=>{const k=S.sgSel||'';const it=gradeQueue(true).find(x=>x.ki
   if(b){b.disabled=true;b.textContent='改回中…';}
   try{await DB.update('results',it.id,patch);Object.assign(it.sd,patch);toast('已改回待批改，寫好的評語都還在');try{render();}catch(e){}}
   catch(e){if(b){b.disabled=false;b.textContent='↩ 改回待批改';}toast('改不回來：'+((e&&e.message)||e));}};
+
+/* UNDO2_V2267 一般的批改畫面（問題與討論、作業簿…）上面那一排也放「↩ 改回待批改」 */
+setInterval(function(){try{const nb=document.querySelector('#sg-pane .sg-navbar');if(!nb||document.querySelector('#sg-pane .gx-sheet'))return;const k=S.sgSel||'';const ex=nb.querySelector('.gx-undo');
+  const it=k?gradeQueue(true).find(x=>x.kind+'::'+x.id===k):null;const want=!!(it&&!it.pend&&it.kind!=='act');
+  if(want&&!ex){const b=document.createElement('button');b.type='button';b.className='btn btn-sm gx-undo';b.setAttribute('data-act','sgUndo');b.textContent='↩ 改回待批改';b.title='不小心按成批改好了？按這裡改回待批改，寫好的評語都會留著';b.style.cssText='margin-right:8px;color:#1E4C86;border-color:#C9D6E8';nb.insertBefore(b,nb.firstChild);}
+  else if(!want&&ex)ex.remove();}catch(e){}},600);
