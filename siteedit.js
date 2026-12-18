@@ -58,6 +58,7 @@
     try { window.seEnhance && window.seEnhance(); } catch(_){}
     try { window.seTeacher && window.seTeacher(); } catch(_){}
     try { window.seFields && window.seFields(); } catch(_){}
+    try { window.seRich && window.seRich(); } catch(_){}
   }
   window.renderSiteEd = render;
 
@@ -357,3 +358,87 @@
   document.head.appendChild(c);
 })();
 /* NAVFIT_V2271 Quinn：「左邊框子，藍色的地方跑出來了」 */(function(){const c=document.createElement('style');c.textContent='.se-nav{overflow:hidden}.se-it{width:100%;min-width:0}.se-tx{flex:1;min-width:0}.sl-ib{font-size:16px!important;padding:6px 9px!important}';document.head.appendChild(c);})();
+
+/* RICHED_V2274 Quinn：「點進去，然後可以放大，然後調整大小、標題、顏色之類的」——首頁主標題旁邊一顆「✎ 放大編輯」，
+   打開是一個大框，看起來就像官網上的標題；選字以後可以：藍色強調、換顏色、放大縮小、換行、清除。按「完成」寫回欄位。 */
+(function(){
+  const RICH = ['hero_title'];
+  const COLORS = [['#1E4C86','深藍'],['#C23B3B','紅'],['#16202E','黑'],['#7A8BA3','灰']];
+  const SZ = {'1':'.7em','2':'.8em','3':'1em','4':'1.1em','5':'1.25em','6':'1.45em','7':'1.7em'};
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const okColor = v => /^#[0-9a-f]{3,8}$/i.test(v) || /^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/i.test(v);
+  const okSize = v => /^(0?\.\d+|1(\.\d+)?|2(\.0+)?)em$/.test(v);
+  function clean(node){
+    let out = '';
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3){ out += E(n.nodeValue); return; }
+      if (n.nodeType !== 1) return;
+      const t = n.tagName, inner = clean(n);
+      if (t === 'BR'){ out += '<br>'; return; }
+      if (t === 'DIV' || t === 'P'){ out += (out && !/<br>$/.test(out) ? '<br>' : '') + inner; return; }
+      if (t === 'B' || t === 'STRONG'){ out += inner ? '<b>' + inner + '</b>' : ''; return; }
+      let col = '', fs = '';
+      if (t === 'FONT'){ const c = n.getAttribute('color') || ''; if (okColor(c)) col = c; const s = n.getAttribute('size'); if (SZ[s]) fs = SZ[s]; }
+      if (n.style){ if (n.style.color && okColor(n.style.color)) col = n.style.color; if (n.style.fontSize && okSize(n.style.fontSize)) fs = n.style.fontSize; if (n.style.fontWeight === 'bold' || +n.style.fontWeight >= 600){ out += inner ? '<b>' + inner + '</b>' : ''; return; } }
+      const st = (col ? 'color:' + col + ';' : '') + (fs && fs !== '1em' ? 'font-size:' + fs + ';' : '');
+      out += st && inner ? '<span style="' + st + '">' + inner + '</span>' : inner;
+    });
+    return out;
+  }
+  function open(k){
+    const lg = S.seLg || 'zh', inp = document.getElementById('site-' + k + '-' + lg); if (!inp) return;
+    const ov = document.createElement('div'); ov.className = 'rx-ov';
+    ov.innerHTML = '<div class="rx-box" role="dialog" aria-label="放大編輯"><div class="rx-hd"><b>✎ 放大編輯・' + ({zh:'中文',vi:'Tiếng Việt',en:'English'})[lg] + '</b><button type="button" class="rx-x" data-rx="x" aria-label="關閉">×</button></div>'
+      + '<div class="rx-tb"><span class="rx-tip">先選字，再按：</span><button type="button" data-rx="b" title="藍色強調（官網上的藍字）"><b style="color:#1E4C86">強調</b></button>'
+      + COLORS.map(c => '<button type="button" data-rx="c" data-v="' + c[0] + '" title="' + c[1] + '"><i style="background:' + c[0] + '"></i></button>').join('')
+      + '<button type="button" data-rx="s" data-v="6" title="放大">A＋</button><button type="button" data-rx="s" data-v="2" title="縮小">A－</button>'
+      + '<button type="button" data-rx="br" title="在游標的地方換行">↵ 換行</button><button type="button" data-rx="clr" title="選起來的字恢復普通樣子">清除樣式</button></div>'
+      + '<div class="rx-ed" contenteditable="true" spellcheck="false"></div>'
+      + '<div class="rx-ft"><span class="rx-tip">上面看到的，大致就是官網上的樣子。</span><span style="flex:1"></span><button type="button" class="btn" data-rx="x">取消</button><button type="button" class="btn btn-accent" data-rx="ok">完成</button></div></div>';
+    document.body.appendChild(ov);
+    const ed = ov.querySelector('.rx-ed'); ed.innerHTML = inp.value || ''; ed.focus();
+    try { document.execCommand('styleWithCSS', false, false); } catch(_){}
+    ov.addEventListener('mousedown', ev => { if (ev.target.closest('.rx-tb button')) ev.preventDefault(); });
+    ov.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-rx]'); if (!b){ if (ev.target === ov) ov.remove(); return; }
+      const a = b.getAttribute('data-rx'), v = b.getAttribute('data-v');
+      if (a === 'x'){ ov.remove(); return; }
+      if (a === 'ok'){ inp.value = clean(ed).replace(/(<br>)+$/, ''); inp.dispatchEvent(new Event('input', {bubbles: true})); ov.remove(); try { toast('改好了，記得按 💾 儲存'); } catch(_){} return; }
+      ed.focus();
+      if (a === 'b') document.execCommand('bold');
+      else if (a === 'c') document.execCommand('foreColor', false, v);
+      else if (a === 's') document.execCommand('fontSize', false, v);
+      else if (a === 'br') document.execCommand('insertLineBreak');
+      else if (a === 'clr') document.execCommand('removeFormat');
+    });
+  }
+  window.seRich = function(){
+    RICH.forEach(k => { const f = document.querySelector('#se-body .se-f[data-fs="' + k + '"]') || (document.getElementById('site-' + k + '-zh') || {closest: () => null}).closest('.se-f');
+      if (!f || f.querySelector('.rx-open')) return; const lab = f.querySelector('.se-l'); if (!lab) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm rx-open'; b.textContent = '✎ 放大編輯'; b.title = '打開大框，可以改顏色、大小、換行';
+      b.addEventListener('click', () => open(k)); const fs = lab.querySelector('.se-fs'); lab.insertBefore(b, fs || null); });
+  };
+  const c = document.createElement('style');
+  c.textContent = '.rx-open{margin-left:auto}.rx-open+.se-fs{margin-left:0}'
+    + '.rx-ov{position:fixed;inset:0;z-index:99999;background:rgba(14,28,48,.45);display:grid;place-items:center;padding:16px}'
+    + '.rx-box{background:#fff;border-radius:18px;width:min(980px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden}'
+    + '.rx-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #EEF2F7;font-size:16px}.rx-x{all:unset;cursor:pointer;font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:8px}.rx-x:hover{background:#F2F6FB}'
+    + '.rx-tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:#F6F9FD;border-bottom:1px solid #EEF2F7}.rx-tb button{all:unset;cursor:pointer;min-width:38px;height:38px;padding:0 10px;box-sizing:border-box;border-radius:9px;background:#fff;border:1px solid #DCE5F0;display:grid;place-items:center;font-size:14.5px;color:#16202E}.rx-tb button:hover{border-color:#1E4C86}.rx-tb i{display:block;width:18px;height:18px;border-radius:50%}'
+    + '.rx-tip{font-size:13px;color:#7A8BA3}'
+    + '.rx-ed{min-height:220px;overflow:auto;padding:34px 40px;outline:0;font:900 clamp(30px,4.4vw,54px)/1.22 "Noto Serif TC","Songti TC",serif;color:#16202E;letter-spacing:1px;background:linear-gradient(180deg,#F5F8FC,#fff)}.rx-ed b{color:#1E4C86}'
+    + '.rx-ft{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid #EEF2F7}';
+  document.head.appendChild(c);
+})();
+
+/* ADMINHOST_V2274 qnachinese-admin.vercel.app：官網編輯專用網址——登入老師帳號以後直接進「官網編輯」 */
+(function(){
+  if (!/^qnachinese-admin\./i.test(location.hostname)) return;
+  document.documentElement.classList.add('se-admin');
+  try { document.title = '官網編輯・美娟華語工作室'; } catch(_){}
+  let done = false;
+  setInterval(() => { try { const app = document.getElementById('app');
+    if (!done && app && !app.classList.contains('hide') && typeof S !== 'undefined'){ done = true; if (S.tab !== 'site') H.tab('site'); } } catch(_){} }, 400);
+  const c = document.createElement('style');
+  c.textContent = '.se-admin #sk-tab{display:none!important}';
+  document.head.appendChild(c);
+})();
