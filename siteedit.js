@@ -41,10 +41,10 @@
     const list = CATS.map((c, i) => `${i === 7 ? '<div class="se-sep">其他</div>' : ''}<button type="button" class="se-it${c.id===cur.id?' on':''}" data-se="${c.id}"><span class="se-ic">${c.ic}</span><span class="se-tx"><b>${c.t}</b><small>${c.d}</small></span></button>`).join('');
     const body = spec.map(g => `<div class="se-g"><div class="se-gh">${g.group}</div>${g.hint?`<div class="se-hint">${g.hint}</div>`:''}${g.fields.map(fieldHtml).join('')}</div>`).join('')
       || '<div class="se-hint">這一塊沒有可以改的欄位。</div>';
-    const link = 'index.html' + (cur.a || '');
-    p.innerHTML = `<div class="se">
-      <div class="se-head"><div><h2>🌐 官網編輯</h2><div class="se-sub">點左邊要改的那一塊，右邊改好按「💾 儲存」。中文／越南文／英文分開填；留空的格子，官網會用預設的字。</div></div>
-        <a class="btn" href="index.html" target="_blank" rel="noopener">看官網 ↗</a></div>
+    const link = '/' + (S.seLg || 'zh') + (cur.a || '');
+    p.innerHTML = `<div class="se lg1 lg-${S.seLg || 'zh'}">
+      <div class="se-head"><div><h2>🌐 官網編輯</h2><div class="se-sub">點左邊要改的那一塊，右邊改好按「💾 儲存」。右上角先選語言，下面就只顯示那一種語言的內容；留空的格子，官網會用預設的字。</div></div>
+        <div class="se-tools"><label class="se-lgsel"><span>語言</span><select id="se-lang" aria-label="選語言">${['zh','vi','en'].map(l => `<option value="${l}"${l === (S.seLg || 'zh') ? ' selected' : ''}>${({zh:'中文', vi:'Tiếng Việt', en:'English'})[l]}</option>`).join('')}</select></label><a class="btn" href="index.html" target="_blank" rel="noopener">看官網 ↗</a></div></div>
       <div class="se-grid">
         <nav class="se-nav" aria-label="官網區塊">${list}</nav>
         <div class="se-main card">
@@ -148,7 +148,8 @@
     const parse = t => String(t.value || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => {
       let p = s.split(sepIn); if (p.length > n) p = p.slice(0, n - 1).concat([p.slice(n - 1).join(sepOut.trim() + ' ')]);
       while (p.length < n) p.push(''); return p; });
-    const st = {lg: src[0].lg, open: -1, del: -1, rows: {}};
+    const st = {lg: (src.find(x => x.lg === (S.seLg || 'zh')) || src[0]).lg, open: -1, del: -1, rows: {}};
+    document.addEventListener('se-lang', () => { if (!box.isConnected) return; const l = S.seLg || 'zh'; if (src.some(x => x.lg === l)){ st.lg = l; st.open = -1; st.del = -1; draw(); } });
     src.forEach(x => { st.rows[x.lg] = parse(x.t); });
     const ta = () => src.find(x => x.lg === st.lg).t;
     const write = () => { const t = ta();
@@ -300,5 +301,20 @@
     + '.tc-av{flex:none;width:40px;height:40px;border-radius:10px;background:#1E4C86;color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden}.tc-av img{width:100%;height:100%;object-fit:cover}.tc-add{border-style:dashed}.tc-add .tc-av{background:#EEF2F8;color:#1E4C86;font-size:20px}'
     + '.tc-tx{min-width:0}.tc-tx b{display:block;font-size:14.5px}.tc-tx small{display:block;font-size:12px;color:#8A97AA}'
     + '.tc-up{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.tc-pv{width:88px;height:88px;border-radius:14px;object-fit:cover;border:1px solid #DCE5F0}.tc-fb{position:relative;overflow:hidden;cursor:pointer}.tc-fb input{position:absolute;inset:0;opacity:0;cursor:pointer}.tc-tip{font-size:12.5px;color:#8A97AA}';
+  document.head.appendChild(c);
+})();
+
+/* SELANG_V2264 Quinn：「每一個語言換的時候選擇語言再跑出，類似網址後面 /vi、/en、/zh-tw」——右上角下拉選語言，下面只顯示那一種語言 */
+(function(){
+  document.addEventListener('change', ev => { const s = ev.target; if (!s || s.id !== 'se-lang') return;
+    S.seLg = s.value; const se = document.querySelector('#panel-site .se'); if (se){ se.classList.remove('lg-zh', 'lg-vi', 'lg-en'); se.classList.add('lg-' + S.seLg); }
+    const pk = document.querySelector('#panel-site .se-peek'); if (pk) pk.setAttribute('href', pk.getAttribute('href').replace(/^\/(zh|vi|en)/, '/' + S.seLg));
+    document.dispatchEvent(new Event('se-lang')); });
+  const c = document.createElement('style');
+  c.textContent = '.se-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.se-lgsel{display:flex;gap:8px;align-items:center;font-size:14px;color:#33415C}.se-lgsel select{font:inherit;font-size:15px;padding:8px 34px 8px 12px;border:1.5px solid #1E4C86;border-radius:10px;background:#fff;color:#16365F;font-weight:700;min-height:42px;cursor:pointer}'
+    + '.se.lg1 .sl-tabs{display:none}.se.lg1 .se-lr{grid-template-columns:minmax(0,1fr)}.se.lg1 .se-lr>span{display:none}'
+    + '.se.lg-zh .se-lr:has([id$="-vi"],[id$="-en"],[data-lg="vi"],[data-lg="en"]){display:none}'
+    + '.se.lg-vi .se-lr:has([id$="-zh"],[id$="-en"],[data-lg="zh"],[data-lg="en"]){display:none}'
+    + '.se.lg-en .se-lr:has([id$="-zh"],[id$="-vi"],[data-lg="zh"],[data-lg="vi"]){display:none}';
   document.head.appendChild(c);
 })();
