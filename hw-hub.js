@@ -126,7 +126,7 @@ function renderDue(){
       + order.filter(function(sid){ return sid === sel; }).map(function(sid){
         var its = by[sid].slice().sort(function(a, b){ return rank(a) - rank(b); });
         return '<div class="hwh-stu"><div class="hwh-sh"><b>' + e(its[0].name) + '</b><span>' + its.length + ' 份未交</span></div>'
-          + its.map(function(x){ var d = dueLab(x.days); return '<div class="hwh-row"><span class="hwh-d ' + d[1] + '">' + d[0] + '</span><span class="hwh-k">' + e(x.kind) + '</span><span class="hwh-w">' + e(x.what) + (x.draft ? '<small>寫到一半</small>' : '') + '</span></div>'; }).join('')
+          + (function(){ var R = function(x){ var d = dueLab(x.days); return '<div class="hwh-row"><span class="hwh-d ' + d[1] + '">' + d[0] + '</span><span class="hwh-k">' + e(x.kind) + '</span><span class="hwh-w">' + e(x.what) + (x.draft ? '<small>寫到一半</small>' : '') + '</span></div>'; }; var a = its.filter(function(x){ return x.days != null; }), b = its.filter(function(x){ return x.days == null; }); return a.map(R).join('') + (b.length ? '<details class="hwh-more"' + (a.length ? '' : ' open') + '><summary>另外 ' + b.length + ' 份沒設截止日</summary>' + b.map(R).join('') + '</details>' : ''); })() /* NODUE_V2266 Quinn：「還沒交的作業很亂」——沒設截止日的合成一行，點了才展開 */
           + ((hasH() && typeof H.hwCopy === 'function' && its.some(function(x){ return x.kind !== '拼音'; })) ? '<div style="margin-top:8px"><button type="button" class="btn btn-sm" data-act="hwCopy" data-id="' + e(sid) + '">📋 複製提醒訊息</button></div>' : '')
           + '</div>';
       }).join('');
@@ -240,3 +240,5 @@ function addMenu(){
 addMenu(); relabel();
 try { new MutationObserver(function(){ addMenu(); relabel(); }).observe(document.body, {childList:true, subtree:true}); } catch(x){}
 })();
+
+/* NODUE_V2266 */(function(){try{var c=document.createElement('style');c.textContent='.hwh-more{margin-top:6px}.hwh-more>summary{cursor:pointer;color:#5B6B80;font-size:14.5px;padding:6px 2px;list-style:none}.hwh-more>summary::before{content:"▸ ";color:#1E4C86}.hwh-more[open]>summary::before{content:"▾ "}';document.head.appendChild(c);}catch(e){}})();

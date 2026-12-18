@@ -24,8 +24,15 @@
   var t0 = Date.now(), done = false;
   function hide(){ if (done) return; done = true; var w = Math.max(0, 450 - (Date.now() - t0));
     setTimeout(function(){ d.classList.add('out'); setTimeout(function(){ try { d.remove(); } catch(e){} }, 400); }, w); }
-  if (document.readyState === 'complete') setTimeout(hide, 200);
-  else window.addEventListener('load', function(){ setTimeout(hide, 200); });
-  setTimeout(hide, 8000);
+  /* SPLASH2_V2266 Quinn：「跑的時候是這樣ㄟ」（白底只有轉圈圈）——有 #app／#gate 的頁面，等後台或登入畫面真的出現才收；其他頁面等載入完。最多 12 秒 */
+  var gs = 0;
+  function vis(e){ return !!e && !e.classList.contains('hide') && getComputedStyle(e).display !== 'none' && e.offsetHeight > 0; }
+  function ready(){ var a = document.getElementById('app'), g = document.getElementById('gate');
+    if (!a && !g) return document.readyState === 'complete';
+    if (vis(a)) return true;
+    if (vis(g)){ gs = gs || Date.now(); return Date.now() - gs > 700; }
+    gs = 0; return false; }
+  var iv = setInterval(function(){ if (ready()){ clearInterval(iv); setTimeout(hide, 150); } }, 120);
+  setTimeout(function(){ clearInterval(iv); hide(); }, 12000);
   window.QNA_SPLASH_HIDE = hide;
 })();

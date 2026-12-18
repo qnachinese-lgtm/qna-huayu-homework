@@ -144,7 +144,7 @@
     var fs=fields(),p=pane(),ov=ovEl();
     var sub='';try{var hint=p.querySelector('.sg-body > .hint');if(hint)sub=hint.textContent;}catch(e){}
     var h='<div class="gx-sheet"><div class="gx-bar"><span class="gx-who">'+esc(title())+'</span><span class="gx-sub">'+esc(sub)+'</span><span class="gx-sp"></span>'
-      +'<span class="gx-st2" id="gx-st"></span></div>';/* ONEDONE_V2177 Quinn：「這裡有兩個批改的按鈕，太多餘了」——上面那顆拿掉，只留最下面 */
+      +'<span class="gx-st2" id="gx-st"></span>'+(function(){try{var k=S.sgSel||'';var it=gradeQueue(true).find(function(x){return x.kind+'::'+x.id===k;});if(it&&!it.pend&&it.kind!=='act')return '<button type="button" class="gx-undo" data-act="sgUndo">↩ 改回待批改</button>';}catch(e){}return '';})()+'</div>';/* UNDO_V2266 *//* ONEDONE_V2177 Quinn：「這裡有兩個批改的按鈕，太多餘了」——上面那顆拿掉，只留最下面 */
     var lastSec=null;
     if(fs.length){
       fs.forEach(function(f,i){var s=secOf(f);if(s&&s!==lastSec){lastSec=s;h+='<div class="gx-sec">'+esc(s.textContent||'')+'</div>';}
@@ -224,7 +224,7 @@
       +'.gx-sheet{background:#fff;border:1px solid #E3E9F1;border-radius:16px;box-shadow:0 6px 24px rgba(22,32,46,.06)}'
       +'.gx-bar{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #E3E9F1;position:sticky;top:0;background:#fff;z-index:3;border-radius:16px 16px 0 0}'
       +'.gx-who{font-weight:700;font-size:16px;color:#16202E}.gx-sub{color:#66758A;font-size:13px}.gx-sp{flex:1}'
-      +'.gx-st2{font-size:13px;color:#66758A}.gx-st2.ok{color:#1F6A54}.gx-st2.bad{color:#B3261E;font-weight:700}'
+      +'.gx-undo{border:1.5px solid #C9D6E8;background:#fff;color:#1E4C86;border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;cursor:pointer;margin-left:8px;white-space:nowrap}.gx-undo:hover{background:#EEF3FA}'+'.gx-st2{font-size:13px;color:#66758A}.gx-st2.ok{color:#1F6A54}.gx-st2.bad{color:#B3261E;font-weight:700}'
       +'.gx-done{border:0;background:#1E4C86;color:#fff;font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:8px 16px;cursor:pointer}'
       +'.gx-done:disabled{opacity:.6}'
       +'.gx-sec{padding:14px 22px 2px;font-weight:700;color:#1E4C86;font-size:14px}'

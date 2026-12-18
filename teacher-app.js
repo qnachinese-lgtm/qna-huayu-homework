@@ -28565,3 +28565,11 @@ H.ppList=()=>{_ppList0();
 document.addEventListener('click',function(e){const h=e.target&&e.target.closest&&e.target.closest('.gq-stu>header');if(!h)return;const s=h.parentNode;s.classList.toggle('gq-open');try{S.gqOpen=S.gqOpen||{};S.gqOpen[s.getAttribute('data-gqk')]=s.classList.contains('gq-open');}catch(_){}});
 
 /* TAGFIT_V2254 標籤的字不管多長都不跑出框 */(function(){try{const c=document.createElement('style');c.textContent='.gq-row .gq-tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;max-width:100%}';document.head.appendChild(c);}catch(e){}})();
+
+/* UNDO_V2266 Quinn：「不小心把其中一個學生選已經批改好，但是其實是還沒改好」——批改畫面多一顆「↩ 改回待批改」，寫好的評語、紅字都留著 */
+H.sgUndo=async(_,b)=>{const k=S.sgSel||'';const it=gradeQueue(true).find(x=>x.kind+'::'+x.id===k);if(!it){toast('找不到這一份');return;}
+  if(it.pend){toast('這一份本來就是待批改');return;}
+  const patch=it.kind==='hw'?{status:'pending'}:{status:'submitted'};
+  if(b){b.disabled=true;b.textContent='改回中…';}
+  try{await DB.update('results',it.id,patch);Object.assign(it.sd,patch);toast('已改回待批改，寫好的評語都還在');try{render();}catch(e){}}
+  catch(e){if(b){b.disabled=false;b.textContent='↩ 改回待批改';}toast('改不回來：'+((e&&e.message)||e));}};
