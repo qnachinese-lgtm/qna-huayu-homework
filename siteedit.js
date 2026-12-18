@@ -311,7 +311,7 @@
     const pk = document.querySelector('#panel-site .se-peek'); if (pk) pk.setAttribute('href', pk.getAttribute('href').replace(/^\/(zh|vi|en)/, '/' + S.seLg));
     document.dispatchEvent(new Event('se-lang')); });
   const c = document.createElement('style');
-  c.textContent = '.se-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.se-lgsel{display:flex;gap:8px;align-items:center;font-size:14px;color:#33415C}.se-lgsel select{font:inherit;font-size:15px;padding:8px 34px 8px 12px;border:1.5px solid #1E4C86;border-radius:10px;background:#fff;color:#16365F;font-weight:700;min-height:42px;cursor:pointer}'
+  c.textContent = '.se-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.se-lgsel{display:flex;gap:8px;align-items:center;font-size:14px;color:#33415C;white-space:nowrap}.se-lgsel span{white-space:nowrap}.se-lgsel select{font:inherit;font-size:15px;padding:8px 34px 8px 12px;border:1.5px solid #1E4C86;border-radius:10px;background:#fff;color:#16365F;font-weight:700;min-height:42px;cursor:pointer}'
     + '.se.lg1 .sl-tabs{display:none}.se.lg1 .se-lr{grid-template-columns:minmax(0,1fr)}.se.lg1 .se-lr>span{display:none}'
     + '.se.lg-zh .se-lr:has([id$="-vi"],[id$="-en"],[data-lg="vi"],[data-lg="en"]){display:none}'
     + '.se.lg-vi .se-lr:has([id$="-zh"],[id$="-en"],[data-lg="zh"],[data-lg="en"]){display:none}'
