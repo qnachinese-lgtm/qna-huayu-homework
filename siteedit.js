@@ -57,6 +57,7 @@
     S.seDirty = false; S.seNext = null;
     try { window.seEnhance && window.seEnhance(); } catch(_){}
     try { window.seTeacher && window.seTeacher(); } catch(_){}
+    try { window.seFields && window.seFields(); } catch(_){}
   }
   window.renderSiteEd = render;
 
@@ -162,7 +163,7 @@
       const tabs = src.length > 1 ? `<div class="sl-tabs" role="tablist">${src.map(x => `<button type="button" role="tab" class="sl-tab${x.lg===st.lg?' on':''}" data-lg="${x.lg}" aria-selected="${x.lg===st.lg}">${LGN[x.lg]}<span>${st.rows[x.lg].length}</span></button>`).join('')}</div>` : '';
       const items = rows.map((r, i) => {
         const on = i === st.open;
-        const head = `<div class="sl-r"><button type="button" class="sl-h" data-i="${i}" aria-expanded="${on}"><span class="sl-n">${i + 1}</span><span class="sl-t">${E(r[0]) || '<i>（還沒填）</i>'}</span><span class="sl-c">${on ? '▾' : '▸'}</span></button><button type="button" class="sl-ib" data-edit="${i}">${on ? '收起' : '✏️ 編輯'}</button><button type="button" class="sl-ib del${st.del===i?' sure':''}" data-del="${i}">${st.del===i?'確定刪除？':'🗑 刪除'}</button></div>`;/* SLROW_V2263 Quinn：「刪除是刪除每一句，編輯也是」「下拉方式」——每一句旁邊直接有編輯、刪除；點問題往下拉出答案 */
+        const head = `<div class="sl-r"><button type="button" class="sl-h" data-i="${i}" aria-expanded="${on}"><span class="sl-n">${i + 1}</span><span class="sl-t">${E(r[0]) || '<i>（還沒填）</i>'}</span><span class="sl-c">${on ? '▾' : '▸'}</span></button><button type="button" class="sl-ib" data-edit="${i}" title="${on ? '收起' : '編輯'}" aria-label="${on ? '收起' : '編輯'}">${on ? '▴' : '✏️'}</button><button type="button" class="sl-ib del${st.del===i?' sure':''}" data-del="${i}" title="刪除" aria-label="刪除">${st.del===i?'確定？':'🗑'}</button></div>`;/* SLROW_V2263 Quinn：「刪除是刪除每一句，編輯也是」「下拉方式」——每一句旁邊直接有編輯、刪除；點問題往下拉出答案 */
         if (!on) return `<div class="sl-it">${head}</div>`;
         const fields = spec.c.map((c, j) => `<label class="sl-fl"><span>${c}</span>${spec.long.indexOf(j) >= 0 ? `<textarea data-j="${j}" rows="3">${E(r[j])}</textarea>` : `<input data-j="${j}" value="${E(r[j])}">`}</label>`).join('');
         return `<div class="sl-it on">${head}<div class="sl-b" data-i="${i}">${fields}<div class="sl-acts"><span style="flex:1"></span><button type="button" class="btn btn-sm btn-accent" data-ok>完成</button></div></div></div>`;
@@ -242,8 +243,8 @@
       const pv = w.querySelector('img');
       const sync = () => { const v = ph.value || ''; pv.src = v; pv.style.display = v ? '' : 'none'; ph.style.display = /^data:/.test(v) ? 'none' : ''; };
       sync();
-      w.querySelector('input').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) shrink(f, u => { ph.value = u; sync(); S.seDirty = true; drawBar(); }); });
-      w.querySelector('[data-clr]').addEventListener('click', () => { ph.value = ''; sync(); S.seDirty = true; drawBar(); });
+      w.querySelector('input').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) shrink(f, u => { ph.value = u; sync(); S.seDirty = true; drawBar(); ph.dispatchEvent(new Event('input', {bubbles: true})); }); });
+      w.querySelector('[data-clr]').addEventListener('click', () => { ph.value = ''; sync(); S.seDirty = true; drawBar(); ph.dispatchEvent(new Event('input', {bubbles: true})); });
       ph.addEventListener('input', sync);
     }
 
@@ -318,3 +319,41 @@
     + '.se.lg-en .se-lr:has([id$="-zh"],[id$="-vi"],[data-lg="zh"],[data-lg="vi"]){display:none}';
   document.head.appendChild(c);
 })();
+
+/* FIELDSAVE_V2271 Quinn：「儲存希望是儲存每一行的」「保留 icon 就好，不需要文字」——每一個欄位右邊一顆 💾，改了就亮起來，按了只存這一項 */
+(function(){
+  const kOf = f => { const el = f.querySelector('input[id^="site-"],textarea[id^="site-"]'); if (!el) return null; const m = el.id.match(/^site-([a-z0-9_]+?)(?:-(zh|vi|en))?$/i); return m ? m[1] : null; };
+  const specOf = k => { for (const g of SITE_SPEC) for (const f of g.fields) if (f.k === k) return f; return null; };
+  const valOf = (k, sp) => {
+    if (sp && sp.toggle){ const el = document.getElementById('site-' + k); return el && el.checked ? 'on' : ''; }
+    if (sp && sp.ml){ const o = {}; ['zh','vi','en'].forEach(lg => { const el = document.getElementById('site-' + k + '-' + lg); o[lg] = el ? el.value.trim() : ''; }); return o; }
+    const el = document.getElementById('site-' + k); return el ? el.value.trim() : ''; };
+  window.seFields = function(){
+    const body = document.getElementById('se-body'); if (!body) return;
+    body.querySelectorAll('.se-f').forEach(f => {
+      if (f.getAttribute('data-fs')) return; const k = kOf(f); if (!k) return; f.setAttribute('data-fs', k);
+      const lab = f.querySelector('.se-l'); if (!lab) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'se-fs'; b.setAttribute('data-fs-k', k); b.title = '只儲存這一項'; b.setAttribute('aria-label', '只儲存這一項'); b.textContent = '💾'; b.disabled = true;
+      lab.appendChild(b);
+    });
+  };
+  const mark = el => { const f = el && el.closest && el.closest('#se-body .se-f[data-fs]'); if (!f) return; f.setAttribute('data-dirty', '1'); const b = f.querySelector('.se-fs'); if (b){ b.disabled = false; b.classList.add('on'); b.textContent = '💾'; } };
+  document.addEventListener('input', ev => mark(ev.target), true);
+  document.addEventListener('change', ev => mark(ev.target), true);
+  document.addEventListener('click', async ev => {
+    const b = ev.target && ev.target.closest && ev.target.closest('#se-body .se-fs'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); if (b.disabled) return;
+    const k = b.getAttribute('data-fs-k'), f = b.closest('.se-f'), v = valOf(k, specOf(k));
+    if (!S.site || !S.site.id){ try { toast('請按最下面的「💾 儲存」'); } catch(_){} return; }
+    b.disabled = true; b.textContent = '…';
+    try { await DB.update('site', S.site.id, {[k]: v}); S.site = Object.assign({}, S.site, {[k]: v});
+      f.removeAttribute('data-dirty'); b.classList.remove('on'); b.textContent = '✓'; setTimeout(() => { if (!f.getAttribute('data-dirty')) b.textContent = '💾'; }, 1500);
+      if (!document.querySelector('#se-body .se-f[data-dirty]') && !S.seTDirty) S.seDirty = false;
+      try { toast('已儲存這一項'); } catch(_){} }
+    catch(e){ b.disabled = false; b.textContent = '💾'; try { toast('存不進去：' + ((e && e.message) || e)); } catch(_){} }
+  }, true);
+  const c = document.createElement('style');
+  c.textContent = '.se-l{display:flex!important;align-items:center;gap:10px}.se-fs{all:unset;margin-left:auto;cursor:pointer;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:17px;opacity:.28;flex:none}.se-fs.on{opacity:1;background:#E8EFF8;box-shadow:inset 0 0 0 1.5px #1E4C86}.se-fs.on:hover{background:#D9E5F4}.se-fs:focus-visible{outline:2px solid #1E4C86}.se-fs[disabled]{cursor:default}';
+  document.head.appendChild(c);
+})();
+/* NAVFIT_V2271 Quinn：「左邊框子，藍色的地方跑出來了」 */(function(){const c=document.createElement('style');c.textContent='.se-nav{overflow:hidden}.se-it{width:100%;min-width:0}.se-tx{flex:1;min-width:0}.sl-ib{font-size:16px!important;padding:6px 9px!important}';document.head.appendChild(c);})();
