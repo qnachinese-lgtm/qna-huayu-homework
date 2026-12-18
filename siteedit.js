@@ -59,6 +59,7 @@
     try { window.seTeacher && window.seTeacher(); } catch(_){}
     try { window.seFields && window.seFields(); } catch(_){}
     try { window.seRich && window.seRich(); } catch(_){}
+    try { window.seTpl && window.seTpl(); } catch(_){}
   }
   window.renderSiteEd = render;
 
@@ -449,5 +450,87 @@
     if (!done && app && !app.classList.contains('hide') && typeof S !== 'undefined'){ done = true; if (S.tab !== 'site') H.tab('site'); } } catch(_){} }, 400);
   const c = document.createElement('style');
   c.textContent = '.se-admin #sk-tab{display:none!important}';
+  document.head.appendChild(c);
+})();
+
+/* SETPL_V2277 Quinn：「做到網頁那邊類似出現一個 templates 之類的？」——每一塊右上角「📋 範本」，
+   打開看到這一塊可以用的範本，勾了按「套用」就填進欄位（○○ 的地方換成自己的），再按 💾 儲存。
+   預設只勾空白的欄位，不會不小心蓋掉已經寫好的。評價不給範本——官網只放真的學生評價。 */
+(function(){
+  const T = {
+    home: [
+      {k:'hero_title', t:'主標題', v:'學好<b>華語</b>，一路陪你到<b>錄取</b>'},
+      {k:'hero_sub', t:'副標說明', v:'華語一對一與小班教學，再加上讀書計劃・自傳撰寫、面試練習與代辦申請學校——從打好中文基礎到成功錄取，一位老師全程陪你走。'},
+      {k:'hero_cta', t:'主要按鈕文字', v:'免費諮詢 / 試上'}
+    ],
+    teacher: [
+      {k:'about_kicker', t:'區塊小標', v:'你的老師'},
+      {k:'about_role', t:'頭銜', v:'QNA CHINESE 創辦人'},
+      {k:'about_cv', t:'教師資歷', v:'# 學歷背景\n- ○○大學 ○○學系\n# 專業能力\n- ○○○○\n# 教學經歷\n- ○○○○\n# 我的教學特色\n- ○○○○'}
+    ],
+    price: [
+      {k:'price_title', t:'學費方案・小標', v:'課程方案'},
+      {k:'price_body', t:'學費方案', v:'一對一課程：每堂 ○○ 分鐘，○○○ 元\n小班課程（4–6 人）：每堂 ○○○ 元\n12 堂套票：每堂 ○○○ 元\n免費諮詢：先聊聊你的程度和目標，再決定怎麼上'},
+      {k:'classes_h2', t:'招生班級・區塊標題', v:'招生中的班級'},
+      {k:'classes_body', t:'招生中的班級', v:'初級會話班 ｜ 零基礎～初級 ｜ 週○ 晚上 ○:○○ ｜ 0/6 ｜\nTOCFL 檢定衝刺班 ｜ 中級 ｜ 週○ ○:○○ ｜ 0/4 ｜'},
+      {k:'services_title', t:'服務項目・小標', v:'我提供的服務'},
+      {k:'services_body', t:'服務項目', v:'💬 華語教學 ｜ 一對一、小班，從零基礎到檢定\n📝 讀書計劃・自傳撰寫 ｜ 陪你寫出有說服力的申請文件\n🎤 面試練習 ｜ 模擬口試，練到敢開口\n🎓 代辦申請學校 ｜ 從選校到送件一路處理'}
+    ],
+    faq: [
+      {k:'faq_h2', t:'標題', v:'常見問題'},
+      {k:'faq_body', t:'常見問題', v:'一堂課多久？ ｜ 一堂 ○○ 分鐘。\n可以改上課時間嗎？ ｜ 上課前 ○○ 小時告訴我，就可以改時間。\n需要買教材嗎？ ｜ ○○○○。\n怎麼付學費？ ｜ ○○○○。'}
+    ],
+    cases: [
+      {k:'cases_kicker', t:'區塊小標', v:'成果'},
+      {k:'cases_h2', t:'區塊標題', v:'學生的成功案例'},
+      {k:'cases_ag_body', t:'代辦・錄取案例', v:'○同學 ｜ ○○大學 ｜ ○○學系 碩士 ｜ 2026 ｜ ○○○○'},
+      {k:'cases_itv_body', t:'面試・通過案例', v:'○同學 ｜ ○○大學 ｜ 通過面試 ｜ 2026 ｜ ○○○○'}
+    ],
+    contact: [
+      {k:'contact_note', t:'聯絡說明文字', v:'有任何問題，歡迎用 Zalo 或 Facebook 私訊我，我會盡快回覆。'}
+    ],
+    reviewtxt: []
+  };
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const elOf = k => document.getElementById('site-' + k + '-' + (S.seLg || 'zh')) || document.getElementById('site-' + k);
+  function open(){
+    const list = (T[S.seCat] || []).filter(x => elOf(x.k));
+    const ov = document.createElement('div'); ov.className = 'tp-ov';
+    const body = list.length ? list.map((x, i) => { const el = elOf(x.k), has = !!String(el.value || '').trim();
+        return '<label class="tp-it"><input type="checkbox" data-i="' + i + '"' + (has ? '' : ' checked') + '><span><b>' + E(x.t) + (has ? ' <em>會取代現在的內容</em>' : '') + '</b><pre>' + E(x.v) + '</pre></span></label>'; }).join('')
+      : (S.seCat === 'reviewtxt' ? '<p class="tp-no">評價沒有範本：官網只放真的學生評價。學生在學習平台送出、你核准後，會自動加進來。</p>' : '<p class="tp-no">這一塊沒有範本。</p>');
+    ov.innerHTML = '<div class="tp-box" role="dialog" aria-label="範本"><div class="tp-hd"><b>📋 範本</b><button type="button" class="tp-x" data-tp="x" aria-label="關閉">×</button></div>'
+      + '<div class="tp-tip">勾要用的，按「套用」就會填進欄位。<b>○○</b> 的地方換成你自己的，最後按 💾 儲存。' + ((S.seLg || 'zh') !== 'zh' ? '（範本是中文，會填進目前選的語言，記得改成那個語言）' : '') + '</div>'
+      + '<div class="tp-bd">' + body + '</div>'
+      + '<div class="tp-ft"><span style="flex:1"></span><button type="button" class="btn" data-tp="x">取消</button>' + (list.length ? '<button type="button" class="btn btn-accent" data-tp="ok">套用</button>' : '') + '</div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', ev => {
+      if (ev.target === ov){ ov.remove(); return; }
+      const b = ev.target.closest('[data-tp]'); if (!b) return;
+      if (b.getAttribute('data-tp') === 'x'){ ov.remove(); return; }
+      let n = 0, lists = false;
+      ov.querySelectorAll('input[data-i]:checked').forEach(c => { const x = list[+c.getAttribute('data-i')], el = elOf(x.k); if (!el) return;
+        el.value = x.v; el.dispatchEvent(new Event('input', {bubbles: true})); n++;
+        const f = el.closest('.se-f'); if (f && f.getAttribute('data-sl')){ lists = true; f.removeAttribute('data-sl'); f.querySelectorAll('.sl').forEach(s => s.remove()); } });
+      if (lists && window.seEnhance) window.seEnhance();
+      S.seDirty = true; ov.remove();
+      try { toast(n ? '已填入 ' + n + ' 個欄位，○○ 的地方換掉再按 💾 儲存' : '沒有勾任何一項'); } catch(_){}
+    });
+  }
+  window.seTpl = function(){
+    const mh = document.querySelector('#panel-site .se-mh'); if (!mh || mh.querySelector('.tp-open')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm tp-open'; b.textContent = '📋 範本'; b.title = '看這一塊可以用的範本，一鍵填進欄位';
+    b.addEventListener('click', open);
+    const pk = mh.querySelector('.se-peek'); mh.insertBefore(b, pk || null);
+  };
+  const c = document.createElement('style');
+  c.textContent = '.se-mh .tp-open{margin-left:auto;margin-right:10px}'
+    + '.tp-ov{position:fixed;inset:0;z-index:99999;background:rgba(14,28,48,.45);display:grid;place-items:center;padding:16px}'
+    + '.tp-box{background:#fff;border-radius:18px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden}'
+    + '.tp-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #EEF2F7;font-size:16px}.tp-x{all:unset;cursor:pointer;font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:8px}.tp-x:hover{background:#F2F6FB}'
+    + '.tp-tip{padding:10px 20px;background:#F6F9FD;color:#33415C;font-size:14px;border-bottom:1px solid #EEF2F7}'
+    + '.tp-bd{overflow:auto;padding:12px 20px}.tp-it{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid #DCE5F0;border-radius:12px;margin-bottom:10px;cursor:pointer}.tp-it:hover{border-color:#9DB6D6}.tp-it input{width:18px;height:18px;margin-top:3px;flex:none}.tp-it span{min-width:0;flex:1}.tp-it b{font-size:15px}.tp-it em{font-style:normal;font-size:12px;color:#A33227;margin-left:6px;font-weight:400}'
+    + '.tp-it pre{margin:6px 0 0;white-space:pre-wrap;font:14px/1.7 "Noto Sans TC","PingFang TC",sans-serif;color:#5B6B80;background:#FAFBFD;border-radius:8px;padding:8px 10px}'
+    + '.tp-no{color:#5B6B80;font-size:15px;line-height:1.7}.tp-ft{display:flex;gap:10px;align-items:center;padding:12px 20px;border-top:1px solid #EEF2F7}';
   document.head.appendChild(c);
 })();
