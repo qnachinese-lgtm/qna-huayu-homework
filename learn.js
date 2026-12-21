@@ -168,12 +168,12 @@ function entry(msg){hdOutRm();var m=S.mode;
    +'<button class="btn" id="go" type="button">登入</button><p class="foot"><button type="button" class="lnk" id="fg">忘記密碼？</button></p>';
   if(m==='reg'){S.rd=S.rd||{};var UC=uregCls();if(UC)S.rd.cls=UC;var RK=UC?((S.rd&&S.rd.k)||'acct'):'email';S.rd.k=RK;h+=(UC?'':'<!--')+'<div class="rk" id="rk"><button type="button" data-k="acct" class="'+(RK==='acct'?'on':'')+'">用帳號（不用 Email）</button><button type="button" data-k="email" class="'+(RK==='email'?'on':'')+'">用 Email</button></div>'+(UC?'':'-->')
    +'<label class="l">你的名字</label><input class="t" id="rn" maxlength="40" placeholder="寫你的名字">'
-   +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="請填寫你的帳號名稱">':'<label class="l">Email <span>會寄驗證信</span></label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
+   +(RK==='acct'?'<label class="l">帳號 <span>英文或數字，3–20 個字</span></label><input class="t" id="re" type="text" autocomplete="username" autocapitalize="none" maxlength="20" placeholder="請填寫你的帳號名稱">':'<label class="l">Email</label><input class="t" id="re" type="email" autocomplete="email" placeholder="寫你收得到信的 Email">')
    +'<label class="l">密碼 <span>至少 6 個字</span></label><input class="t" id="rp" type="password" autocomplete="new-password">'
    +'<label class="l">國籍</label><div class="dd" id="dd"><button type="button" class="ddb" id="ddb"><span id="ddv">選你的國籍</span></button><div class="ddp" id="ddp" hidden>'
    +COUNTRIES.map(function(c){return '<button type="button" data-v="'+c+'">'+c+'</button>'}).join('')+'</div></div><input class="t" id="rco" maxlength="40" placeholder="寫你的國籍" style="display:none;margin-top:8px">'
    +'<label class="l">拼音或注音</label><div class="pz2" id="pz"><button type="button" data-z="py">拼音</button><button type="button" data-z="zy">注音</button></div>'
-   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email 也能註冊。註冊後請到「我的資料」加 Email 並到信箱確認，忘記帳號或密碼時才找得回來</p>':'<button class="btn" id="go" type="button">註冊，寄驗證信</button><p class="foot">註冊後要到信箱按驗證連結</p>')}
+   +window.QREM_HTML+(RK==='acct'?'<button class="btn" id="go" type="button">註冊</button><p class="foot">不用 Email 也能註冊。註冊後請到「我的資料」加 Email 並到信箱確認，忘記帳號或密碼時才找得回來</p>':'<button class="btn" id="go" type="button">註冊</button>')}
   h+='<div class="msg" id="msg">'+(msg?esc(msg):'')+'</div></div></div>';
   $('stage').innerHTML=h;
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;entry()}});
@@ -228,13 +228,13 @@ async function goReg(){var R=S.rd,n=(R.n||'').trim(),em=(R.e||'').trim(),pw=R.p|
   try{var cr=await auth.createUserWithEmailAndPassword(em,pw);
     await mkP(cr.user.uid,false);
     if(UA){S.registering=false;await afterAuth(cr.user);return}
-    setMailLang();try{await cr.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e){setMailLang();try{await cr.user.sendEmailVerification()}catch(e2){}}
+    /* NOVERIFY_V2282 Quinn：「請幫我取消註冊驗證 email」——註冊不再寄驗證信 */
     S.registering=false;await afterAuth(cr.user)}
   catch(e){var code=String(e&&e.code||'');
     if(UA){S.registering=false;$('go').disabled=false;return say(/email-already/.test(code)?'這個帳號已經有人用了，請換一個':/weak-password/.test(code)?'密碼太短，至少 6 個字':('註冊失敗：'+(e&&e.message||e)))}
     if(/email-already/.test(code)){var si=null;try{si=await auth.signInWithEmailAndPassword(em,pw)}catch(e2){}
       if(si){try{var ex=await db.collection('pstudents').doc(si.user.uid).get();if(!ex.exists)await mkP(si.user.uid,si.user.emailVerified);
-          if(!si.user.emailVerified){setMailLang();try{await si.user.sendEmailVerification({url:location.origin+'/auth.html?mode=done&next=learn.html'})}catch(e3){}}
+          
           S.registering=false;await afterAuth(si.user);return}
         catch(e4){try{await auth.signOut()}catch(e5){}}}
       S.registering=false;$('go').disabled=false;
@@ -247,7 +247,7 @@ async function afterAuth(u){S.user=u;var d=null;
   try{d=await pref().get()}catch(e){$('stage').innerHTML='<div class="card narrow"><h2>暫時讀不到資料</h2><p class="sub">可能是網路不穩，請重新整理再試一次。</p><button class="btn" onclick="location.reload()">重新整理</button></div>';return}
   if(!d.exists){S.user=null;S.mode='reg';S.rd=S.rd||{};S.rd.e=u.email;S.pendMsg='這個 Email 還沒開練習帳號（可能是老師帳號）。填好下面的資料，密碼用同一組，就能開通。';await auth.signOut();return}/* SAMEMAIL_V1806 */
   S.prof=d.data();
-  if(!u.emailVerified&&!S.prof.t_ok&&!isU(u.email))return verify();
+  /* NOVERIFY_V2282 不用驗證 Email 也能直接進去 */
   if(S.prof.uname&&!isU(u.email)&&u.email&&S.prof.email!==u.email.toLowerCase()){S.prof.email=u.email.toLowerCase();pref().update({email:S.prof.email,email_verified:true,email_pending:''}).catch(function(){})}/* TOK_V1797 老師直接開通的，不用等驗證信 */
   var up={last_at:new Date().toISOString()};if(!S.prof.email_verified&&u.emailVerified)up.email_verified=true;pref().update(up).catch(function(){});
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
