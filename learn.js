@@ -1146,9 +1146,9 @@ function distractors(it){var out={},key=sylAnswer(it);out[key]=1;var ak=altAnswe
     var str=showSyls(s);if(!out[str]){out[str]=1;res.push(str)}}
   return shuffle(res.concat([key]))}
 function startRun(mode,lv,fromWrong,topic){var items;
-  if(topic){items=shuffle(topicItems(topic)).slice(0,topic===TLIST?10:20);if(!items.length)return toast('這個主題讀不到詞')}
+  if(topic){items=shuffle(topicItems(topic)).slice(0,S.qn||(topic===TLIST?10:20));if(!items.length)return toast('這個主題讀不到詞')}
   else if(fromWrong){items=fromWrong.map(function(w){var it=makeItem(w.h+' '+w.p);return it&&it.ok?it:null}).filter(Boolean);if(!items.length)return toast('錯題本是空的')}
-  else{items=pickItems(lv,10);if(!items.length)return toast('這個等級的題目讀不到')}
+  else{items=pickItems(lv,S.qn||10);if(!items.length)return toast('這個等級的題目讀不到')}
   var qs=items.map(function(it){var q={it:it};if(mode==='choose')q.opts=distractors(it);if(mode==='pic'||mode==='listen')q.opts=shuffle([it.h].concat(shuffle(items.filter(function(x){return x.h!==it.h})).slice(0,3).map(function(x){return x.h})));if(mode==='tone'){q.k=Math.floor(Math.random()*it.syls.length)}return q});
   S.run={mode:mode,lv:(fromWrong||topic)?null:lv,wrongMode:!!fromWrong&&!topic,topic:topic||'',qs:qs,i:0,ans:[],t0:Date.now()};quiz()}
 var TONE_LABEL_PY=['一聲 ˉ','二聲 ˊ','三聲 ˇ','四聲 ˋ','輕聲'],TONE_LABEL_ZY=['ˉ 一聲','ˊ 二聲','ˇ 三聲','ˋ 四聲','˙ 輕聲'];
@@ -1294,4 +1294,16 @@ $('vnum').textContent=VER;
 async function chkVer(manual){try{var t=await (await fetch('learn.js?check='+Date.now(),{cache:'no-store'})).text();var m=/var VER='([^']+)'/.exec(t);
   if(m&&m[1]!==VER){$('upd').hidden=false;$('vnum').textContent=VER+'（有新版本）'}else if(manual)toast('已經是最新版本 ✓')}catch(e){if(manual)toast('現在檢查不到，請稍後再試')}}
 $('vchk').onclick=function(){chkVer(true)};setInterval(function(){chkVer(false)},10*60*1000);
+})();
+
+/* QCOUNT_V2283 Quinn：「我要設計學習者可以選擇要做多少題」——選拼音、聲調、打拼音、聽力這些練習上面多一排：預設／10／20／30／50／全部，選了會記住 */
+(function(){var OPTS=[[0,'預設'],[10,'10 題'],[20,'20 題'],[30,'30 題'],[50,'50 題'],[9999,'全部']];
+  try{var v=+localStorage.getItem('qna_py_qn');if(v)S.qn=v;}catch(_){}
+  function ins(){var b=document.querySelector('button.gm[data-mode],[data-tmode]');if(!b||document.getElementById('qn-pick'))return;var box=b.parentElement;if(!box||!box.parentElement)return;
+    var row=document.createElement('div');row.id='qn-pick';row.className='qn-pick';row.innerHTML='<span>一次練幾題</span>'+OPTS.map(function(o){return '<button type="button" data-qn="'+o[0]+'"'+((S.qn||0)===o[0]?' class="on"':'')+'>'+o[1]+'</button>'}).join('');
+    box.parentElement.insertBefore(row,box);}
+  setInterval(ins,400);
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-qn]');if(!b)return;S.qn=+b.getAttribute('data-qn')||0;try{localStorage.setItem('qna_py_qn',String(S.qn))}catch(_){}
+    document.querySelectorAll('#qn-pick [data-qn]').forEach(function(x){x.classList.toggle('on',x===b)});});
+  var c=document.createElement('style');c.textContent='.qn-pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.qn-pick span{font-size:14px;color:#5B6B80;margin-right:4px}.qn-pick button{border:1.5px solid #DCE5F0;background:#fff;color:#33415C;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}.qn-pick button.on{background:#1E4C86;border-color:#1E4C86;color:#fff;font-weight:700}';document.head.appendChild(c);
 })();
