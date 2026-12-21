@@ -84,7 +84,7 @@ function gApply(o,path,v){var segs=path instanceof GFP?path.segs:String(path).sp
 /* GSAVE_V1887 Quinn：「臺北美國學校的學生進入班級就做，不需要註冊也存起來；除了臺北美國學校，全部都要註冊才可以存紀錄跟貼紙」
    GSAVE 裡的班（或班級資料 guest_save:true）：代碼學生的紀錄、貼紙存在裝置，也回報給老師。其他班：可以玩，但練習紀錄和貼紙不存，提醒去註冊。老師出的作業成績照舊記錄。 */
 var GSAVE=['TELRUG'];/* V1889 Quinn：臺北美國學校換成 TELRUG 這個班 */
-function gCan(){if(!S.guest)return true;var c=gGet('qna_gcls')||'';var x=S.cls&&S.cls[c];if(x&&x.guest_save===false)return false;if(GSAVE.indexOf(c)>=0)return true;return !!(x&&x.guest_save===true)}
+function gCan(){if(!S.guest)return true;var c=gGet('qna_gcls')||'';var x=S.cls&&S.cls[c];if(x&&x.guest_save===false)return false;if(GSAVE.indexOf(c)>=0)return true;return true}/* GREC_V2286 Quinn：「這裡幫我也紀錄」——代碼學生的自己練習都記下來、回報老師（班級 guest_save:false 才不存） */
 function gBasic(p){var o={};['name','scr','country','lang','contact','classes'].forEach(function(k){if(p[k]!=null)o[k]=p[k]});return o}
 function gPersist(p){gSet(GKEY,JSON.stringify(gCan()?p:gBasic(p)))}
 function regNote(t){return S.guest&&!gCan()?'<div class="rg-note"><span>📌 '+(t||'這次的紀錄和貼紙沒有存起來。')+'</span><button type="button" data-goreg>註冊練習帳號就能存 →</button></div>':''}
@@ -96,11 +96,11 @@ var GREF={get:function(){return Promise.resolve({exists:true,data:function(){ret
   set:function(o){Object.assign(S.prof,o);gPersist(S.prof);return Promise.resolve()},delete:function(){return Promise.resolve()},
   collection:function(){return {add:function(){return Promise.resolve()}}}};
 function gReport(){var c=gGet('qna_gcls');if(!c||!S.prof)return;var p=S.prof,cl=S.cls&&S.cls[c];clearTimeout(gReport.t);gReport.t=setTimeout(function(){
-  try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),tasks:{__prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString()}}},{merge:true})/* GUEST_V1867 規則只准 tasks 這幾個欄位，所以記在 tasks.__prac */.catch(function(){})}catch(e){}},800)}
+  try{db.collection('tstudents').doc(c+'_'+gDev()).set({class_code:c,owner_uid:(cl&&cl.owner_uid)||'',name:p.name||'同學',dev:gDev(),last_at:new Date().toISOString(),tasks:{__prac:{total:p.total||0,ok:p.ok||0,days:Object.keys(p.days||{}).length,stickers:Object.keys(p.stickers||{}).length,at:new Date().toISOString(),dmap:(function(){var o={},d=p.days||{};Object.keys(d).sort().slice(-14).forEach(function(k){o[k]=+d[k]||0});return o})(),wr:Object.keys(p.wrong||{}).map(function(k){var w=p.wrong[k]||{};return [k,+w.n||0,w.p||'']}).sort(function(a,b){return b[1]-a[1]}).slice(0,12).map(function(a){return a[0]+(a[2]?'('+a[2]+')':'')})}}},{merge:true})/* GUEST_V1867 規則只准 tasks 這幾個欄位，所以記在 tasks.__prac */.catch(function(){})}catch(e){}},800)}
 async function gStart(){var c=gGet('qna_gcls');if(!c)return false;S.guest=true;S.gdev=gDev();
   FV=GFV;try{firebase.firestore.FieldPath=GFP}catch(e){}
   S.user={uid:'g_'+S.gdev,email:'',emailVerified:true};var p=null;try{p=JSON.parse(gGet(GKEY)||'null')}catch(e){}
-  var nm=gGet('qna_guest_name')||'同學';if(!p)p={name:nm,scr:'py',country:''};if(GSAVE.indexOf(c)<0&&!p.__keep){p=Object.assign({total:0,ok:0,days:{},wrong:{},lessons:{},stickers:{}},gBasic(p))}['total','ok'].forEach(function(k){if(p[k]==null)p[k]=0});['days','wrong','lessons'].forEach(function(k){if(!p[k])p[k]={}});p.classes=[c];p.req=null;S.prof=p;gPersist(p);
+  var nm=gGet('qna_guest_name')||'同學';if(!p)p={name:nm,scr:'py',country:''};if(false&&GSAVE.indexOf(c)<0&&!p.__keep){p=Object.assign({total:0,ok:0,days:{},wrong:{},lessons:{},stickers:{}},gBasic(p))}['total','ok'].forEach(function(k){if(p[k]==null)p[k]=0});['days','wrong','lessons'].forEach(function(k){if(!p[k])p[k]={}});p.classes=[c];p.req=null;S.prof=p;gPersist(p);
   try{var st=await db.collection('psettings').doc('main').get();if(st.exists&&st.data().free_to!=null)S.set.free_to=+st.data().free_to}catch(e){}
   S.lv=Math.min(S.lv,maxOpen());home();return true}
 function gOut(){try{localStorage.removeItem('qna_gcls')}catch(e){}location.href='learn.html'}
