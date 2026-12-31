@@ -28612,3 +28612,23 @@ function bgTidy(){const md=document.querySelector('.bg-modal');if(!md||!BG.data)
  +'.bgx-qbox .opt-bank,.bgx-qbox .q-instr{margin:0!important}'
  +'.bg-modal .bg-r{grid-template-columns:120px minmax(0,1.25fr) minmax(0,.9fr)}'
  +'@media(max-width:720px){.bg-modal .bg-r{grid-template-columns:1fr}.bgx-sel{min-width:0;flex:1}}';document.head.appendChild(st);})();
+
+
+/* BGCLS_V2332 Quinn「這三個人，上面兩個是同班，但是下面的不同欸？」：同一課發給好幾個班，全班一起改要照班分開，不同班的人不會排在一起 */
+function bgCls(x){try{const st=(S.students||[]).find(s=>s.id===(x&&x.sd&&x.sd.student_id));const g=st?stuGroups(st):[];return g[0]||'個別學生';}catch(e){return '個別學生';}}
+{const _bgi=bgItems;bgItems=function(lid,kind){const a=_bgi(lid,kind);return (BG.cls!=null)?a.filter(x=>bgCls(x)===BG.cls):a;};}
+{const _bgk=bgxKey;bgxKey=function(){return _bgk()+(BG.cls!=null?('::'+BG.cls):'');};}
+H.batchGrade=(lid)=>{lid=lid||S.sgLesson||'';BG.cls=null;
+  const groups={};(lid?bgItems(lid,''):gradeQueue(false).filter(x=>x.kind!=='act')).forEach(x=>{const c=bgCls(x);const g=x.lid+'::'+x.kind+'::'+c;
+    (groups[g]=groups[g]||{lid:x.lid,kind:x.kind,les:x.les,cls:c,n:0,p:0}).n++;if(x.pend)groups[g].p++;});
+  const gs=Object.values(groups).sort((a,b)=>(b.p-a.p)||String(a.les).localeCompare(String(b.les),'zh-Hant')||String(a.cls).localeCompare(String(b.cls),'zh-Hant'));
+  if(gs.length===1){BG.cls=gs[0].cls;return bgOpen(gs[0].lid,gs[0].kind);}
+  if(!gs.length)return toast('這裡還沒有學生交作業');
+  openModal('<div class="modal"><div class="modal-head"><h3>👥 全班一起改</h3><button class="x" data-act="closeModal">×</button></div><div class="modal-body">'
+    +gs.map(g=>{const m=SGKIND[g.kind]||{ic:'',lab:''};return '<button class="bg-pick" data-act="bgPick" data-id="'+esc(g.lid+'::'+g.kind+'::'+g.cls)+'">'
+      +'<span class="bg-pk1">'+m.ic+' <b>'+esc(g.les)+'</b><span class="bg-pkc">'+esc(g.cls)+'</span></span><span class="bg-pk2">'+esc(m.lab)+'・'+g.n+' 人</span>'
+      +(g.p?'<span class="bg-pk3">待批改 '+g.p+'</span>':'<span class="bg-pk3 ok">✓ 改完了</span>')+'</button>';}).join('')
+    +'</div></div>');};
+H.bgPick=(id)=>{const p=String(id).split('::');const cls=p.pop();const kind=p.pop();BG.cls=cls;bgOpen(p.join('::'),kind);};
+{const _bgtP2=bgPaint;bgPaint=function(){_bgtP2();try{const sm=document.querySelector('.bg-modal .modal-head h3 small');if(sm&&BG.cls&&!sm.querySelector('.bg-cl')){const s=document.createElement('span');s.className='bg-cl';s.textContent='・'+BG.cls;sm.appendChild(s);}}catch(e){}};}
+(function(){const st=document.createElement('style');st.textContent='.bg-pkc{margin-left:8px;font-size:12.5px;font-weight:600;color:#1E4C86;background:#EEF3FA;border-radius:999px;padding:2px 9px}';document.head.appendChild(st);})();
