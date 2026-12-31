@@ -9657,7 +9657,7 @@ function ansHtml(q,resp){
   return `<div class="gd-text">${esc(String(resp))}</div>`;}
 function gdRefText(q){if(q.type==='match')return (q.options||[]).map(p=>p.l+'→'+p.r).join('、');if(q.type==='order')return (q.options||[]).join(' ');if(q.type==='choice')return (q.options||[])[Number(q.answer)]||'';return (q.answer||[]).join(' / ');}
 /* 批改罐頭評語：點一下插入到指定的評語框，省打字 */
-const FB_PRESETS=['很好，繼續保持！','有進步，加油！','大致正確，注意細節。','請再複習這課的語法。','發音很清楚！','記得多練習生詞。','句子很通順，很棒！','有錯字，請訂正。','理解正確，表達再完整一些。','很用心，讚！'];
+/* FBPRESET_V2322 改成 let，老師可以自己編（存在 site.fb_presets，這台電腦也記一份） */let FB_PRESETS=['很好，繼續保持！','有進步，加油！','大致正確，注意細節。','請再複習這課的語法。','發音很清楚！','記得多練習生詞。','句子很通順，很棒！','有錯字，請訂正。','理解正確，表達再完整一些。','很用心，讚！'];try{const _fp=JSON.parse(localStorage.getItem('qna_fb_presets')||'null');if(Array.isArray(_fp)&&_fp.length)FB_PRESETS=_fp;}catch(e){}
 /* GRSLIM_V1589 十句常用評語本來整排攤開在每一份批改的最下面，收進「常用句 ▾」，要用再打開 */
 function cannedBar(tgt){return '<details class="canned-fold"><summary>常用句 ▾</summary><div class="canned-bar">'+FB_PRESETS.map(t=>`<button type="button" class="canned-chip" data-act="canned" data-id="${esc(tgt)}" data-t="${esc(t)}">${esc(t)}</button>`).join('')+'</div></details>';}
 /* AI_DRAFT_V25 AI 批改小幫手：只產生草稿，填進欄位讓老師改，老師按「儲存建議」才會存、才會給學生看到 */

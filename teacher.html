@@ -5795,7 +5795,7 @@ if(!_ua){['f-email-wrap','gate-forgot'].forEach(function(i){var e=document.getEl
      不然瀏覽器會繼續用快取裡的舊版（跟 vi.js 那次同一個坑）。
      defer＝HTML 讀完才執行，畫面可以先出來；config.js 和 db.js 是一般 script，
      照樣排在它前面執行，載入順序沒有變。 -->
-<script src="teacher-app.js?v=2315" defer></script><script src="nextgo.js?v=2050"></script><script src="dashtidy.js?v=2074" defer></script><script src="siteedit.js?v=2278" defer></script><script src="navtidy.js?v=2260" defer></script><script src="skin-b.js?v=2091" defer></script><script src="plans-tch.js?v=2069" defer></script>
+<script src="teacher-app.js?v=2322" defer></script><script src="nextgo.js?v=2050"></script><script src="dashtidy.js?v=2074" defer></script><script src="siteedit.js?v=2278" defer></script><script src="navtidy.js?v=2260" defer></script><script src="skin-b.js?v=2091" defer></script><script src="plans-tch.js?v=2069" defer></script>
 <script>/* TCSTICKY_V1678：量頂端列高度，右邊面板黏在它下面 */
 (function(){function f(){var t=document.querySelector('.topbar');if(t)document.documentElement.style.setProperty('--tc-top',Math.round(t.getBoundingClientRect().height)+'px');}
 addEventListener('resize',f);addEventListener('load',f);setInterval(f,2000);f();})();</script>
@@ -6003,6 +6003,50 @@ html body #app .tc-hero .tc-qb{background:#fff!important;color:#1E4C86!important
 html body #app .tc-hero .tc-qb:hover{background:#EEF3FA!important;border-color:#C9D6E8!important}
 html body #app .tc-hero .tc-qb:first-child{background:#1E4C86!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#1E4C86!important}
 html body #app .tc-hero .tc-qb:first-child:hover{background:#16365F!important}
+</style>
+<script>/* KBFB_V2322 Quinn 選 1、2：批改快捷鍵（1 ✓／2 ✎／3 ✗、↑↓ 換題、←→ 換份、Ctrl+Enter 標記完成）；常用句最後多「✏️ 編輯常用句」 */
+(function(){
+ var cur=null;
+ function items(){return [].slice.call(document.querySelectorAll('#sg-pane .srev-item')).filter(function(it){return it.querySelector('.gm-bar')&&it.offsetParent})}
+ function marked(it){var t=it.querySelector('textarea');return !!(t&&t.value.trim())}
+ function pick(){var L=items();if(cur&&L.indexOf(cur)>=0)return cur;cur=L.find(function(it){return !marked(it)})||L[0]||null;paint();return cur}
+ function paint(){document.querySelectorAll('#sg-pane .srev-item.kb-cur').forEach(function(x){if(x!==cur)x.classList.remove('kb-cur')});if(cur)cur.classList.add('kb-cur')}
+ function nextAfter(it){var L=items(),i=L.indexOf(it);for(var j=i+1;j<L.length;j++)if(!marked(L[j]))return L[j];return L[i+1]||null}
+ document.addEventListener('click',function(e){var it=e.target.closest&&e.target.closest('#sg-pane .srev-item');if(it&&it.querySelector('.gm-bar')){cur=it;paint()}},true);
+ document.addEventListener('keydown',function(e){if(!document.getElementById('sg-pane'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){var b=[].slice.call(document.querySelectorAll('#sg-pane button')).find(function(x){return /標記完成|批完了/.test(x.textContent)&&x.offsetParent});if(b){e.preventDefault();b.click()}return}
+  var tg=e.target;if(tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable))return;if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var nb=document.querySelector('#sg-pane [data-act="'+(e.key==='ArrowRight'?'sgNext':'sgPrev')+'"]');if(nb&&!nb.disabled){e.preventDefault();cur=null;nb.click()}return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){var it0=pick();if(!it0)return;var L=items(),i=L.indexOf(it0),n=L[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();cur=n;paint();n.scrollIntoView({block:'center',behavior:'smooth'})}return}
+  var map={'1':'ok','2':'fix','3':'no'};if(!map[e.key])return;var it=pick();if(!it)return;var btn=it.querySelector('.gm-bar [data-k="'+map[e.key]+'"]');if(!btn)return;e.preventDefault();btn.click();
+  if(map[e.key]==='ok'){var n2=nextAfter(it);if(n2){cur=n2;paint();n2.scrollIntoView({block:'center',behavior:'smooth'})}}
+  else{setTimeout(function(){var t=it.querySelector('textarea');if(t){t.classList.remove('gm-hide');t.focus();t.setSelectionRange(t.value.length,t.value.length)}},60)}});
+ function hint(){var nb=document.querySelector('#sg-pane .sg-navbar');if(!nb||nb.querySelector('.kb-hint'))return;var s=document.createElement('span');s.className='kb-hint';s.title='在批改畫面直接按鍵盤：\n1 = ✓ 對（自動跳下一題）\n2 = ✎ 要改（游標跳到建議框）\n3 = ✗ 錯（游標跳到建議框）\n↑ ↓ = 上一題／下一題\n← → = 上一份／下一份作業\nCtrl+Enter = 標記完成';s.textContent='⌨ 快捷鍵';nb.appendChild(s)}
+ setInterval(function(){hint();if(cur&&!cur.isConnected)cur=null;if(document.getElementById('sg-pane'))pick()},800);
+ function getList(){try{return FB_PRESETS.slice()}catch(e){return []}}
+ function esc2(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function refreshBars(){var L=getList();document.querySelectorAll('.canned-bar').forEach(function(b){var c=b.querySelector('[data-act="canned"]');if(!c)return;var id=c.getAttribute('data-id');b.innerHTML=L.map(function(t){return '<button type="button" class="canned-chip" data-act="canned" data-id="'+esc2(id)+'" data-t="'+esc2(t)+'">'+esc2(t)+'</button>'}).join('')})}
+ function setList(a){try{FB_PRESETS=a}catch(e){}try{localStorage.setItem('qna_fb_presets',JSON.stringify(a))}catch(e){}}
+ var synced=false;setInterval(function(){if(synced)return;try{if(typeof S!=='undefined'&&S.site){synced=true;var a=S.site.fb_presets;if(Array.isArray(a)&&a.length){setList(a.slice());refreshBars();}}}catch(e){}},1000);
+ function addEdit(){document.querySelectorAll('.canned-bar').forEach(function(b){if(b.querySelector('.canned-edit'))return;var x=document.createElement('button');x.type='button';x.className='canned-chip canned-edit';x.textContent='✏️ 編輯常用句';b.appendChild(x)})}
+ setInterval(addEdit,800);
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.canned-edit');if(!b)return;e.preventDefault();e.stopPropagation();
+  var w=document.createElement('div');w.className='fbp-dlg';w.innerHTML='<div class="fbp-card"><h3>編輯常用句</h3><p>一行一句；想換順序，就把那一行剪下貼到別的位置。存了之後每一份作業的「常用句」都會換成這些。</p><textarea rows="12"></textarea><div class="fbp-act"><button type="button" class="btn" data-x>取消</button><button type="button" class="btn btn-primary" data-s>💾 儲存</button></div></div>';
+  document.body.appendChild(w);var ta=w.querySelector('textarea');ta.value=getList().join('\n');ta.focus();
+  w.addEventListener('click',async function(ev){if(ev.target===w||ev.target.closest('[data-x]')){w.remove();return}var s=ev.target.closest('[data-s]');if(!s)return;
+   var a=ta.value.split('\n').map(function(x){return x.trim()}).filter(Boolean).slice(0,40);if(!a.length){alert('至少要留一句');return}
+   s.disabled=true;s.textContent='儲存中…';setList(a);
+   try{if(typeof S!=='undefined'&&S.site&&S.site.id&&typeof DB!=='undefined'&&typeof IS_OWNER!=='undefined'&&IS_OWNER){await DB.update('site',S.site.id,{fb_presets:a});S.site.fb_presets=a}}catch(err){}
+   w.remove();refreshBars();try{toast('常用句已更新')}catch(_){}})},true);
+})();</script>
+<style>/* KBFB_V2322 ＋ SAMEGAP_V2322 Quinn：「三個距離留白的地方都不一樣？」「顏色也不一樣？」——後台上方那條左右留白跟官網同一個算法，招牌顏色跟官網一樣 */
+#sg-pane .srev-item.kb-cur{outline:2px solid #BFD1EA;outline-offset:4px;border-radius:10px}.kb-hint{margin-left:10px;font-size:12.5px;color:#5B6B80;border:1px dashed #C9D6E8;border-radius:999px;padding:3px 10px;cursor:help;white-space:nowrap}
+.canned-edit{border-style:dashed!important;color:#1E4C86!important}.fbp-dlg{position:fixed;inset:0;background:rgba(15,25,45,.35);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.fbp-card{background:#fff;border-radius:16px;padding:20px;width:min(520px,100%);display:flex;flex-direction:column;gap:10px}.fbp-card h3{margin:0;color:#14345E}.fbp-card p{margin:0;color:#5B6B80;font-size:14px}.fbp-card textarea{border:1px solid #DCE4EF;border-radius:10px;padding:10px;font:15px/1.7 system-ui,sans-serif}.fbp-act{display:flex;gap:8px;justify-content:flex-end}
+html body.layout-top #app#app .topbar-inner{max-width:none!important;margin:0!important;padding-left:var(--gp,20px)!important;padding-right:var(--gp,20px)!important}
+html body.layout-top #app#app .topbar .brand-badge{background:#1E4C86!important}
+html body.layout-top #app#app .topbar .brand-title{color:#14345E!important;-webkit-text-fill-color:#14345E!important}
+html body.layout-top #app#app .topbar .brand-sub{color:#7A8BA3!important;-webkit-text-fill-color:#7A8BA3!important}
+html body.layout-top #app#app .topbar a:focus{outline:none!important;box-shadow:none!important}
 </style>
 </body>
 </html>
