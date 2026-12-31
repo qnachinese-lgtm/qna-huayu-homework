@@ -11625,7 +11625,7 @@ H.sgPick=(key)=>{const list=sgVisible();const it=list.find(x=>(x.kind+'::'+x.id)
 /* GWIN_V1637 同一個名字的分頁重複用：一直點不會開出一堆分頁 */
 function gwinOpen(key){
   /* GWINREM_V2177 Quinn：「點進去爲什麼都要出現登入畫面」——沒勾「記住我」的登入只在這個分頁有效，新分頁會要再登入；這種情況改成在同一頁左右分開批改 */
-  try{let _rem=false;try{_rem=localStorage.getItem('qna_rem')==='1';}catch(_){}if(!_rem)throw 0;const w=window.open('teacher.html?grade='+encodeURIComponent(key),'qna-grade');
+  try{let _rem=false;try{_rem=localStorage.getItem('qna_rem')==='1';}catch(_){}throw 0;/* SAMEPAGE_V2313 Quinn：「還是沒有往上」——不管有沒有勾記住我，都在同一頁左右分開批改，不再另開分頁 */const w=window.open('teacher.html?grade='+encodeURIComponent(key),'qna-grade');
     if(w){try{w.focus();}catch(e){}return;}}catch(e){}
   S.sgSel=key;S.sgSplit=true;renderGrades();}
 H.gwinOpen=(key)=>gwinOpen(key);
