@@ -10100,12 +10100,12 @@ function renderGrades(){
   const _main=(!S.gwin&&!S.sgSplit)?gqListHtml(list):('<div class="sg-wrap"><div class="sg-list">'+rows+'</div><div class="sg-pane" id="sg-pane"></div></div>');
   wrap.innerHTML=bar+_main
     /* FHPLACE_V1632 Quinn：「那個並不是漢字闖關的作業」。回家作業改放批改頁這裡（和學生頁「⋯ 更多工具」） */
-    +'<details class="disc" style="margin-top:18px"'+((S.freeTasks||[]).length?' open':'')+'><summary>📝 回家作業'+((S.freeTasks||[]).length?('（'+(S.freeTasks||[]).length+' 份）'):'')+'</summary><div style="margin-top:10px">'
+    /* GXMORE_V2314 Quinn 選 1：批改頁只留要改的；其他四塊收進一個「其他」，預設收起來 */+'<details class="disc gx-more" style="margin-top:22px"'+(S.gxMoreOpen?' open':'')+' ontoggle="S.gxMoreOpen=this.open"><summary>📊 其他：回家作業・各課成績總表・還沒交作業・學生進度</summary><div style="padding:4px 0 0 14px">'+'<details class="disc" style="margin-top:18px"'+((S.freeTasks||[]).length?' open':'')+'><summary>📝 回家作業'+((S.freeTasks||[]).length?('（'+(S.freeTasks||[]).length+' 份）'):'')+'</summary><div style="margin-top:10px">'
     +'<button class="btn btn-sm btn-primary" data-act="fhNew" style="margin-bottom:10px">＋ 派回家作業</button>'
     +(fhCardHtml()||'<div class="muted">還沒有派過回家作業。學生會看到妳寫的說明，可以打字、拍照、錄音回答。</div>')+'</div></details>'
     +'<details class="disc" style="margin-top:12px"><summary>📊 各課成績總表</summary><div id="grades-matrix" style="margin-top:10px"></div></details>'
     /* HWCLOSE_V2300 Quinn：「按批改出現這樣，是不是太奇怪了」——預設收起來，點開才看，重畫時記得開關 */+'<details class="disc" style="margin-top:12px"'+(S.hwDueOpen?' open':'')+' ontoggle="S.hwDueOpen=this.open"><summary>📮 還沒交作業'+(_hwN?('（逾期 '+_hwN+'）'):'')+'</summary><div style="margin-top:10px">'+hwDueHtml()+'</div></details>'
-    +'<details class="disc" style="margin-top:12px"><summary>📈 學生進度</summary><div style="margin-top:10px">'+gradeProgHtml()+'</div></details>'
+    +'<details class="disc" style="margin-top:12px"><summary>📈 學生進度</summary><div style="margin-top:10px">'+gradeProgHtml()+'</div></details>'+'</div></details>'
     ;/* MISTRM_V1352 「📕 錯題本・標錯因」拿掉 */
   renderGradesMatrix();
   if(S._sgAdvance){S._sgAdvance=false;sgAdvance();return;}
