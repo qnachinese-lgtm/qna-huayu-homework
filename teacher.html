@@ -5928,7 +5928,7 @@ html body #cp-w#cp-w .cp-box kbd{background:#fff!important;border:1px solid #DCE
   +(b.tags.length?'<div class="tags">'+b.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>':'')
   +'<div class="ask"><b>給 AI 的說明：</b>'+esc(ASK)+'</div>'+rows+'<div class="foot">美娟華語工作室 QNA CHINESE・老師批改用</div></body></html>'}
  function pdf(b){var w=window.open('','_blank');if(!w){alert('瀏覽器擋住了新視窗，請允許這個網站開新視窗');return}w.document.open();w.document.write(html(b));w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},500)}
- window.__gxBuild=build;window.__gxText=function(){var b=build();return b?text(b):''};window.__gxHtml=function(){var b=build();return b?html(b):''};
+ window.__gxBuild=build;window.__gxRender={html:html,text:text};window.__gxText=function(){var b=build();return b?text(b):''};window.__gxHtml=function(){var b=build();return b?html(b):''};
  function addBtns(){var nb=document.querySelector('#sg-pane .sg-navbar');if(!nb||nb.querySelector('.gx-exp'))return;var s=document.createElement('span');s.className='gx-exp';s.innerHTML='<button type="button" class="btn btn-sm" data-gxexp="pdf" title="匯出這份作業（可以另存 PDF）">📄 PDF</button><button type="button" class="btn btn-sm" data-gxexp="copy" title="把整份作業複製成文字，貼給 ChatGPT 或 Claude">📋 複製給 AI</button>';nb.appendChild(s)}
  setInterval(addBtns,700);
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gxexp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();var d=build();if(!d)return;
@@ -5960,6 +5960,49 @@ html body.layout-top #app#app .topbar{background:#fff!important;backdrop-filter:
 html body.layout-top #app#app .topbar-inner{max-width:min(1760px,calc(100% - 40px))!important;padding-left:0!important;padding-right:0!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
 /* GMBAR_V2318 Quinn：「如果正確要怎麼標，哪個按鈕？」——✓ ✎ ✗ 三顆按鈕被另一個同名的進度條樣式壓成 6px 高，看不見；這裡把它救回來 */
 .srev-item .gm-bar,.gd-q .gm-bar{display:flex!important;height:auto!important;background:none!important;overflow:visible!important;border-radius:0!important;gap:6px!important;margin:6px 0!important}
+</style>
+<script>/* GXBULK_V2321 Quinn 選 3：一次匯出多份作業——批改頁上方「📄 全部匯出 PDF／📋 全部複製給 AI」，每位學生旁邊也有 📄 📋 只匯出他的。一份一份打開整理，完成後回到原本畫面 */
+(function(){
+ function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+ function keyOf(x){return x.kind+'::'+x.id}
+ function listFor(name){var l=[];try{l=sgVisible().filter(function(x){return x.pend})}catch(e){}if(name!=null)l=l.filter(function(x){return (x.sid||x.name||'?')===name});return l}
+ function overlay(t){var o=document.getElementById('gxb-ov');if(!o){o=document.createElement('div');o.id='gxb-ov';document.body.appendChild(o)}o.innerHTML='<div class="gxb-box">'+t+'</div>';return o}
+ async function collect(items){var R=window.__gxRender;if(!R||!window.__gxBuild)throw new Error('匯出元件還沒載入');
+  var prev={sel:S.sgSel,split:S.sgSplit,y:scrollY},out=[];
+  try{for(var i=0;i<items.length;i++){overlay('整理中… '+(i+1)+' / '+items.length+'<small>'+String(items[i].name||'')+'</small>');
+    S.sgSplit=true;S.sgSel=keyOf(items[i]);renderGrades();var t0=Date.now(),m=null;
+    while(Date.now()-t0<4000){await sleep(250);var p=document.getElementById('sg-pane');if(p&&p.querySelector('.sg-body')){m=window.__gxBuild();if(m&&(m.items.length||Date.now()-t0>1500))break}}
+    if(m){if(!m.items.length){var b=document.querySelector('#sg-pane .sg-body');var raw=b?b.innerText.replace(/\n{3,}/g,'\n\n').trim():'';m.items=[{t:'q',ins:'',q:'',a:raw||'（讀不到內容）',r:'',fb:'',mk:''}]}out.push(m)}}}
+  finally{S.sgSel=prev.sel;S.sgSplit=prev.split;try{renderGrades()}catch(e){}var o=document.getElementById('gxb-ov');if(o)o.remove();setTimeout(function(){scrollTo(0,prev.y)},50)}
+  return out}
+ function joinHtml(ms){var R=window.__gxRender;var first=R.html(ms[0]);var head=first.slice(0,first.indexOf('<h1>'));var tail=first.slice(first.indexOf('<div class="foot">'));
+  var parts=ms.map(function(m,i){var h=R.html(m);var s=h.slice(h.indexOf('<h1>'),h.indexOf('<div class="foot">'));if(i>0)s=s.replace(/<div class="ask">[\s\S]*?<\/div>/,'');return '<section class="asg"'+(i>0?' style="page-break-before:always;break-before:page;margin-top:6px"':'')+'>'+s+'</section>'}).join('');
+  var toc='<div class="toc"><b>這次匯出 '+ms.length+' 份作業</b><ol>'+ms.map(function(m){return '<li>'+String((m.stu||'')+'　'+(m.kind||'')+(m.meta?'　'+m.meta.replace(/🕒\s*/,''):'')).replace(/[&<>]/g,'')+'</li>'}).join('')+'</ol></div>';
+  return head.replace('</style>','.toc{border:1px solid #DCE4EF;border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:12px;color:#4A5B75}.toc b{color:#14345E}.toc ol{margin:6px 0 0 18px;padding:0}</style>')+toc+parts+tail}
+ function showText(t){var w=document.createElement('div');w.className='gxb-tx';w.innerHTML='<div class="gxb-card"><h3>複製給 AI</h3><p>下面是整理好的文字，按「複製」再貼到 ChatGPT 或給我。</p><textarea readonly></textarea><div class="gxb-act"><button type="button" class="btn" data-x>關閉</button><button type="button" class="btn btn-primary" data-c>📋 複製</button></div></div>';document.body.appendChild(w);var ta=w.querySelector('textarea');ta.value=t;
+  w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-x]')){w.remove();return}var c=e.target.closest('[data-c]');if(!c)return;ta.select();var ok=function(){c.textContent='✓ 已複製'};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,function(){try{document.execCommand('copy');ok()}catch(_){}})})}
+ async function run(mode,name){var items=listFor(name);if(!items.length){alert('目前沒有待批改的作業');return}
+  var w=null;if(mode==='pdf'){w=window.open('','_blank');if(!w){alert('瀏覽器擋住了新視窗，請允許這個網站開新視窗');return}w.document.write('<p style="font:16px sans-serif;padding:24px;color:#1E4C86">整理中，請稍等…</p>')}
+  try{var ms=await collect(items);if(!ms.length){if(w)w.close();alert('讀不到作業內容');return}
+   if(mode==='pdf'){w.document.open();w.document.write(joinHtml(ms));w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},600)}
+   else showText(ms.map(function(m,i){var t=window.__gxRender.text(m);if(i>0)t=t.split('\n').filter(function(l){return l.indexOf('請以台灣華語')!==0}).join('\n');return '════════ 第 '+(i+1)+' 份 ════════\n'+t}).join('\n\n'))}
+  catch(e){if(w)w.close();alert('匯出失敗：'+(e&&e.message||e))}}
+ function addUI(){var sum=document.querySelector('#panel-grades .gq-sum');if(sum&&!sum.querySelector('.gxb-all')){var s=document.createElement('span');s.className='gxb-all';s.innerHTML='<button type="button" class="btn btn-sm" data-gxb="pdf">📄 全部匯出 PDF</button><button type="button" class="btn btn-sm" data-gxb="copy">📋 全部複製給 AI</button>';sum.appendChild(s)}
+  document.querySelectorAll('#panel-grades .gq-stu>header').forEach(function(h){if(h.querySelector('.gxb-one'))return;var sec=h.parentElement;if(!sec.querySelector('.gq-row:not(.done)'))return;var s=document.createElement('span');s.className='gxb-one';s.innerHTML='<button type="button" class="gxb-ib" data-gxb="pdf" data-k="1" title="這位學生待批改的作業匯出 PDF">📄</button><button type="button" class="gxb-ib" data-gxb="copy" data-k="1" title="這位學生待批改的作業複製給 AI">📋</button>';var g=h.querySelector('.gq-w');if(g)h.insertBefore(s,g);else h.appendChild(s)})}
+ setInterval(addUI,800);
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-gxb]');if(!b)return;e.preventDefault();e.stopPropagation();var name=null;if(b.dataset.k){var sec=b.closest('.gq-stu');name=sec?sec.getAttribute('data-gqk'):null}run(b.dataset.gxb,name)},true);
+})();</script>
+<style>/* GXBULK_V2321 ＋ HEROLIGHT_V2321 Quinn 選 1：「今日」頁上方橫幅改成白底，跟上方那條一致 */
+.gxb-all{display:inline-flex;gap:6px;margin-left:auto}.gq-sum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}.gxb-one{display:inline-flex;gap:4px;margin-right:10px}.gxb-ib{border:1px solid #DCE4EF;background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:14px;line-height:1}.gxb-ib:hover{background:#EEF3FA;border-color:#C9D6E8}
+#gxb-ov{position:fixed;inset:0;background:rgba(244,247,251,.75);z-index:9999;display:flex;align-items:center;justify-content:center}#gxb-ov .gxb-box{background:#fff;border:1px solid #DCE4EF;border-radius:14px;padding:18px 26px;font-size:16px;color:#1E4C86;box-shadow:0 10px 30px rgba(22,32,46,.12);text-align:center}#gxb-ov small{display:block;color:#7A8BA3;font-size:13px;margin-top:4px}
+.gxb-tx{position:fixed;inset:0;background:rgba(15,25,45,.35);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.gxb-card{background:#fff;border-radius:16px;padding:20px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;gap:10px}.gxb-card h3{margin:0;color:#14345E}.gxb-card p{margin:0;color:#5B6B80;font-size:14px}.gxb-card textarea{flex:1;min-height:340px;border:1px solid #DCE4EF;border-radius:10px;padding:10px;font:13px/1.6 system-ui,sans-serif}.gxb-act{display:flex;gap:8px;justify-content:flex-end}
+html body #app .tc-hero{background:#fff!important;background-image:none!important;color:#16202E!important;border:1px solid #DCE4EF!important;box-shadow:0 1px 2px rgba(22,32,46,.04)!important}
+html body #app .tc-hero h1{color:#14345E!important;-webkit-text-fill-color:#14345E!important;font-family:"Noto Serif TC","Songti TC",serif!important;font-weight:800!important}
+html body #app .tc-hero p{color:#5B6B80!important;-webkit-text-fill-color:#5B6B80!important;opacity:1!important}
+html body #app .tc-hero .tc-qb{background:#fff!important;color:#1E4C86!important;-webkit-text-fill-color:#1E4C86!important;border:1px solid #DCE4EF!important;box-shadow:none!important}
+html body #app .tc-hero .tc-qb:hover{background:#EEF3FA!important;border-color:#C9D6E8!important}
+html body #app .tc-hero .tc-qb:first-child{background:#1E4C86!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#1E4C86!important}
+html body #app .tc-hero .tc-qb:first-child:hover{background:#16365F!important}
 </style>
 </body>
 </html>
