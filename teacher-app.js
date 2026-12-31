@@ -1671,7 +1671,7 @@ function renderDashboard(){
      三種以上的幣別才會再長高，她目前是臺幣和越南盾兩種。 */
   const _incLines=(o)=>{const ks=curKeys(o,v=>v);/* CURORD_V1281 */
     return ks.length?ks.map(c=>`<span class="inc-ln">${money(o[c],c)}</span>`).join(''):'<span class="inc-ln">—</span>';};
-  const _hstatInc=(obj)=>`<div class="hst hst-txt" data-act="tab" data-id="ops">`
+  const _hstatInc=(obj)=>((window.__incA=_incLines(obj)),'')+`<div class="hst hst-txt" data-inc="a" data-act="tab" data-id="ops">`
     +`<div class="t"><span>本月收入</span><span class="grow"></span>`
     +`<button type="button" class="inc-eye" data-act="dashInc" title="${DASHINC?'蓋起來':'看這個月收了多少'}">${DASHINC?'隱藏':'顯示'}</button>`
     +`<span class="ic">💰</span></div>`
@@ -1726,7 +1726,7 @@ function renderDashboard(){
     ${_hstat('grades','📥','待批改',_pend,'份',(_pend&&_wmax!=null&&_wmax>=7)?'#A33227':(_pend?'#1E4C86':''))}
     ${IS_OWNER?_hstat('pay','💳','還沒收到',oweList.length,'位',oweList.length?'#A33227':''):''}
     ${IS_OWNER?_hstatInc(_totNow):''/* INCHIDE_V1299 */}
-    ${IS_OWNER?(function(){/* EARN_V2004 本月實賺：這個月上了課、賺到多少（不是收到多少）；跟本月收入同一顆〔顯示〕 */try{const ym=_today.slice(0,7);const rr=earnRows(ym);const m=earnSum(rr),t=earnSum(rr,_today);return `<div class="hst hst-txt" data-act="earnView" data-id="${ym}"><div class="t"><span>本月實賺</span><span class="grow"></span><button type="button" class="inc-eye" data-act="dashInc" title="${DASHINC?'蓋起來':'看這個月賺了多少'}">${DASHINC?'隱藏':'顯示'}</button><span class="ic">💵</span></div><div class="v inc-v"${DASHINC?' style="color:#1F6A54"':''}>${DASHINC?_incLines(m):'<span class="inc-dots">••••••</span>'}</div><div class="muted" style="font-size:12px;margin-top:2px">今天 ${DASHINC?esc(earnStr(t)):'••••'}</div></div>`;}catch(_){return '';}})():''}
+    ${IS_OWNER?(function(){/* EARN_V2004 本月實賺：這個月上了課、賺到多少（不是收到多少）；跟本月收入同一顆〔顯示〕 */try{const ym=_today.slice(0,7);const rr=earnRows(ym);const m=earnSum(rr),t=earnSum(rr,_today);window.__incB=_incLines(m);window.__incT=esc(earnStr(t));return `<div class="hst hst-txt" data-inc="b" data-act="earnView" data-id="${ym}"><div class="t"><span>本月實賺</span><span class="grow"></span><button type="button" class="inc-eye" data-act="dashInc" title="${DASHINC?'蓋起來':'看這個月賺了多少'}">${DASHINC?'隱藏':'顯示'}</button><span class="ic">💵</span></div><div class="v inc-v"${DASHINC?' style="color:#1F6A54"':''}>${DASHINC?_incLines(m):'<span class="inc-dots">••••••</span>'}</div><div class="muted" style="font-size:12px;margin-top:2px">今天 <span class="inc-today">${DASHINC?esc(earnStr(t)):'••••'}</span></div></div>`;}catch(_){return '';}})():''}
     <!-- LEADDUP_V1300 「新報名」這個框拿掉了。
          同一件事在同一個畫面上出現兩次：標題旁邊那顆紅色的「📥 N 筆新報名」
          跟這個框讀的是同一個數字、點下去也是同一個地方（招生・官網的報名名單）。
@@ -23744,7 +23744,7 @@ H.acctLogXlsx=()=>{
   XLSX.writeFile(wb,'QNA_登入紀錄_'+localToday()+'.xlsx');};
 H.acctSort=(k)=>{S.acctSort=k||'login';renderAcct();};
 /* INCHIDE_V1299 首頁「本月收入」的顯示／隱藏 */
-H.dashInc=()=>{DASHINC=!DASHINC;render();};
+H.dashInc=()=>{DASHINC=!DASHINC;/* FASTINC_V2329 Quinn「按『顯示』突然卡」：以前每按一次整個後台重畫一次（要把每位學生每一堂課的費用重算），現在只換那兩格的字 */try{const cs=document.querySelectorAll('[data-inc]');if(!cs.length||window.__incA==null)throw 0;cs.forEach(c=>{const k=c.getAttribute('data-inc');const v=c.querySelector('.inc-v');const btn=c.querySelector('[data-act="dashInc"]');if(btn){btn.textContent=DASHINC?'隱藏':'顯示';btn.title=DASHINC?'蓋起來':(k==='b'?'看這個月賺了多少':'看這個月收了多少');}if(v){v.innerHTML=DASHINC?(k==='b'?window.__incB:window.__incA):'<span class="inc-dots">••••••</span>';v.style.color=DASHINC?'#1F6A54':'';}const td=c.querySelector('.inc-today');if(td)td.innerHTML=DASHINC?(window.__incT||''):'••••';});}catch(_){render();}};
 H.acctScope=(k)=>{S.acctScope=k||'active';renderAcct();};
 /* AGRPT_V1251 */
 H.agReport=()=>{
