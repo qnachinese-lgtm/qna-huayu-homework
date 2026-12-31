@@ -5929,9 +5929,10 @@ function itvTodoList(){
     .map(c=>{const it=[];const ss=itvSessions(c);
       const doneN=ss.filter(e=>e.done).length,fut=ss.filter(e=>!e.done&&e.date>=T).sort((a,b)=>String(a.date).localeCompare(String(b.date))),
         late=ss.filter(e=>!e.done&&e.date<T),plan=Number(c.plan_n)||0;
-      if(!c.docs_in)it.push({k:'doc',t:'📄 還沒送文件',hot:1});
-      if(late.length)it.push({k:'late',t:'🕓 '+late.map(e=>e.date.slice(5)).join('、')+' 練習過了還沒點名',hot:1});
-      if(!fut.length&&(!plan||doneN<plan))it.push({k:'plan',t:'📅 還沒排練習'+(plan?('（已練 '+doneN+'／'+plan+' 次）'):''),hot:1});
+      /* ITVPAST_V2315 Quinn：「有些人預約後沒有排面試，但是已經結案了，所以不要那個」——正式面試日期已經過了，就不再提醒送文件、排練習、練習沒點名 */const _past=!!(c.exam_date&&c.exam_date<T);
+      if(!_past&&!c.docs_in)it.push({k:'doc',t:'📄 還沒送文件',hot:1});
+      if(!_past&&late.length)it.push({k:'late',t:'🕓 '+late.map(e=>e.date.slice(5)).join('、')+' 練習過了還沒點名',hot:1});
+      if(!_past&&!fut.length&&(!plan||doneN<plan))it.push({k:'plan',t:'📅 還沒排練習'+(plan?('（已練 '+doneN+'／'+plan+' 次）'):''),hot:1});
       if(fut.length){const n=dd(fut[0].date);if(n<=1)it.push({k:'soon',t:'⏰ '+(n<=0?'今天':'明天')+'練習'+(fut[0].start?(' '+fut[0].start):'')});}
       if(!c.exam_date)it.push({k:'exam0',t:'🗓 正式面試日期還沒填'});
       else{const n=dd(c.exam_date);
