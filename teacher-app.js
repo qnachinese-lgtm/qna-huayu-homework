@@ -28580,3 +28580,35 @@ setInterval(function(){try{const nb=document.querySelector('#sg-pane .sg-navbar'
   const it=k?gradeQueue(true).find(x=>x.kind+'::'+x.id===k):null;const want=!!(it&&!it.pend&&it.kind!=='act');
   if(want&&!ex){const b=document.createElement('button');b.type='button';b.className='btn btn-sm gx-undo';b.setAttribute('data-act','sgUndo');b.textContent='↩ 改回待批改';b.title='不小心按成批改好了？按這裡改回待批改，寫好的評語都會留著';b.style.cssText='margin-right:8px;color:#1E4C86;border-color:#C9D6E8';nb.insertBefore(b,nb.firstChild);}
   else if(!want&&ex)ex.remove();}catch(e){}},600);
+
+
+/* BGTIDY_V2331 Quinn「全班一起修改，設計得太奇怪了」選 1、2、3：
+   ① 題目說明、a～d 選項、圖片只在最上面出現一次，不再每位學生重複；
+   ② 下面每位學生一列：名字｜他的答案（✓✎✗）｜建議框；
+   ③ 上面 1～27 那一長排換成「跳到 第 N 題」下拉選單，不用左右捲。 */
+function bgTidy(){const md=document.querySelector('.bg-modal');if(!md||!BG.data)return;const d=BG.data;const pages=bgPages();
+  const chips=md.querySelector('.bg-chips');
+  if(chips&&!md.querySelector('.bgx-sel')){const sel=document.createElement('select');sel.className='bgx-sel';
+    sel.innerHTML=pages.map((pg,i)=>{let t;if(pg.k==='__ov')t='整體評語';else{const q=d.qmap[pg.k];const n=d.order.indexOf(pg.k)+1;let st='都對';try{st=bgxDone(pg.k)?(q.need?'✓ 改好了':'都對'):'要改';}catch(_){st=q.need?'要改':'都對';}t='第 '+n+' 題　'+st;}return '<option value="'+i+'"'+(i===BG.qi?' selected':'')+'>'+esc(t)+'</option>';}).join('');
+    sel.addEventListener('change',()=>{BG.lastFb=null;H.bgGo(sel.value);});
+    const w=document.createElement('div');w.className='bgx-selw';w.innerHTML='<span class="bgx-sl">跳到</span>';w.appendChild(sel);
+    const tt=document.createElement('span');tt.className='bgx-tot';tt.textContent='共 '+pages.length+' 題';w.appendChild(tt);
+    chips.style.display='none';chips.parentNode.insertBefore(w,chips);}
+  const avs=[...md.querySelectorAll('.bg-r .bg-av')];const SEL='.q-instr,.opt-bank,.q-pic,.opts,.match-row';
+  if(avs.length&&!md.querySelector('.bgx-qbox')){const top=e=>!(e.parentElement&&e.parentElement.closest(SEL));
+    const src=avs.find(a=>a.querySelector(SEL));const first=src?[...src.querySelectorAll(SEL)].filter(top):[];
+    if(first.length){const box=document.createElement('div');box.className='bgx-qbox';first.forEach(e=>box.appendChild(e.cloneNode(true)));
+      avs.forEach(a=>[...a.querySelectorAll(SEL)].filter(top).forEach(e=>e.remove()));
+      const at=md.querySelector('.bg-qm')||md.querySelector('.bg-qt');if(at)at.insertAdjacentElement('afterend',box);}}
+  const qt=md.querySelector('.bg-qt');const pg=pages[BG.qi];
+  if(qt&&pg&&pg.k!=='__ov'){const n=d.order.indexOf(pg.k)+1;const tx=qt.lastChild;if(tx&&tx.nodeType===3&&/^[\s\d.．、]*$/.test(tx.textContent))tx.textContent='第 '+n+' 題';}}
+{const _bgtP=bgPaint;bgPaint=function(){_bgtP();try{bgTidy();}catch(e){}};}
+(function(){const st=document.createElement('style');st.textContent=
+ '.bgx-selw{display:flex;align-items:center;gap:10px;flex:1}'
+ +'.bgx-sel{height:38px;min-width:230px;border:1px solid #DCE5F0;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;font-weight:600;color:#14345E;background:#fff;cursor:pointer}'
+ +'.bgx-sel:focus{outline:2px solid #BFD3EE;border-color:#1E4C86}'
+ +'.bgx-sl,.bgx-tot{color:#5B6B80;font-size:13.5px;white-space:nowrap}'
+ +'.bgx-qbox{margin:12px 0 4px;padding:14px 16px;border:1px solid #E6EBF3;border-radius:14px;background:#F7F9FC;display:flex;flex-direction:column;gap:10px}'
+ +'.bgx-qbox .opt-bank,.bgx-qbox .q-instr{margin:0!important}'
+ +'.bg-modal .bg-r{grid-template-columns:120px minmax(0,1.25fr) minmax(0,.9fr)}'
+ +'@media(max-width:720px){.bg-modal .bg-r{grid-template-columns:1fr}.bgx-sel{min-width:0;flex:1}}';document.head.appendChild(st);})();
