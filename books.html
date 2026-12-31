@@ -1427,6 +1427,9 @@ body.reading .rtop #back span{display:inline!important;font:600 15px "Noto Serif
 #reads .vs-sum span{font-size:14px;color:#5d6b85}
 #reads .vs-t td:not(:first-child),#reads .vs-t th:not(:first-child){text-align:center}
 #reads .vs-note{font-size:13px;color:#8a96aa;margin:10px 0 0}
+#reads .rd-l{text-align:left!important;white-space:normal!important}
+#reads .rd-b{display:inline-flex;align-items:center;gap:3px;margin:2px 6px 2px 0;padding:3px 10px;border-radius:999px;background:#EEF3FA;color:#1d2b44;font-size:15px}
+#reads .rd-b i{font-style:normal;font-size:12px;color:#fff;background:#1E4C86;border-radius:6px;padding:0 4px}#reads .rd-b em{font-style:normal;color:#e0a526;font-size:12px}
 /* READS_V2 依班級篩選、只列有人打開的書、沒資料時直接說 */
 #reads .vs-sum[hidden],#reads .vs-more[hidden],#reads .vs-empty[hidden]{display:none!important}
 #reads .vs-cls{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}#reads .vs-cls:empty{display:none}
@@ -1634,7 +1637,7 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:22px 16px 26px}
 <input id="mq" placeholder="搜尋姓名或 Email" style="width:100%;font-size:16px;padding:8px 12px;border:2px solid #d9e3ef;border-radius:12px;margin-bottom:8px">
 <div style="overflow-x:auto"><table><thead><tr><th>會員</th><th>Email</th><th>繪本</th></tr></thead><tbody id="mrows"><tr><td colspan="3">載入中…</td></tr></tbody></table></div></div></section>
 <section id="reads" hidden><div class="card vstat"><h2 class="rh2">瀏覽統計<span class="rtag">只有老師看得到</span></h2><div class="vs-cls" id="vsCls"></div><div class="vs-sum" id="vsSum"></div><p class="vs-empty" id="vsEmpty" hidden></p><div style="overflow-x:auto"><table class="rt vs-t"><thead><tr><th>書</th><th>打開次數</th><th>打開的人</th><th>讀完的人</th></tr></thead><tbody id="vsBody"><tr><td colspan="4">載入中…</td></tr></tbody></table></div><button class="vs-more" id="vsMore" type="button" hidden></button><p class="vs-note">只算學生和會員帳號，不含老師自己。從今天（2026/12/12）開始記錄。</p></div><div class="card"><h2 class="rh2">學生閱讀紀錄<span class="rtag">只有老師看得到</span></h2>
-<p style="margin:0 0 10px;color:#5d6b85;font-size:16px">「簡」「進」＝讀完簡易版／進階版（翻到最後的版權頁就算讀完）；★＝生詞小遊戲拿到的星星。</p>
+<p style="margin:0 0 10px;color:#5d6b85;font-size:16px">「簡」「進」「文」＝讀完簡易版／進階版／文言文版（翻到最後的版權頁就算讀完）；★＝生詞小遊戲拿到的星星。</p>
 <div style="overflow-x:auto"><table class="rt"><thead id="rhead"></thead><tbody id="rbody"><tr><td>載入中…</td></tr></tbody></table></div></div></section>
 <style>
 #reads{max-width:1000px;margin:20px auto 0;padding:0 16px;width:100%}
@@ -2529,7 +2532,7 @@ async function reads(){
   const box=$('#reads');box.hidden=false;
   const when=t=>{try{const d=new Date(t);if(isNaN(d))return'';return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${'日一二三四五六'[d.getDay()]}）${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}catch(e){return''}};
   let BK=[];try{BK=await (await fetch('picbook/books.json',{cache:'no-cache'})).json()}catch(e){}
-  $('#rhead').innerHTML=`<tr><th>學生</th>${BK.map(b=>`<th>${esc(b.title.map(x=>x[0]).join(''))}</th>`).join('')}<th>錄音</th><th>最近</th></tr>`;
+  $('#rhead').innerHTML=`<tr><th>學生</th><th>班級</th><th class="rd-l">讀完的書</th><th>打開過</th><th>錄音</th><th>最近</th></tr>`;
   try{
     const fs=firebase.firestore();
     const [a,r]=await Promise.all([fs.collection('results').where('kind','==','book').get(),fs.collection('results').where('kind','==','bookrec').get()]);
@@ -2550,10 +2553,13 @@ async function reads(){
      tw.hidden=!list.length;const em=$('#vsEmpty');$('#vsSum').hidden=!ppl;
      em.hidden=!!used.length;em.innerHTML=!ppl?(window.__rdG==='全部'?'還沒有學生來讀過繪本館。':`「${esc(window.__rdG)}」還沒有人來讀過繪本館。`)+'<br><small>（繪本館目前只開放老師，學生登入會看到「準備中」，開放之後這裡才會有數字。）</small>':'學生有來過，但還沒有人打開任何一本書。';
      const mb=$('#vsMore');mb.hidden=!ppl||used.length===st.length;mb.textContent=showAll?'只看有人打開的書':`看全部 ${st.length} 本`;mb.onclick=()=>{window.__rdAll=!window.__rdAll;reads()};}
-    $('#rbody').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.name||'學生')}</td>${BK.map(b=>{
-      const s=x.read&&x.read[b.id+'-s'],v=x.read&&x.read[b.id+'-a'],g=Math.max((x.game||{})[b.id+'-s']||0,(x.game||{})[b.id+'-a']||0);
-      return `<td>${s?'<span class="d">簡</span>':''}${v?'<span class="d">進</span>':''}${g?`<div class="st">${'★'.repeat(g)}</div>`:''}${!s&&!v&&!g?'<span class="no">－</span>':''}</td>`}).join('')}<td>${rc[x.uid]||0}</td><td>${when(x.updated_at)}</td></tr>`).join('')
-      :`<tr><td colspan="${BK.length+3}" style="text-align:left;color:#5d6b85">還沒有學生讀完繪本。</td></tr>`;
+    /* READS_ROWS 一個學生一列，只寫讀完了哪幾本 */
+    const LT={s:'簡',a:'進',w:'文'};
+    $('#rbody').innerHTML=rows.length?rows.map(x=>{const rd=x.read||{},gm=x.game||{};
+      const done=BK.map(b=>{const v=['s','a','w'].filter(k=>rd[b.id+'-'+k]);const g=Math.max(gm[b.id+'-s']||0,gm[b.id+'-a']||0);return v.length||g?`<span class="rd-b">${esc(b.title.map(y=>y[0]).join(''))}${v.map(k=>`<i>${LT[k]}</i>`).join('')}${g?`<em>${'★'.repeat(g)}</em>`:''}</span>`:''}).filter(Boolean);
+      const op=Object.keys(x.open||{}).length;
+      return `<tr><td>${esc(x.name||'學生')}</td><td>${esc(gOf(x).join('、'))}</td><td class="rd-l">${done.length?done.join(''):'<span class="no">還沒讀完任何一本</span>'}</td><td>${op} 本</td><td>${rc[x.uid]||0}</td><td>${when(x.updated_at)}</td></tr>`}).join('')
+      :`<tr><td colspan="6" style="text-align:left;color:#5d6b85">還沒有學生讀完繪本。</td></tr>`;
   }catch(x){$('#rbody').innerHTML=`<tr><td>讀不到紀錄：${esc(x.message||x)}</td></tr>`}
 }
 async function recs(){
