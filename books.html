@@ -2554,6 +2554,10 @@ function loginForm(msg){
     catch(x){const c=String(x&&x.code||'');err(/wrong-password|user-not-found|invalid-credential|invalid-email/.test(c)?'帳號或密碼不正確':(/network/.test(c)?'連不上網路，請再試一次':'登入失敗：'+c));}};
 }
 /* REG_V1 自己註冊（Email＋密碼），要到信箱按驗證連結才能進來；註冊的人是「會員」，繪本要老師在「繪本開通」開通 */
+/* REG_V2 會員資料存不進去（資料庫規則擋住）時，改存一筆「註冊申請」到 results，老師在「繪本開通」按開通時再幫他建會員 */
+async function regSave(u,nm,em){const now=new Date().toISOString();
+  try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',created_at:now,last_seen:now});return true}catch(x){console.warn('member insert',x)}
+  try{await DB.upsertResult('__reg','reg_'+u.uid,{uid:u.uid,kind:'reg',name:nm,email:em});return true}catch(x){console.warn('reg save',x)}return false}
 function regForm(msg){
   $('#gate').classList.remove('hide');
   $('#g-body').innerHTML=`${msg?`<div class="ginfo">${esc(msg)}</div>`:''}
@@ -2569,7 +2573,7 @@ function regForm(msg){
     if(!nm)return err('請填名字');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('Email 格式不對');if(pw.length<6)return err('密碼至少 6 碼');
     err('註冊中…');window.__reging=true;
     try{const cred=await firebase.auth().createUserWithEmailAndPassword(em,pw);const u=cred.user;
-      try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',created_at:new Date().toISOString(),last_seen:new Date().toISOString()})}catch(x){console.warn('member insert',x)}
+      await regSave(u,nm,em);
       try{await u.sendEmailVerification({url:location.origin+'/books.html'})}catch(x){}
       window.__reging=false;verifyScreen(u);}
     catch(x){window.__reging=false;const c=String(x&&x.code||'');err(/email-already-in-use/.test(c)?'這個 Email 已經註冊過了，請直接登入':/weak-password/.test(c)?'密碼太弱':/invalid-email/.test(c)?'Email 格式不對':/network/.test(c)?'連不上網路，請再試一次':'註冊失敗：'+c);}};
@@ -2622,8 +2626,10 @@ async function manage(){
     $('#mrows').innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.name||'')}</td><td>${esc(r.email||'')}</td><td><button class="tg${r.books?' on':''}" data-id="${esc(r.id)}">${r.books?'已開通':'開通'}</button></td></tr>`).join(''):'<tr><td colspan="3">目前沒有會員</td></tr>';};
   $('#mq').oninput=draw;
   $('#mrows').onclick=async e=>{const b=e.target.closest('.tg');if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;
-    b.disabled=true;try{await DB.update('members',r.id,{books:!r.books,books_at:new Date().toISOString()});r.books=!r.books;}catch(x){alert('沒有存成功：'+(x.message||x));}draw();};
+    b.disabled=true;try{if(r.reg){const now=new Date().toISOString();const d=await DB.insert('members',{uid:r.uid,name:r.name||'',email:r.email||'',lang:'zh',books:true,books_at:now,created_at:now,last_seen:now});r.id=(d&&d.id)||r.id;r.reg=false;r.books=true;}else{await DB.update('members',r.id,{books:!r.books,books_at:new Date().toISOString()});r.books=!r.books;}}catch(x){alert('沒有存成功：'+(x.message||x));}draw();};
   try{rows=await DB.list('members');}catch(x){$('#mrows').innerHTML='<tr><td colspan="3">讀不到會員資料：'+esc(x.message||x)+'</td></tr>';return;}
+  try{const sn=await firebase.firestore().collection('results').where('lesson_id','==','__reg').get();const have=new Set(rows.map(r=>r.uid));
+    sn.docs.map(d=>d.data()).filter(r=>r.uid&&!have.has(r.uid)).forEach(r=>rows.push({id:'reg_'+r.uid,uid:r.uid,name:r.name,email:r.email,reg:true}));}catch(x){}
   draw();
 }
 async function reads(){
@@ -2720,9 +2726,9 @@ else firebase.auth().onAuthStateChanged(async u=>{
     const me=(st||[]).find(x=>x&&!x.deleted_at);
     if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,grp:(Array.isArray(me.groups)?me.groups:[]).filter(Boolean),center:me.center||'',feat:window.qnaFeat?qnaFeat(site,me):null});return;}
     if(window.__reging)return;let ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
-    /* REG_HEAL 有登入帳號、卻沒有學生也沒有會員資料（例如註冊時會員資料沒存進去）→ 補建一筆會員 */
-    if(!ms.length){try{const em=(u.email||'').toLowerCase(),d=await DB.insert('members',{uid:u.uid,name:(u.displayName||em.split('@')[0]),email:em,lang:'zh',created_at:new Date().toISOString(),last_seen:new Date().toISOString()});ms=[d||{uid:u.uid}]}catch(x){console.warn('member heal',x)}}
-    if(ms.length&&!u.emailVerified){verifyScreen(u);return;}
+    /* REG_HEAL 沒有學生也沒有會員資料：補存一筆註冊申請 */
+    if(!ms.length){try{const em=(u.email||'').toLowerCase();const rs=((await DB.listWhere('results','uid',u.uid))||[]).filter(x=>x.lesson_id==='__reg');if(!rs.length)await regSave(u,(u.displayName||em.split('@')[0]),em)}catch(x){}}
+    if(!u.emailVerified){verifyScreen(u);return;}
     const mb=ms.find(x=>x.books===true);
     if(mb){letIn(u,mb.name||'會員',{role:'member',sid:'m_'+mb.id});return;}
     locked(u);
