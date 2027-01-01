@@ -2555,6 +2555,9 @@ function loginForm(msg){
 }
 /* REG_V1 自己註冊（Email＋密碼），要到信箱按驗證連結才能進來；註冊的人是「會員」，繪本要老師在「繪本開通」開通 */
 /* REG_V2 會員資料存不進去（資料庫規則擋住）時，改存一筆「註冊申請」到 results，老師在「繪本開通」按開通時再幫他建會員 */
+async /* REG_MAIL 寄驗證信：帶回繪本館的網址被擋（網域沒加入授權）時，改成不帶網址再寄一次 */
+async function sendVerify(u){try{await u.sendEmailVerification({url:location.origin+'/books.html'});return ''}catch(x){const c=String(x&&x.code||'');if(/too-many/.test(c))return c;
+  try{await u.sendEmailVerification();return ''}catch(y){return String(y&&(y.code||y.message)||y)}}}
 async function regSave(u,nm,em){const now=new Date().toISOString();
   try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',created_at:now,last_seen:now});return true}catch(x){console.warn('member insert',x)}
   try{await DB.upsertResult('__reg','reg_'+u.uid,{uid:u.uid,kind:'reg',name:nm,email:em});return true}catch(x){console.warn('reg save',x)}return false}
@@ -2574,7 +2577,7 @@ function regForm(msg){
     err('註冊中…');window.__reging=true;
     try{const cred=await firebase.auth().createUserWithEmailAndPassword(em,pw);const u=cred.user;
       await regSave(u,nm,em);
-      try{await u.sendEmailVerification({url:location.origin+'/books.html'})}catch(x){}
+      window.__vErr=await sendVerify(u);
       window.__reging=false;verifyScreen(u);}
     catch(x){window.__reging=false;const c=String(x&&x.code||'');err(/email-already-in-use/.test(c)?'這個 Email 已經註冊過了，請直接登入':/weak-password/.test(c)?'密碼太弱':/invalid-email/.test(c)?'Email 格式不對':/network/.test(c)?'連不上網路，請再試一次':'註冊失敗：'+c);}};
 }
@@ -2586,7 +2589,8 @@ function verifyScreen(u){
   <div class="en-links"><a href="#" id="vRe">重寄驗證信</a><a href="#" id="vOut">換一個帳號</a></div>`;
   err('');try{awOut()}catch(e){}
   $('#vOk').onclick=async()=>{err('確認中…');try{await u.reload();const c=firebase.auth().currentUser;if(c&&c.emailVerified){await c.getIdToken(true);location.reload()}else err('還沒有驗證，請先按信裡的連結')}catch(x){err('確認失敗，請再試一次')}};
-  $('#vRe').onclick=async e=>{e.preventDefault();try{await u.sendEmailVerification({url:location.origin+'/books.html'});err('已經重寄了，請看信箱')}catch(x){err(/too-many/.test(String(x&&x.code))?'寄太多次了，請等幾分鐘再試':'重寄失敗')}};
+  $('#vRe').onclick=async e=>{e.preventDefault();err('寄送中…');const c=await sendVerify(u);err(!c?'已經重寄了，請看信箱（也看一下垃圾郵件匣）':/too-many/.test(c)?'寄太多次了，請等幾分鐘再試':'重寄失敗：'+c)};
+  if(window.__vErr){err('驗證信寄送失敗：'+window.__vErr+'，請按「重寄驗證信」');window.__vErr=''}
   $('#vOut').onclick=e=>{e.preventDefault();firebase.auth().signOut()};
 }
 function locked(u){
