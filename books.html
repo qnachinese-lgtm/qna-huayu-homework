@@ -2569,7 +2569,7 @@ function regForm(msg){
     if(!nm)return err('請填名字');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('Email 格式不對');if(pw.length<6)return err('密碼至少 6 碼');
     err('註冊中…');window.__reging=true;
     try{const cred=await firebase.auth().createUserWithEmailAndPassword(em,pw);const u=cred.user;
-      try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',src:'books',created_at:new Date().toISOString(),last_seen:new Date().toISOString()})}catch(x){}
+      try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',created_at:new Date().toISOString(),last_seen:new Date().toISOString()})}catch(x){console.warn('member insert',x)}
       try{await u.sendEmailVerification({url:location.origin+'/books.html'})}catch(x){}
       window.__reging=false;verifyScreen(u);}
     catch(x){window.__reging=false;const c=String(x&&x.code||'');err(/email-already-in-use/.test(c)?'這個 Email 已經註冊過了，請直接登入':/weak-password/.test(c)?'密碼太弱':/invalid-email/.test(c)?'Email 格式不對':/network/.test(c)?'連不上網路，請再試一次':'註冊失敗：'+c);}};
@@ -2719,7 +2719,9 @@ else firebase.auth().onAuthStateChanged(async u=>{
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
     if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,grp:(Array.isArray(me.groups)?me.groups:[]).filter(Boolean),center:me.center||'',feat:window.qnaFeat?qnaFeat(site,me):null});return;}
-    if(window.__reging)return;const ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
+    if(window.__reging)return;let ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
+    /* REG_HEAL 有登入帳號、卻沒有學生也沒有會員資料（例如註冊時會員資料沒存進去）→ 補建一筆會員 */
+    if(!ms.length){try{const em=(u.email||'').toLowerCase(),d=await DB.insert('members',{uid:u.uid,name:(u.displayName||em.split('@')[0]),email:em,lang:'zh',created_at:new Date().toISOString(),last_seen:new Date().toISOString()});ms=[d||{uid:u.uid}]}catch(x){console.warn('member heal',x)}}
     if(ms.length&&!u.emailVerified){verifyScreen(u);return;}
     const mb=ms.find(x=>x.books===true);
     if(mb){letIn(u,mb.name||'會員',{role:'member',sid:'m_'+mb.id});return;}
