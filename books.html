@@ -2254,12 +2254,12 @@ async function recStart(){
   catch(e){recBar('<span class="msg">沒有辦法用麥克風。請在瀏覽器允許使用麥克風，再按一次「我來念」。</span>');return}
   const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   const mr=new MediaRecorder(s,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});const ch=[];
-  RC={mr,s,page:idx-1,t0:Date.now(),tm:0};
+  RC={mr,s,page:idx-1,t0:Date.now(),tm:0};/* REC_LEVEL 量音量：錄到的如果幾乎沒聲音就提醒 */try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC(),an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(s).connect(an);const buf=new Uint8Array(an.fftSize);RC.ac=ac;RC.peak=0;RC.lv=setInterval(()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf){const d=Math.abs(v-128);if(d>m)m=d}if(RC&&m>RC.peak)RC.peak=m;const b=document.querySelector('#recx .rtime i');if(b)b.style.transform='scale('+(1+Math.min(m,60)/30)+')'},100)}catch(e){}
   mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const keep=RC&&!RC.drop,pg=RC?RC.page:idx-1,secs=RC?Math.round((Date.now()-RC.t0)/1000):0;clearInterval(RC&&RC.tm);RC=null;
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());const keep=RC&&!RC.drop,pg=RC?RC.page:idx-1,secs=RC?Math.round((Date.now()-RC.t0)/1000):0,peak=RC&&RC.ac?RC.peak:-1;clearInterval(RC&&RC.tm);if(RC){clearInterval(RC.lv);try{RC.ac&&RC.ac.close()}catch(e){}}RC=null;
     $('#recBtn').classList.remove('rec');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';$('#recBtn').title='我來念（錄音）';
     if(!keep||!ch.length){$('#recbar').hidden=true;return}
-    recBlob=new Blob(ch,{type:mr.mimeType||mt||'audio/webm'});recBlob.page=pg;recBlob.secs=secs;recUrl=URL.createObjectURL(recBlob);
+    if(peak>=0&&peak<4){$('#recbar').hidden=true;recX('');recBar('<span class="msg">好像沒有錄到聲音。請檢查麥克風有沒有開、有沒有選對（網址列右邊的麥克風圖示可以換），再錄一次。</span><button data-r="again">🔁 重錄</button>');return}recBlob=new Blob(ch,{type:mr.mimeType||mt||'audio/webm'});recBlob.page=pg;recBlob.secs=secs;recUrl=URL.createObjectURL(recBlob);
     $('#recbar').hidden=true;recX(`<button data-r="play" title="聽聽看" aria-label="聽聽看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></button><button data-r="again" title="重錄" aria-label="重錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button><button class="send" data-r="send" title="送給老師" aria-label="送給老師"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button>`)};
   mr.start(1000);
   $('#recBtn').classList.add('rec');$('#recBtn').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';$('#recBtn').title='念完了，停下來';
