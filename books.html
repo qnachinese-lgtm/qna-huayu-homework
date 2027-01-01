@@ -2350,7 +2350,7 @@ try{if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else pickVo
 
 /* WM_USER：依登入的帳號產生浮水印圖樣 */
 function wmUser(){let el=document.getElementById('wmk');if(!el){el=document.createElement('div');el.id='wmk';el.setAttribute('aria-hidden','true');document.body.append(el)}
-  const m=window.__me||{};const who=[m.name||'',m.email||''].filter(Boolean).join(' · ');if(!who){el.style.backgroundImage='none';return}
+  const m=window.__me||{};/* WM_CENTER 浮水印加上班級／中心名稱，外流時知道是哪個中心 */const org=m.center||(Array.isArray(m.grp)?m.grp.join('、'):'');const who=[org,m.name||'',m.email||''].filter(Boolean).join(' · ');if(!who){el.style.backgroundImage='none';return}
   const d=new Date(),day=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
   const t=(who+' · '+day+' · 美娟華語工作室').replace(/[<&>"]/g,'');
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="460" height="260"><g transform="rotate(-24 230 130)" font-family="sans-serif" font-size="15" fill="rgb(40,50,70)" fill-opacity="0.024"><text x="10" y="120">${t}</text><text x="240" y="250">${t}</text></g></svg>`;
@@ -2381,6 +2381,19 @@ function bookPDF(){
 }
 document.addEventListener('click',e=>{if(e.target.closest('#pdfBtn')){e.stopPropagation();try{stop()}catch(_){};bookPDF()}});
 /* THUMB_V1 書架用 400px 小圖，網路慢也能很快出現 */function TH(c){return String(c||'').replace('/img/','/img/t/')}
+
+/* DEV_LIMIT 同一個帳號最多 2 台裝置同時登入；第 3 台登入時，最早的那台會被登出 */
+const DEV_MAX=2,DEV_LID='__devices';
+function devId(){let d='';try{d=localStorage.getItem('qna-dev')||''}catch(e){}if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem('qna-dev',d)}catch(e){}}return d}
+async function devList(uid){const sn=await firebase.firestore().collection('results').where('uid','==',uid).get();const f=sn.docs.find(x=>x.data().lesson_id===DEV_LID);return f?(f.data().devs||[]):null}
+let devTm=null;
+async function devGuard(){const m=window.__me;if(!m||!m.uid||m.role==='owner'||!window.DB)return;const me=devId();
+  let L=(await devList(m.uid))||[];L=L.filter(x=>x&&x.d&&x.d!==me);L.push({d:me,t:Date.now(),ua:(navigator.userAgent||'').slice(0,80)});L.sort((a,b)=>a.t-b.t);L=L.slice(-DEV_MAX);
+  await DB.upsertResult(DEV_LID,m.sid||m.uid,{uid:m.uid,kind:'dev',devs:L});
+  clearInterval(devTm);devTm=setInterval(devCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)devCheck()});}
+async function devCheck(){const m=window.__me;if(!m||!m.uid)return;let L;try{L=await devList(m.uid)}catch(e){return}if(!L)return;
+  if(!L.some(x=>x&&x.d===devId())){clearInterval(devTm);try{stop()}catch(e){}alertKick();}}
+function alertKick(){const g=$('#gate');try{closeBook&&closeBook()}catch(e){}firebase.auth().signOut().finally(()=>{setTimeout(()=>{try{err('這個帳號已經在其他裝置登入（同時最多 2 台），所以這台先登出了。')}catch(e){}},800)})}
 window.__loadBooks=()=>fetch('picbook/books.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const P=x=>x&&!/^https?:/.test(x)?'picbook/'+x:x;d.forEach(b=>{b.cover=P(b.cover);['s','a','w'].filter(k=>b[k]).forEach(k=>{b[k].pages.forEach(p=>p.img=P(p.img));if(b[k].audio)b[k].audio=b[k].audio.map(P);});});BOOKS=d;renderShelf();route();loadPR()});
 /* PGJUMP_V1 + GVSEARCH_V1 */
 (function(){
@@ -2504,6 +2517,7 @@ function letIn(u,label,me){
     <button class="gbtn ghost" id="lo" type="button">換一個帳號登入</button>`;
     err('');$('#lo').onclick=()=>firebase.auth().signOut();try{awOut()}catch(e){};return;}
   window.__me=Object.assign({uid:u.uid,email:u.email||'',name:label},me||{});
+  if(me&&me.role!=='owner')setTimeout(()=>{try{devGuard()}catch(e){}},1500);
   /* FEAT_V1 每班開放的功能：班級沒開繪本館也沒開古文館，就進不來；只開古文館，就只看得到古文館 */
   const FT=(me&&me.feat)||null;
   if(FT&&!FT.books&&!FT.wenyan){window.__me=null;$('#gate').classList.remove('hide');entryArt();
@@ -2621,7 +2635,7 @@ else firebase.auth().onAuthStateChanged(async u=>{
       return;}
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
-    if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,feat:window.qnaFeat?qnaFeat(site,me):null});return;}
+    if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,grp:(Array.isArray(me.groups)?me.groups:[]).filter(Boolean),center:me.center||'',feat:window.qnaFeat?qnaFeat(site,me):null});return;}
     const ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
     const mb=ms.find(x=>x.books===true);
     if(mb){letIn(u,mb.name||'會員',{role:'member',sid:'m_'+mb.id});return;}
