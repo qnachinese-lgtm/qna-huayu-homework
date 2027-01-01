@@ -2546,11 +2546,44 @@ function loginForm(msg){
   <div class="field"><label for="lp">密碼</label><input id="lp" type="password" autocomplete="current-password"></div>
   <div class="en-opts"><label><input type="checkbox" id="lsh"> 顯示密碼</label><label class="qrem-l"><input type="checkbox" id="lrem"> 記住我</label></div>
   <button class="btn-primary" type="submit">進入繪本館 →</button></form>
-  <div class="en-links"><a href="student.html">忘記密碼</a><a href="mailto:qnachinese@gmail.com">沒有帳號</a></div>`;
+  <div class="en-links"><a href="student.html">忘記密碼</a><a href="#" id="goReg">沒有帳號？註冊</a></div>`;
+  $('#goReg').onclick=e=>{e.preventDefault();regForm()};
   $('#lsh').onchange=e=>{$('#lp').type=e.target.checked?'text':'password'};
   $('#lf').onsubmit=async e=>{e.preventDefault();err('登入中…');
     try{const A=firebase.auth();try{await A.setPersistence(($('#lrem')&&$('#lrem').checked)?'local':'session')}catch(_){}await A.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value);}
     catch(x){const c=String(x&&x.code||'');err(/wrong-password|user-not-found|invalid-credential|invalid-email/.test(c)?'帳號或密碼不正確':(/network/.test(c)?'連不上網路，請再試一次':'登入失敗：'+c));}};
+}
+/* REG_V1 自己註冊（Email＋密碼），要到信箱按驗證連結才能進來；註冊的人是「會員」，繪本要老師在「繪本開通」開通 */
+function regForm(msg){
+  $('#gate').classList.remove('hide');
+  $('#g-body').innerHTML=`${msg?`<div class="ginfo">${esc(msg)}</div>`:''}
+  <form id="rf"><div class="field"><label for="rn">名字</label><input id="rn" autocomplete="name"></div>
+  <div class="field"><label for="re">Email</label><input id="re" type="email" autocomplete="username"></div>
+  <div class="field"><label for="rp">密碼（至少 6 碼）</label><input id="rp" type="password" autocomplete="new-password"></div>
+  <div class="en-opts"><label><input type="checkbox" id="rsh"> 顯示密碼</label></div>
+  <button class="btn-primary" type="submit">註冊 →</button></form>
+  <div class="en-links"><a href="#" id="goLog">已經有帳號？登入</a></div>`;
+  $('#rsh').onchange=e=>{$('#rp').type=e.target.checked?'text':'password'};
+  $('#goLog').onclick=e=>{e.preventDefault();loginForm()};
+  $('#rf').onsubmit=async e=>{e.preventDefault();const nm=$('#rn').value.trim(),em=$('#re').value.trim().toLowerCase(),pw=$('#rp').value;
+    if(!nm)return err('請填名字');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return err('Email 格式不對');if(pw.length<6)return err('密碼至少 6 碼');
+    err('註冊中…');window.__reging=true;
+    try{const cred=await firebase.auth().createUserWithEmailAndPassword(em,pw);const u=cred.user;
+      try{await DB.insert('members',{uid:u.uid,name:nm,email:em,lang:'zh',src:'books',created_at:new Date().toISOString(),last_seen:new Date().toISOString()})}catch(x){}
+      try{await u.sendEmailVerification({url:location.origin+'/books.html'})}catch(x){}
+      window.__reging=false;verifyScreen(u);}
+    catch(x){window.__reging=false;const c=String(x&&x.code||'');err(/email-already-in-use/.test(c)?'這個 Email 已經註冊過了，請直接登入':/weak-password/.test(c)?'密碼太弱':/invalid-email/.test(c)?'Email 格式不對':/network/.test(c)?'連不上網路，請再試一次':'註冊失敗：'+c);}};
+}
+function verifyScreen(u){
+  $('#gate').classList.remove('hide');entryArt();
+  $('#g-body').innerHTML=`<div class="en-h">請驗證 Email</div><p>我們寄了一封驗證信到<br><b>${esc(u.email||'')}</b><br>請打開信，按裡面的連結，再回來按「我已經驗證了」。</p>
+  <p style="font-size:15px;color:#7a8296">沒收到的話，請看一下垃圾郵件匣。</p>
+  <button class="btn-primary" id="vOk" type="button">我已經驗證了</button>
+  <div class="en-links"><a href="#" id="vRe">重寄驗證信</a><a href="#" id="vOut">換一個帳號</a></div>`;
+  err('');try{awOut()}catch(e){}
+  $('#vOk').onclick=async()=>{err('確認中…');try{await u.reload();const c=firebase.auth().currentUser;if(c&&c.emailVerified){await c.getIdToken(true);location.reload()}else err('還沒有驗證，請先按信裡的連結')}catch(x){err('確認失敗，請再試一次')}};
+  $('#vRe').onclick=async e=>{e.preventDefault();try{await u.sendEmailVerification({url:location.origin+'/books.html'});err('已經重寄了，請看信箱')}catch(x){err(/too-many/.test(String(x&&x.code))?'寄太多次了，請等幾分鐘再試':'重寄失敗')}};
+  $('#vOut').onclick=e=>{e.preventDefault();firebase.auth().signOut()};
 }
 function locked(u){
   $('#gate').classList.remove('hide');
@@ -2686,7 +2719,8 @@ else firebase.auth().onAuthStateChanged(async u=>{
     const st=await DB.listWhere('students','uid',u.uid);
     const me=(st||[]).find(x=>x&&!x.deleted_at);
     if(me){let site={};try{const sr=(await DB.list('site'))||[];site=sr.length?sr[sr.length-1]:{}}catch(e){}letIn(u,(me.name||'學生'),{role:'student',sid:me.id,grp:(Array.isArray(me.groups)?me.groups:[]).filter(Boolean),center:me.center||'',feat:window.qnaFeat?qnaFeat(site,me):null});return;}
-    const ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
+    if(window.__reging)return;const ms=((await DB.listWhere('members','uid',u.uid))||[]).filter(x=>x&&!x.deleted_at);
+    if(ms.length&&!u.emailVerified){verifyScreen(u);return;}
     const mb=ms.find(x=>x.books===true);
     if(mb){letIn(u,mb.name||'會員',{role:'member',sid:'m_'+mb.id});return;}
     locked(u);
